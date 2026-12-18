@@ -23,7 +23,7 @@ Rules for agents: never change PENDING/ASSUMED to CONFIRMED without explicit use
 | D10 | CONFIRMED | Frontend: Next.js (App Router) + TypeScript, deployed on Vercel. |
 | D11 | CONFIRMED | Backend: Python FastAPI. |
 | D12 | CONFIRMED | Database: PostgreSQL. |
-| D13 | ASSUMED | Hosting: FastAPI on Vercel (Python runtime, separate Vercel project from the frontend); PostgreSQL on Neon. To be verified by the S0 deployment spike; fallback: FastAPI in Docker on Render/Railway. |
+| D13 | ASSUMED | Hosting: FastAPI on Vercel (Python runtime, separate Vercel project from the frontend); PostgreSQL on Neon. To be verified by the S0-INFRA1 deployment gate; fallback: FastAPI in Docker on Render/Railway. |
 | D14 | CONFIRMED | Audio storage: AWS S3. |
 | D15 | CONFIRMED | ASR: Groq `whisper-large-v3` (request/response API, no streaming). `MockASR` always available for tests. |
 | D16 | CONFIRMED | LLM: cloud via OpenRouter (mandatory). Model set by environment variable; default a current Claude Sonnet or GPT model with structured output. Prefer zero-data-retention providers. `MockExtractor` for tests. |
@@ -94,4 +94,4 @@ Rules for agents: never change PENDING/ASSUMED to CONFIRMED without explicit use
 | ID | Status | Question |
 |---|---|---|
 | D70 | PENDING | Clinical validation of field rules, valve alias list and plausibility ranges (no clinician reviewer available; MVP is labelled unvalidated). |
-| D71 | PENDING | Exact OpenRouter default model id (chosen in S2 by evaluation on synthetic fixtures). |
+| D71 | PENDING | Exact OpenRouter default model id (chosen in S6-AI1 by evaluation on synthetic fixtures). |

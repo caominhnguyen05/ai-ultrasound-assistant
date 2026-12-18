@@ -1,7 +1,7 @@
 # Testing and evaluation
 
 ## 1. Commands
-Filled in during S0 (T01, T02). All default test commands run offline with `ASR_PROVIDER=mock`, `LLM_PROVIDER=mock`, `AUDIO_STORE=local`, and a local PostgreSQL test database. Real provider calls run only in the evaluation script, opt-in.
+Filled in during S0 (S0-BE1, S0-UI1). All default test commands run offline with `ASR_PROVIDER=mock`, `LLM_PROVIDER=mock`, `AUDIO_STORE=local`, and a local PostgreSQL test database. Real provider calls run only in the evaluation script, opt-in.
 
 ## 2. Test layers
 | Layer | Tool | Scope |

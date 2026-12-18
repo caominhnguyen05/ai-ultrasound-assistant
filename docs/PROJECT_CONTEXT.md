@@ -25,5 +25,5 @@ Illustrative: scan 15 min + typing 15 min → scan 15 min + review 2–3 min. Th
 ## Sources
 - Supplied reference form (two pages; terminology is the hospital standard; not an official Vinmec form).
 - Groq speech-to-text docs: https://console.groq.com/docs/speech-to-text — request/response only; `whisper-large-v3` and `whisper-large-v3-turbo`; 25 MB upload limit on free tier; minimum billed length 10 s; `prompt` limited to 224 tokens; formats include webm, wav, flac (read 2026-12-18).
-- OpenRouter: https://openrouter.ai/docs — verify structured-output support and data-retention routing for the chosen model during S2.
+- OpenRouter: https://openrouter.ai/docs — verify structured-output support and data-retention routing for the chosen model in the S0 provider spike (S0-INFRA2).
 Provider limits and terms change; recheck before relying on them.

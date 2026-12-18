@@ -103,7 +103,7 @@ Errors use `{code, message_vi}` with proper HTTP status. Writes that change the 
 ## 5. AI components and concurrency
 **ASR (Groq).** `POST /openai/v1/audio/transcriptions`, model `GROQ_ASR_MODEL` (default `whisper-large-v3`), `language=vi`, `response_format=verbose_json`, `temperature=0`, `prompt` = abbreviation glossary (≤ 224 tokens). Request/response only. Upload webm directly (no ffmpeg). Store segments and `no_speech_prob` for F06.
 
-**Extractor (OpenRouter).** Chat completion with JSON-schema structured output; model `OPENROUTER_MODEL`; prompt versioned in `ai/prompts/`; temperature 0; timeout and one retry on transport errors only. Data-retention routing preference verified in S2.
+**Extractor (OpenRouter).** Chat completion with JSON-schema structured output; model `OPENROUTER_MODEL`; prompt versioned in `ai/prompts/`; temperature 0; timeout and one retry on transport errors only. Data-retention routing preference verified in the S0 provider spike (S0-INFRA2).
 
 **Guardrails and merge** are deterministic (`ai/guardrails.py`, `domain/merge.py`) and are the main test focus (SPEC §5.3–5.4).
 
@@ -113,7 +113,7 @@ Errors use `{code, message_vi}` with proper HTTP status. Writes that change the 
 | Part | Where | Notes |
 |---|---|---|
 | Frontend | Vercel project (root `frontend/`) | `NEXT_PUBLIC_API_BASE_URL` → backend |
-| Backend | Vercel project (root `backend/`, Python runtime) | Verify in S0: FastAPI support, request body limit (≈4.5 MB; a 60 s opus utterance is far smaller), function duration ≥ 60 s. Fallback: Docker on Render/Railway. |
+| Backend | Vercel project (root `backend/`, Python runtime) | Verify in S0-INFRA1: FastAPI support, request body limit (≈4.5 MB; a 60 s opus utterance is far smaller), function duration ≥ 60 s. Fallback: Docker on Render/Railway. |
 | Database | Neon PostgreSQL | Alembic migrations; local dev uses local PostgreSQL |
 | Audio/exports | AWS S3 bucket, private, SSE enabled | IAM user limited to the bucket; short-lived presigned GET URLs |
 
@@ -128,6 +128,6 @@ Errors use `{code, message_vi}` with proper HTTP status. Writes that change the 
 | LLM binds a value to the wrong field or inverts negation | Field-binding, negation and verbatim guardrails; rejected values shown; conflicts; doctor review at finalize |
 | LLM non-determinism drops earlier values on re-run | Value retention with `not_reconfirmed` warning (D44) |
 | Report exported without reflecting the newest utterance | Utterance basis check at finalize (D45) |
-| Serverless limits on Vercel Python | S0 spike; Docker fallback |
+| Serverless limits on Vercel Python | S0-INFRA1 gate; Docker fallback |
 | DOCX placeholders break layout | Placeholder copy + empty-render equality test |
 | Public link misuse/cost | Spending limits + daily cap (D18) |

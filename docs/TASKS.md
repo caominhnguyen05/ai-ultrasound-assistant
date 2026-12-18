@@ -1,43 +1,82 @@
 # Task tracker
 
-Status: `NOT STARTED` | `IN PROGRESS` | `BLOCKED` | `DONE`. Mark `DONE` only after the acceptance check in [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md) is verified; record verification in `HANDOFF.md`.
+Status: `NOT STARTED` | `IN PROGRESS` | `BLOCKED` | `DONE`. Mark `DONE` only after the task's verification in [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md) §3 passes; record the result in `HANDOFF.md`. Layers: INFRA · AI · BE · UI · QA.
 
-## Planning
+## Planning and user tasks
 | ID | Task | Status | Notes |
 |---|---|---|---|
-| P01 | Project git repository | DONE | 2026-12-18; no commits yet |
+| P01 | Project git repository | DONE | 2026-12-18; private GitHub repo, default branch `main` |
 | P02 | Agent instruction/docs layout | DONE | 2026-12-18 (D61) |
 | P03 | Requirements review and decisions | DONE | 2026-12-18, see DECISIONS.md |
-| P04 | SPEC, ARCHITECTURE, IMPLEMENTATION_PLAN rewritten | DONE | 2026-12-18; revised same day after external review (D43–D49, D59); awaiting user approval |
-| P05 | User approval of SPEC/plan | NOT STARTED | Blocks T01+ |
-| P06 | Accounts and keys ready (Groq, OpenRouter with spending limit, AWS S3 bucket + IAM user, Vercel, Neon) | NOT STARTED | User |
-| P07 | Synthetic fixtures recorded | NOT STARTED | User; see TESTING.md §3 |
+| P04 | SPEC, ARCHITECTURE, IMPLEMENTATION_PLAN | DONE | Revised after external review (D43–D49, D59); plan restructured into vertical slices |
+| P05 | User approval of SPEC/ARCHITECTURE/plan | NOT STARTED | Blocks all S0+ tasks |
+| P06 | Accounts and keys (Groq, OpenRouter with spending limit, AWS S3 bucket + IAM user, Vercel, Neon) | NOT STARTED | User; needed by S0-INFRA1/2 |
+| P07 | Synthetic fixtures recorded | NOT STARTED | User; 3 utterances before S1-AI1, full set before S2-AI4 (TESTING.md §3) |
 
-## Implementation
-| ID | Slice | Task | Status |
+## S0 — Foundation
+| ID | Layer | Task | Status |
 |---|---|---|---|
-| T01 | S0 | Backend scaffold | NOT STARTED |
-| T02 | S0 | Frontend scaffold | NOT STARTED |
-| T03 | S0 | Database + migrations | NOT STARTED |
-| T04 | S0 | Deploy spike | NOT STARTED |
-| T05 | S1 | Field registry | NOT STARTED |
-| T06 | S1 | Report model | NOT STARTED |
-| T07 | S1 | Merge engine | NOT STARTED |
-| T08 | S1 | Validation + finalize preconditions | NOT STARTED |
-| T09 | S2 | ASR adapters | NOT STARTED |
-| T10 | S2 | Extractor adapters + prompt | NOT STARTED |
-| T11 | S2 | Guardrails | NOT STARTED |
-| T12 | S2 | Eval script | NOT STARTED |
-| T13 | S3 | Session endpoints + cap | NOT STARTED |
-| T14 | S3 | Utterance endpoints + S3 | NOT STARTED |
-| T15 | S3 | Extraction service + report PATCH | NOT STARTED |
-| T16 | S5 | Finalize + export download | NOT STARTED |
-| T17 | S4 | API client, history, new session | NOT STARTED |
-| T18 | S4 | Recorder + upload queue | NOT STARTED |
-| T19 | S4 | Workspace | NOT STARTED |
-| T20 | S5 | Finalize dialog + exports menu | NOT STARTED |
-| T21 | S5 | Placeholder template | NOT STARTED |
-| T22 | S5 | DOCX renderer | NOT STARTED |
-| T23 | S6 | Playwright E2E | NOT STARTED |
-| T24 | S6 | Full evaluation | NOT STARTED |
-| T25 | S6 | Production deploy + docs + demo | NOT STARTED |
+| S0-BE1 | BE | FastAPI scaffold + health | NOT STARTED |
+| S0-BE2 | BE | SQLAlchemy/Alembic + DB health | NOT STARTED |
+| S0-UI1 | UI | Next.js scaffold + layout shell | NOT STARTED |
+| S0-INFRA1 | INFRA | Vercel + Neon deploy, body-limit check (gate D13) | NOT STARTED |
+| S0-INFRA2 | INFRA | Provider spike (S3, Groq, OpenRouter) | NOT STARTED |
+
+## S1 — Thin end-to-end thread
+| ID | Layer | Task | Status |
+|---|---|---|---|
+| S1-AI1 | AI | ASR interface + Mock + Groq | NOT STARTED |
+| S1-AI2 | AI | Registry (3 fields) + Extractor + prompt v1 | NOT STARTED |
+| S1-AI3 | AI | Guardrails v1 | NOT STARTED |
+| S1-BE1 | BE | Core tables + session endpoints | NOT STARTED |
+| S1-BE2 | BE | Audio store + utterance upload/ASR | NOT STARTED |
+| S1-BE3 | BE | Extraction service v1 + `/extract` | NOT STARTED |
+| S1-UI1 | UI | API client + new session + workspace skeleton | NOT STARTED |
+| S1-UI2 | UI | Recorder + upload queue | NOT STARTED |
+| S1-UI3 | UI | Utterance list + minimal report panel | NOT STARTED |
+| S1-QA1 | QA | Thin thread on production (gate) | NOT STARTED |
+
+## S2 — Full report extraction
+| ID | Layer | Task | Status |
+|---|---|---|---|
+| S2-AI1 | AI | Full field registry | NOT STARTED |
+| S2-AI2 | AI | Prompt v2 + full output schema | NOT STARTED |
+| S2-AI3 | AI | Guardrails v2 | NOT STARTED |
+| S2-AI4 | AI | Evaluation script | NOT STARTED |
+| S2-BE1 | BE | Full report model + merge v2 + warnings | NOT STARTED |
+| S2-BE2 | BE | Wire v2 extraction + audio URL + no-speech | NOT STARTED |
+| S2-UI1 | UI | Full report form (read-only) | NOT STARTED |
+| S2-UI2 | UI | Evidence playback + rejected-values notice | NOT STARTED |
+| S2-QA1 | QA | Full fixtures on production | NOT STARTED |
+
+## S3 — Doctor corrections
+| ID | Layer | Task | Status |
+|---|---|---|---|
+| S3-BE1 | BE | Report PATCH + manual protection + concurrency | NOT STARTED |
+| S3-BE2 | BE | Include/exclude + ASR retry | NOT STARTED |
+| S3-UI1 | UI | Editable fields + autosave | NOT STARTED |
+| S3-UI2 | UI | Conflicts, exclude/retry, failure banners | NOT STARTED |
+| S3-QA1 | QA | Correction scenarios on production | NOT STARTED |
+
+## S4 — Finalize & DOCX export
+| ID | Layer | Task | Status |
+|---|---|---|---|
+| S4-BE1 | BE | Placeholder template + renderer | NOT STARTED |
+| S4-BE2 | BE | Finalize endpoint + exports | NOT STARTED |
+| S4-UI1 | UI | Finalize dialog + exports menu | NOT STARTED |
+| S4-QA1 | QA | DOCX layout check in Word | NOT STARTED |
+
+## S5 — Session history
+| ID | Layer | Task | Status |
+|---|---|---|---|
+| S5-BE1 | BE | List/search, delete, daily cap | NOT STARTED |
+| S5-UI1 | UI | History page | NOT STARTED |
+| S5-QA1 | QA | Reopen/re-export/delete scenarios | NOT STARTED |
+
+## S6 — Polish & release
+| ID | Layer | Task | Status |
+|---|---|---|---|
+| S6-UI1 | UI | UI polish pass | NOT STARTED |
+| S6-QA1 | QA | Playwright E2E | NOT STARTED |
+| S6-AI1 | AI | Full evaluation + model choice (D71) | NOT STARTED |
+| S6-INFRA1 | INFRA | Production release + docs + demo | NOT STARTED |
