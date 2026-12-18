@@ -1,0 +1,97 @@
+# Decision register
+
+Single source of truth for project decisions. Rewritten 2026-12-18 after the requirements review; earlier drafts are obsolete.
+
+Status: **CONFIRMED** (decided by the user) · **ASSUMED** (assistant default applied because the user accepted proposals for unanswered items; may be changed by the user) · **PENDING** (open) · **DEFERRED** (explicitly after MVP).
+
+Rules for agents: never change PENDING/ASSUMED to CONFIRMED without explicit user approval in conversation. Add rows rather than silently rewriting; note the date when a status changes.
+
+## Scope and audience
+| ID | Status | Decision |
+|---|---|---|
+| D01 | CONFIRMED | MVP: Vietnamese cardiac (transthoracic) ultrasound reporting assistant using one reference form (`docs/templates/ultrasound_report_template.docx`). Synthetic data only. |
+| D02 | CONFIRMED | Reference form is not an official Vinmec form; its terminology is the hospital's standard terminology. |
+| D03 | CONFIRMED | Solo developer. Audience: physicians and the project proposer. UI must be polished and easy to use. Vietnamese UI. |
+| D04 | CONFIRMED | Budget and project-management/cost tasks are out of scope for docs and plan. |
+| D05 | ASSUMED | Timeline about 7–8 working days solo (user's original target was 3–5 days). |
+| D06 | CONFIRMED | Supported clients: desktop Chrome and Edge. |
+| D07 | CONFIRMED | No autonomous agent, multi-agent, RAG, training, image analysis, HIS/RIS/EMR integration in MVP. |
+
+## Stack and infrastructure
+| ID | Status | Decision |
+|---|---|---|
+| D10 | CONFIRMED | Frontend: Next.js (App Router) + TypeScript, deployed on Vercel. |
+| D11 | CONFIRMED | Backend: Python FastAPI. |
+| D12 | CONFIRMED | Database: PostgreSQL. |
+| D13 | ASSUMED | Hosting: FastAPI on Vercel (Python runtime, separate Vercel project from the frontend); PostgreSQL on Neon. To be verified by the S0 deployment spike; fallback: FastAPI in Docker on Render/Railway. |
+| D14 | CONFIRMED | Audio storage: AWS S3. |
+| D15 | CONFIRMED | ASR: Groq `whisper-large-v3` (request/response API, no streaming). `MockASR` always available for tests. |
+| D16 | CONFIRMED | LLM: cloud via OpenRouter (mandatory). Model set by environment variable; default a current Claude Sonnet or GPT model with structured output. Prefer zero-data-retention providers. `MockExtractor` for tests. |
+| D17 | CONFIRMED | Public demo link without authentication; shared only with invited testers; risks accepted by user (shared history visible to all testers, possible misuse). Synthetic-data banner required. |
+| D18 | ASSUMED | Cost guard without auth: provider spending limits (Groq, OpenRouter) plus a configurable daily utterance cap enforced in the database. |
+
+## Capture and processing
+| ID | Status | Decision |
+|---|---|---|
+| D20 | CONFIRMED | Push-to-talk: Space key or button toggles recording; one press = one utterance. Continuous VAD is DEFERRED. |
+| D21 | CONFIRMED | Two-step processing per utterance: upload → ASR → transcript shown immediately; then LLM extraction over the full session transcript → report updated. |
+| D22 | CONFIRMED | Free-form dictation; doctors are assumed to say abbreviations as written (LVIDd, LVIDs, EF/LVEF, FS, LA, Ao, RV, PASP). |
+| D23 | CONFIRMED | Transcript is not editable by the doctor. Corrections are made by editing the report manually. |
+| D24 | ASSUMED | Doctor may exclude (delete) an utterance from extraction; its audio and transcript stay in session history. |
+| D25 | ASSUMED | Maximum utterance length 60 s (auto-stop); no limit on utterances per session apart from the daily cap. |
+| D26 | CONFIRMED | Audio persisted for playback; session history keeps audio, transcripts, the current report and all exports. |
+| D27 | DEFERRED | Voice correction commands; chunked live transcript preview; VAD. |
+
+## Extraction rules
+| ID | Status | Decision |
+|---|---|---|
+| D30 | CONFIRMED | The system records only what the doctor says. No inferred, derived or default clinical values (except D35). |
+| D31 | CONFIRMED | Unit conversion only when the unit is spoken; keep the original value and unit. Missing unit → `uncertain`. |
+| D32 | CONFIRMED | Group statements (e.g. "các van bình thường") apply only to valves in the configured alias list; each field keeps its own evidence. |
+| D33 | CONFIRMED | No derived fields. If dictated FS differs from FS computed from LVIDd/LVIDs, show an informational warning only. |
+| D34 | CONFIRMED | Plausibility ranges in a config file produce warnings only; any value the doctor says can be recorded. |
+| D35 | CONFIRMED | Section II method "Siêu âm tim qua thành ngực" pre-ticked with a visible "mặc định" badge; image quality, modalities and heart rate only from dictation or manual entry. |
+| D36 | ASSUMED | Valve severity recorded verbatim in "Mức độ/nhận xét"; only the regurgitation/stenosis/normal/abnormal checkbox is structured. A valve may have both regurgitation and stenosis. |
+| D37 | CONFIRMED | "Không tràn dịch" is recorded as "Có: không tràn dịch" text; it does not tick "Không ghi nhận bất thường". |
+| D38 | CONFIRMED | Conclusions verbatim after ASR with sentence-initial capitalization only; "kết luận" keyword switches to conclusions. |
+| D39 | ASSUMED | More than three conclusions allowed; the export adds lines after line 3. |
+| D40 | ASSUMED | Same field dictated with different values → latest value shown, field flagged `conflict` with all evidence; doctor must resolve before finalize. |
+| D41 | ASSUMED | `not_assessed` only when the doctor explicitly says a structure was not assessed. |
+| D42 | CONFIRMED | Notes/reference column left empty; manual entry allowed. |
+
+## Extraction safety and consistency (2026-12-18, after external review)
+| ID | Status | Decision |
+|---|---|---|
+| D43 | CONFIRMED | Guardrail policy: candidates failing evidence checks (wrong field binding, negation inversion, quote not found, non-verbatim text) are rejected individually and shown to the doctor in a rejected-values notice; never applied silently. Unverifiable bindings are applied as `uncertain`. The whole run fails (report unchanged) only for schema-invalid output or provider errors. |
+| D44 | CONFIRMED | Value retention: a dictated value not re-confirmed by a later run is kept with warning `not_reconfirmed` while any of its evidence utterances is still included; it resets to `unrecorded` only when all its evidence utterances are excluded. |
+| D45 | CONFIRMED | The report records its `utterance_basis` (included utterances used). Finalize requires basis = current included set and no pending/failed included utterance. If extraction fails, the doctor retries or excludes the unreflected utterances and enters values manually. |
+| D46 | CONFIRMED | No DB lock during provider calls: snapshot → LLM outside transaction → short locked transaction that discards the run if the utterance set changed, otherwise merges against the latest state. |
+
+## Finalize, storage and export
+| ID | Status | Decision |
+|---|---|---|
+| D47 | CONFIRMED | No separate approval step and no save button: one action "Hoàn tất & tải DOCX" opens a dialog (blockers, warnings, blank fields) and, on confirmation, exports the exact current version. This confirmation is the doctor's explicit review. No separate review screen. |
+| D48 | CONFIRMED | Autosave: text inputs save on blur or Enter when changed; selects/checkboxes save immediately. |
+| D49 | CONFIRMED | Report stored as one row per session, overwritten with an integer `version`; each export stores a full snapshot; each LLM call is recorded in `extraction_runs`. No full revision history in MVP. |
+| D50 | CONFIRMED | No hard required fields. The finalize dialog lists all `unrecorded` fields; one explicit acknowledgement "xác nhận để trống". Unresolved conflicts block finalize. |
+| D51 | CONFIRMED (revised by D47) | A finalized session can be reopened and edited; status becomes "Đã sửa sau khi xuất" until finalized again. |
+| D52 | CONFIRMED | Approver/signature names left blank in MVP; no login, no signature. |
+| D53 | CONFIRMED | Export DOCX only (no PDF), filling the reference form in place: layout and all form text unchanged, including the "reference form / not official Vinmec" header and footer. |
+| D54 | CONFIRMED | Export rendering: `unrecorded` → "……" (form placeholder kept), `not_assessed` → "Không đánh giá". |
+| D55 | CONFIRMED | Facility name, address and report ID left blank. Examination date = session creation date (dd/mm/yyyy). |
+| D56 | CONFIRMED (revised by D47) | A DOCX is only created by the finalize action from the current version after its checks pass; drafts are viewed on screen. |
+| D57 | CONFIRMED | Patient info entered manually at session creation; name and patient ID required, other fields optional. |
+| D58 | CONFIRMED | "Xoá phiên" deletes the session's audio (S3), transcripts, report, extraction runs and exports. |
+| D59 | CONFIRMED | All earlier exports stay downloadable as stored; exports older than the current version are labelled "Bản cũ". |
+
+## Repository and documentation
+| ID | Status | Decision |
+|---|---|---|
+| D60 | CONFIRMED | Project has its own git repository. |
+| D61 | CONFIRMED | `AGENTS.md` is the single source of agent instructions; `CLAUDE.md` imports it; details in `docs/`; `backend/AGENTS.md` and `frontend/AGENTS.md` are filled when code exists. No `GEMINI.md` or `.github/*`. |
+
+## Still open
+| ID | Status | Question |
+|---|---|---|
+| D70 | PENDING | Clinical validation of field rules, valve alias list and plausibility ranges (no clinician reviewer available; MVP is labelled unvalidated). |
+| D71 | PENDING | Exact OpenRouter default model id (chosen in S2 by evaluation on synthetic fixtures). |
