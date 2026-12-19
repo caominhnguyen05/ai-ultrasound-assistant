@@ -6,6 +6,7 @@ import { useEffect } from "react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { LiveWaveform } from "@/components/ui/live-waveform";
 import { formatElapsed } from "@/lib/format";
 import { shouldToggleOnKey } from "@/lib/recorder/keys";
 import { RECORDER_MESSAGES_VI } from "@/lib/recorder/recorder-machine";
@@ -21,7 +22,7 @@ export function RecorderPanel({
   onRecorded: (recorded: Recorded) => void;
   stage: Stage;
 }) {
-  const { state, samples, start, stop } = useRecorder(onRecorded);
+  const { state, recordingStream, start, stop } = useRecorder(onRecorded);
   const recording = state.status === "recording";
 
   useEffect(() => {
@@ -60,7 +61,11 @@ export function RecorderPanel({
       </CardHeader>
       <CardContent className="pb-5">
         <div className="flex min-h-48 flex-col items-center justify-center gap-3 pt-3">
-          {recording && <RecordingTimeline elapsedMs={state.elapsedMs} samples={samples} />}
+          {recording && recordingStream && (
+            <RecordingTimeline elapsedMs={state.elapsedMs}>
+              <LiveWaveform active stream={recordingStream} aria-label="Sóng âm từ micro" />
+            </RecordingTimeline>
+          )}
           <Button
             onClick={() => (recording ? stop() : void start())}
             disabled={busy}

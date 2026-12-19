@@ -2,6 +2,7 @@ import { act, fireEvent, render, renderHook, screen, waitFor } from "@testing-li
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 import { RecorderPanel } from "@/components/recorder/recorder-panel";
+import { RecordingTimeline } from "@/components/recorder/recording-timeline";
 import { useRecorder } from "@/lib/recorder/use-recorder";
 
 class FakeRecorder {
@@ -31,6 +32,11 @@ const stream = { getTracks: () => [{ stop: trackStop }] };
 
 beforeEach(() => {
   trackStop.mockReset();
+  vi.stubGlobal("ResizeObserver", class {
+    observe() {}
+    disconnect() {}
+  });
+  vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(null);
   vi.stubGlobal("MediaRecorder", FakeRecorder);
   Object.defineProperty(navigator, "mediaDevices", {
     configurable: true,
@@ -38,37 +44,53 @@ beforeEach(() => {
   });
 });
 afterEach(() => {
+  vi.restoreAllMocks();
   vi.useRealTimers();
   vi.unstubAllGlobals();
 });
 
 const getUserMedia = () => navigator.mediaDevices.getUserMedia as ReturnType<typeof vi.fn>;
 
-it("uses the microphone signal for a rolling timeline and clears it on stop", async () => {
-  vi.useFakeTimers();
-  let peak = 0;
+it("shares one microphone stream with LiveWaveform and releases it on stop", async () => {
+  const createSource = vi.fn(() => ({ connect: vi.fn() }));
   const close = vi.fn().mockResolvedValue(undefined);
   vi.stubGlobal("AudioContext", class {
-    createAnalyser = () => ({
-      getByteTimeDomainData: (data: Uint8Array) => data.fill(128 + peak),
-    });
-    createMediaStreamSource = () => ({ connect: vi.fn() });
+    createAnalyser = () => ({});
+    createMediaStreamSource = createSource;
     close = close;
   });
-  const { result } = renderHook(() => useRecorder(vi.fn()));
-  await act(() => result.current.start());
-  act(() => vi.advanceTimersByTime(100));
-  expect(result.current.samples[0].level).toBe(0);
-  peak = 32;
-  act(() => vi.advanceTimersByTime(8000));
-  expect(result.current.samples).toHaveLength(80);
-  expect(result.current.samples[0]).toEqual({ elapsedMs: 200, level: 0.5 });
-  act(() => result.current.stop());
-  expect(result.current.samples).toEqual([]);
+  const onRecorded = vi.fn();
+  render(<RecorderPanel onRecorded={onRecorded} stage="idle" />);
+  fireEvent.click(screen.getByRole("button", { name: "Bắt đầu ghi âm" }));
+  const waveform = await screen.findByRole("img", { name: "Sóng âm từ micro" });
+  expect(waveform.querySelector("canvas")).toBeInTheDocument();
+  expect(getUserMedia()).toHaveBeenCalledOnce();
+  expect(createSource).toHaveBeenCalledWith(stream);
+  expect(trackStop).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole("button", { name: "Dừng ghi âm" }));
+  expect(waveform).not.toBeInTheDocument();
+  expect(trackStop).toHaveBeenCalledOnce();
+  expect(onRecorded).toHaveBeenCalledOnce();
   expect(close).toHaveBeenCalledOnce();
 });
 
-it("toggles with Space, scrolls the time scale and auto-stops even without Web Audio", async () => {
+it("moves the playhead for eight seconds, then scrolls the ruler underneath it", () => {
+  const timeline = (ms: number) => (
+    <RecordingTimeline elapsedMs={ms}><canvas /></RecordingTimeline>
+  );
+  const { container, rerender } = render(timeline(4000));
+  const playhead = container.querySelector("canvas")?.nextElementSibling;
+  expect(playhead).toHaveStyle({ left: "50%" });
+  expect(screen.getByText("00:00")).toHaveStyle({ left: "0%" });
+  expect(screen.getByText("00:08")).toHaveStyle({ left: "100%" });
+  rerender(timeline(10000));
+  expect(playhead).toHaveStyle({ left: "100%" });
+  expect(screen.queryByText("00:00")).toBeNull();
+  expect(screen.getByText("00:02")).toHaveStyle({ left: "0%" });
+  expect(screen.getByText("00:10")).toHaveStyle({ left: "100%" });
+});
+
+it("keeps Space, the timer, timeline and auto-stop working without Web Audio", async () => {
   vi.useFakeTimers();
   vi.stubGlobal("AudioContext", undefined);
   const onRecorded = vi.fn();
@@ -85,6 +107,7 @@ it("toggles with Space, scrolls the time scale and auto-stops even without Web A
   act(() => vi.advanceTimersByTime(50000));
   expect(onRecorded).toHaveBeenCalledOnce();
   expect(screen.queryByRole("timer")).toBeNull();
+  expect(screen.queryByText("00:02")).toBeNull();
 });
 
 it("maps NotAllowedError to mic_denied", async () => {
@@ -128,6 +151,6 @@ it("stops all tracks when unmounted while recording", async () => {
   await act(() => result.current.start());
   await waitFor(() => expect(result.current.state.status).toBe("recording"));
   unmount();
-  expect(trackStop).toHaveBeenCalled();
+  expect(trackStop).toHaveBeenCalledOnce();
   expect(onRecorded).not.toHaveBeenCalled();
 });

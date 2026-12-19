@@ -34,7 +34,7 @@ Status: `NOT STARTED` | `IN PROGRESS` | `BLOCKED` | `DONE`. Mark `DONE` only aft
 | S1-UI1 | UI | API client + new session + workspace skeleton | DONE (2026-12-19) |
 | S1-UI2 | UI | Recorder + upload queue | DONE (2026-12-19; user confirmed the real-microphone check in Chrome and Edge) |
 | S1-UI3 | UI | Utterance list + minimal report panel | DONE (2026-12-19) |
-| S1-UI4 | UI | Recorder redesign and collapsible transcripts (D65) | DONE (2026-12-19, synthetic browser check and 76 frontend tests) |
+| S1-UI4 | UI | Recorder with ElevenLabs UI LiveWaveform, scrolling ruler and collapsible transcripts (D65–D67) | DONE (2026-12-19, synthetic browser check and 77 frontend tests) |
 | S1-QA1 | QA | Thin thread on production (gate) | DONE (2026-12-19; production API runs with the five clips passed after D62; user reports the manual browser checks complete: real microphone in Chrome and Edge, cold start; user-reported, figures not recorded; known gaps carried to S2, see HANDOFF) |
 
 ## S2 — Full report extraction

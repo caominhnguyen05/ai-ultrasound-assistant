@@ -42,6 +42,8 @@ Rules for agents: never change PENDING/ASSUMED to CONFIRMED without explicit use
 | D26 | CONFIRMED | Audio persisted for playback; session history keeps audio, transcripts, the current report and all exports. |
 | D27 | DEFERRED | Voice correction commands; chunked live transcript preview; VAD. |
 | D65 | CONFIRMED | 2026-12-19. The dictation panel uses a round microphone button, a live waveform with a time scale, elapsed time and a stop button. Omit the ready and recording labels. Each transcript has its own disclosure arrow. |
+| D66 | CONFIRMED | 2026-12-19. Supersedes the waveform and time scale in D65. Use ElevenLabs UI LiveWaveform with its default presentation and the recorder's existing microphone stream. Remove the custom time ruler and keep the elapsed timer. |
+| D67 | CONFIRMED | 2026-12-19. Restore the eight-second time ruler and red playhead from bd176b7. Keep the default ElevenLabs UI LiveWaveform from D66. The ruler tracks elapsed recording time independently of the live signal. |
 
 ## Extraction rules
 | ID | Status | Decision |
