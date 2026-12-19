@@ -89,6 +89,12 @@ Rules for agents: never change PENDING/ASSUMED to CONFIRMED without explicit use
 |---|---|---|
 | D62 | ASSUMED | Groq Whisper is called with no `prompt` (empty `whisper_prompt.txt`). Evidence on 5 synthetic clips: the glossary prompt echoed itself; a sentence prompt turned "46.5" into "6.5" (wrong value that passes guardrails); no prompt keeps all numbers correct but may mishear "EF" as "Ế" (value missed, safe failure). Re-evaluate in S2-AI4 on the full fixture set. |
 
+## Guardrail matching and stale values (2026-12-19, from the browser check)
+| ID | Status | Decision |
+|---|---|---|
+| D63 | ASSUMED | Guardrail alias matching ignores a hyphen inside a field name (`LVID-D`, `LV-IDD`) and accepts digits directly after the name (`LVIDD48`); the name must not touch a letter on either side (`EFX62`, `SEF 62` stay rejected). Spaces inside names are not ignored. Misheard names (`LVIDX`, `AF`) stay rejected. |
+| D64 | ASSUMED | Field warning `newer_value_rejected`: when the winning accepted value comes from utterance seq s and an utterance with seq > s has a rejected candidate for the same field, the field keeps its value and gets this warning (UI: "Cần kiểm tra"). Recomputed on every applied run. |
+
 ## Repository and documentation
 | ID | Status | Decision |
 |---|---|---|

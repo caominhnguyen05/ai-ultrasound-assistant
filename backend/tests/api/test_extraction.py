@@ -166,3 +166,32 @@ def test_logs_have_no_transcript_or_values(env, caplog):
 def test_unknown_session_404(env):
     _, client, _ = env
     assert client.post(f"/api/sessions/{uuid.uuid4()}/extract").status_code == 404
+
+
+def test_newer_rejected_value_keeps_old_value_with_warning(env):
+    app, client, sid = env
+    first = upload(client, sid, 1)
+    app.state.extractor = MockExtractor(
+        scripted=[
+            Candidate(
+                field="lvids", value=32, unit="mm", quote="LVIDs 32 mm", utterance_id=first["id"]
+            )
+        ]
+    )
+    extract(client, sid)
+    app.state.asr = MockASR(["LVIDx 30 mm"])
+    second = upload(client, sid, 2)
+    app.state.extractor = MockExtractor(
+        scripted=[
+            Candidate(
+                field="lvids", value=32, unit="mm", quote="LVIDs 32 mm", utterance_id=first["id"]
+            ),
+            Candidate(
+                field="lvids", value=30, unit="mm", quote="LVIDx 30 mm", utterance_id=second["id"]
+            ),
+        ]
+    )
+    body = extract(client, sid)
+    lvids = body["report"]["state"]["fields"]["lvids"]
+    assert lvids["value"] == 32 and lvids["warnings"] == ["newer_value_rejected"]
+    assert [(r["field"], r["reason"]) for r in body["rejected"]] == [("lvids", "binding")]
