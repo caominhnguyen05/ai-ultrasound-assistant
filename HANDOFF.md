@@ -3,6 +3,10 @@
 ## Current state (2026-12-19)
 Slice **S0 (foundation) complete and merged to `main`** (PR #1): FastAPI backend (settings, error format, content-free logging, `/api/health` with DB check, Alembic baseline), Next.js frontend shell (banner, health indicator, shadcn/ui), deployed on Render (Docker) + Neon + Vercel, and a provider spike proving S3, Groq and OpenRouter work. No product features yet; next slice is S1.
 
+## Latest update — 2026-12-19 (utterance list scroll fix, found in the Chrome check)
+- Bug: the transcript list stopped at about six utterances and could not be scrolled (shadcn `ScrollArea` with only a root `max-h` does not scroll because its viewport is `size-full`). Fix: `UtteranceList` uses a plain `overflow-y-auto` container (`max-h-[28rem]`) and scrolls to the newest row when one is added. Frontend `npm test` 67 passed (2 new), lint and build OK.
+- Other findings from the same Chrome check (not fixed yet, awaiting user decision): the guardrail rejects `LVIDD48mm` and `LV-IDD` (name stuck to the number or hyphenated); with several utterances the LLM can omit a later value (EF 32 in #5); Whisper varies terms (`LVIDX`, `AF`). Proposed: guardrail fix, per-utterance extraction, `inferred` bindings shown as "Cần kiểm tra" (D43).
+
 ## Latest update — 2026-12-19 (S1-QA1, production run through the API)
 - Deployed: PR #4 merged (`32b1b37`); Render live on it (Blueprint deploy, no extra sync approval needed), Vercel serving `/sessions/new`; Neon migrated with `alembic upgrade head` (`0001_baseline -> 0002_s1_core`, run by the user). `GET /api/sessions` → `[]` 200.
 - Run (synthetic only): one production session "Test Synthetic S1 / QA-S1-001" (id `7053b5e9-3f12-477e-af4a-64250dda49dd`), the five `fixtures/synthetic/s1/` clips uploaded with `curl` (real Groq, OpenRouter `openai/gpt-4.1-mini`, S3), `POST /extract` after each. It was done through the API, not through a browser recording (the microphone cannot be granted by the agent).
