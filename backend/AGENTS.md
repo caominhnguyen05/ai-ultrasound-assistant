@@ -7,6 +7,9 @@ FastAPI app built by the factory `app.main:create_app` (no module-level `app`). 
 - Run: `.venv/Scripts/python -m uvicorn app.main:create_app --factory --port 8000` (needs `backend/.env` with `DATABASE_URL`)
 - Test: `.venv/Scripts/python -m pytest`
 - Lint/format: `.venv/Scripts/python -m ruff check .` and `.venv/Scripts/python -m ruff format --check .`
+- Migrate: `.venv/Scripts/python -m alembic upgrade head` (uses `DATABASE_URL`; run explicitly, never on container start)
+- New migration: `.venv/Scripts/python -m alembic revision -m "<message>"`
+- DB tests need `TEST_DATABASE_URL` in `backend/.env`; without it they are skipped.
 
 ## Conventions
 - Error body is always `{"code": "<snake_case>", "message_vi": "<Vietnamese>"}`; raise `AppError(code, message_vi, status)`. Unhandled exceptions return `internal_error` with no detail.
