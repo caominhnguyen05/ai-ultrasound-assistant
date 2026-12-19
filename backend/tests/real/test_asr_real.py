@@ -19,6 +19,9 @@ def test_groq_transcribes_fixture(path: Path):
     settings = Settings(_env_file=".env")
     asr = GroqASR(settings.groq_api_key or "", settings.groq_asr_model)
     result = asr.transcribe(path.read_bytes(), path.name, "audio/mp4")
-    print(f"\n{path.name}: {result.text!r} ({result.latency_ms} ms, dur={result.duration_s}, nsp={result.max_no_speech_prob})")
+    print(
+        f"\n{path.name}: {result.text!r} ({result.latency_ms} ms, "
+        f"dur={result.duration_s}, nsp={result.max_no_speech_prob})"
+    )
     assert result.text or result.max_no_speech_prob is not None
     assert result.latency_ms > 0

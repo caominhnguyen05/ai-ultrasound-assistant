@@ -26,6 +26,9 @@ class Settings(BaseSettings):
     asr_provider: Literal["groq", "mock"] = "mock"
     groq_api_key: str | None = None
     groq_asr_model: str = "whisper-large-v3"
+    llm_provider: Literal["openrouter", "mock"] = "mock"
+    openrouter_api_key: str | None = None
+    openrouter_model: str = "openai/gpt-4.1-mini"
 
     @field_validator("database_url")
     @classmethod

@@ -1,0 +1,17 @@
+# Field catalogue. Labels and spoken forms come from docs/GLOSSARY.md.
+fields:
+  - key: lvidd
+    label_vi: Đường kính thất trái cuối tâm trương
+    unit: mm
+    unit_aliases: [mm, milimet, milimét]
+    aliases: [LVIDd]
+  - key: lvids
+    label_vi: Đường kính thất trái cuối tâm thu
+    unit: mm
+    unit_aliases: [mm, milimet, milimét]
+    aliases: [LVIDs]
+  - key: lvef
+    label_vi: Phân suất tống máu thất trái
+    unit: "%"
+    unit_aliases: ["%", phần trăm]
+    aliases: [EF, LVEF]
