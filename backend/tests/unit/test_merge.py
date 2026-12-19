@@ -1,6 +1,6 @@
 from datetime import date
 
-from app.ai.guardrails import AcceptedValue
+from app.ai.guardrails import AcceptedValue, RejectedCandidate, RejectReason
 from app.domain.fields import load_registry
 from app.domain.merge import merge_accepted
 from app.domain.report import Evidence, FieldValue, SectionI, new_report_state
@@ -57,3 +57,54 @@ def test_merge_does_not_mutate_input():
     state = base_state()
     merge_accepted(state, [acc("lvidd", 48, "LVIDd 48 mm")], {"u1": 1})
     assert state.fields["lvidd"].status == "unrecorded"
+
+
+def rej(field, value, quote, uid):
+    return RejectedCandidate(field, value, quote, uid, RejectReason.binding)
+
+
+def test_warns_when_a_newer_value_for_the_field_was_rejected():
+    out = merge_accepted(
+        base_state(),
+        [acc("lvids", 32, "LVIDs 32 mm", "u1")],
+        {"u1": 1, "u2": 2},
+        [rej("lvids", 30, "LVIDx 30 mm", "u2")],
+    )
+    f = out.fields["lvids"]
+    assert f.value == 32 and f.warnings == ["newer_value_rejected"]
+
+
+def test_no_warning_when_the_rejected_value_is_older():
+    out = merge_accepted(
+        base_state(),
+        [acc("lvids", 32, "LVIDs 32 mm", "u2")],
+        {"u1": 1, "u2": 2},
+        [rej("lvids", 30, "LVIDx 30 mm", "u1")],
+    )
+    assert out.fields["lvids"].warnings == []
+
+
+def test_warning_cleared_when_a_later_run_has_no_newer_rejection():
+    first = merge_accepted(
+        base_state(),
+        [acc("lvids", 32, "LVIDs 32 mm", "u1")],
+        {"u1": 1, "u2": 2},
+        [rej("lvids", 30, "LVIDx 30 mm", "u2")],
+    )
+    second = merge_accepted(first, [acc("lvids", 30, "LVIDs 30 mm", "u2")], {"u1": 1, "u2": 2}, [])
+    assert second.fields["lvids"].value == 30 and second.fields["lvids"].warnings == []
+    third = merge_accepted(first, [acc("lvids", 32, "LVIDs 32 mm", "u1")], {"u1": 1, "u2": 2}, [])
+    assert third.fields["lvids"].warnings == []
+
+
+def test_warning_ignores_other_fields_and_manual_fields():
+    state = base_state()
+    state.fields["lvidd"] = FieldValue(value=47, unit="mm", status="recorded", source="manual")
+    out = merge_accepted(
+        state,
+        [acc("lvids", 32, "LVIDs 32 mm", "u1")],
+        {"u1": 1, "u2": 2},
+        [rej("lvidd", 50, "LVID-X 50 mm", "u2"), rej("lvef", 60, "EF 60", "u2")],
+    )
+    assert out.fields["lvidd"].warnings == [] and out.fields["lvids"].warnings == []
+    assert out.fields["lvef"].warnings == []
