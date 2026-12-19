@@ -1,17 +1,18 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 
+import { ReportPanel } from "@/components/report-form/report-panel";
 import { RecorderPanel } from "@/components/recorder/recorder-panel";
+import { UtteranceList } from "@/components/utterances/utterance-list";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { ApiError, getSession, uploadUtterance } from "@/lib/api/client";
+import { ApiError, getSession } from "@/lib/api/client";
 import type { SessionDetail } from "@/lib/api/types";
 import { formatDate } from "@/lib/format";
-import type { Recorded } from "@/lib/recorder/use-recorder";
-import { UploadQueue } from "@/lib/recorder/upload-queue";
+import { useDictationFlow } from "@/lib/session/use-dictation-flow";
 
 type Load =
   | { kind: "loading" }
@@ -22,8 +23,6 @@ export function Workspace({ sessionId }: { sessionId: string }) {
   const [load, setLoad] = useState<Load>({ kind: "loading" });
 
   const [attempt, setAttempt] = useState(0);
-  const seqRef = useRef(0);
-  const queueRef = useRef<UploadQueue | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -43,20 +42,6 @@ export function Workspace({ sessionId }: { sessionId: string }) {
       cancelled = true;
     };
   }, [sessionId, attempt]);
-
-  function onRecorded(recorded: Recorded) {
-    if (load.kind !== "ready") return;
-    queueRef.current ??= new UploadQueue((item) => uploadUtterance(sessionId, item.seq, item.blob));
-    if (seqRef.current === 0) {
-      seqRef.current = Math.max(0, ...load.session.utterances.map((u) => u.seq));
-    }
-    seqRef.current += 1;
-    queueRef.current.enqueue({
-      seq: seqRef.current,
-      blob: recorded.blob,
-      durationMs: recorded.durationMs,
-    });
-  }
 
   function reload() {
     setLoad({ kind: "loading" });
@@ -84,7 +69,15 @@ export function Workspace({ sessionId }: { sessionId: string }) {
     );
   }
 
-  const { section_i, exam_date } = load.session.report.state;
+  return <ReadyWorkspace session={load.session} />;
+}
+
+function ReadyWorkspace({ session }: { session: SessionDetail }) {
+  const flow = useDictationFlow(session);
+  const { section_i, exam_date } = session.report.state;
+  const seqById = Object.fromEntries(
+    flow.rows.flatMap((r) => (r.utterance ? [[r.utterance.id, r.seq] as const] : [])),
+  );
   return (
     <div className="mx-auto flex w-full max-w-7xl flex-col gap-4 px-4 py-6">
       <header className="flex flex-wrap items-baseline gap-x-6 gap-y-1">
@@ -100,14 +93,25 @@ export function Workspace({ sessionId }: { sessionId: string }) {
             <CardTitle>Ghi âm</CardTitle>
           </CardHeader>
           <CardContent>
-            <RecorderPanel onRecorded={onRecorded} stage="idle" />
+            <RecorderPanel onRecorded={flow.onRecorded} stage={flow.stage} />
+            <div className="mt-4">
+              <UtteranceList rows={flow.rows} onRetryUpload={flow.retryUpload} />
+            </div>
           </CardContent>
         </Card>
         <Card>
           <CardHeader>
             <CardTitle>Báo cáo</CardTitle>
           </CardHeader>
-          <CardContent />
+          <CardContent>
+            <ReportPanel
+              report={flow.report}
+              rejected={flow.rejected}
+              stale={flow.reportStale}
+              seqById={seqById}
+              onRetry={flow.retryExtraction}
+            />
+          </CardContent>
         </Card>
       </div>
     </div>

@@ -8,8 +8,7 @@ import { Progress } from "@/components/ui/progress";
 import { shouldToggleOnKey } from "@/lib/recorder/keys";
 import { RECORDER_MESSAGES_VI } from "@/lib/recorder/recorder-machine";
 import { useRecorder, type Recorded } from "@/lib/recorder/use-recorder";
-
-export type Stage = "idle" | "recognizing" | "updating";
+import type { Stage } from "@/lib/session/use-dictation-flow";
 
 function formatElapsed(ms: number): string {
   const total = Math.floor(ms / 1000);
