@@ -9,7 +9,7 @@ flowchart LR
     R[Recorder\nMediaRecorder webm] --> Q[Upload queue]
     UI[Report form + finalize dialog]
   end
-  subgraph API [FastAPI on Vercel]
+  subgraph API [FastAPI in Docker on Render]
     U[POST utterance] --> S3[(S3 audio)]
     U --> ASR[ASRProvider\nGroq whisper-large-v3 / Mock]
     X[POST extract] --> LLM[Extractor\nOpenRouter / Mock]
@@ -27,7 +27,7 @@ Fixed, deterministic pipeline: no agent framework. ASR and LLM are behind interf
 ## 2. Repository layout
 ```
 ai-ultrasound-assistant/
-├── AGENTS.md  CLAUDE.md  HANDOFF.md  README.md  .env.example
+├── AGENTS.md  CLAUDE.md  HANDOFF.md  README.md  .env.example  render.yaml (Render blueprint for the backend)
 ├── docs/                          specs and decisions; docs/templates/ = original form (never modified)
 ├── frontend/                      Next.js App Router + TypeScript + Tailwind + shadcn/ui
 │   ├── app/
@@ -61,6 +61,7 @@ ai-ultrasound-assistant/
 │   │                              negation tokens, not-assessed phrases, valve group aliases
 │   ├── templates/cardiac_report.docx   placeholder copy of the reference form
 │   ├── alembic/
+│   ├── Dockerfile  .dockerignore
 │   └── tests/{unit,api,golden}/
 ├── fixtures/synthetic/            user-recorded audio + expected outputs (synthetic only)
 └── scripts/eval/                  ASR/extraction evaluation on fixtures
@@ -113,8 +114,8 @@ Errors use `{code, message_vi}` with proper HTTP status. Writes that change the 
 | Part | Where | Notes |
 |---|---|---|
 | Frontend | Vercel project (root `frontend/`) | `NEXT_PUBLIC_API_BASE_URL` → backend |
-| Backend | Vercel project (root `backend/`, Python runtime) | Verify in S0-INFRA1: FastAPI support, request body limit (≈4.5 MB; a 60 s opus utterance is far smaller), function duration ≥ 60 s. Fallback: Docker on Render/Railway. |
-| Database | Neon PostgreSQL | Alembic migrations; local dev uses local PostgreSQL |
+| Backend | Render web service, Docker (`backend/Dockerfile`), Singapore region, defined in `render.yaml`; health check `/api/health` | Long-running uvicorn process; normal DB connection pool. Free tier sleeps when idle (first request can take up to about a minute); paid always-on instance for demos (D13). The same image runs anywhere Docker runs. |
+| Database | Neon PostgreSQL (Singapore) | Alembic migrations run explicitly (not on container start); local dev uses local PostgreSQL |
 | Audio/exports | AWS S3 bucket, private, SSE enabled | IAM user limited to the bucket; short-lived presigned GET URLs |
 
 ## 7. Configuration (`.env.example`, names only)
@@ -128,6 +129,6 @@ Errors use `{code, message_vi}` with proper HTTP status. Writes that change the 
 | LLM binds a value to the wrong field or inverts negation | Field-binding, negation and verbatim guardrails; rejected values shown; conflicts; doctor review at finalize |
 | LLM non-determinism drops earlier values on re-run | Value retention with `not_reconfirmed` warning (D44) |
 | Report exported without reflecting the newest utterance | Utterance basis check at finalize (D45) |
-| Serverless limits on Vercel Python | S0-INFRA1 gate; Docker fallback |
+| Render free-tier sleep makes the first request slow | 60 s client timeout on health check; always-on instance for demos (D13) |
 | DOCX placeholders break layout | Placeholder copy + empty-render equality test |
 | Public link misuse/cost | Spending limits + daily cap (D18) |

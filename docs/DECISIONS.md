@@ -23,7 +23,7 @@ Rules for agents: never change PENDING/ASSUMED to CONFIRMED without explicit use
 | D10 | CONFIRMED | Frontend: Next.js (App Router) + TypeScript, deployed on Vercel. |
 | D11 | CONFIRMED | Backend: Python FastAPI. |
 | D12 | CONFIRMED | Database: PostgreSQL. |
-| D13 | ASSUMED | Hosting: FastAPI on Vercel (Python runtime, separate Vercel project from the frontend); PostgreSQL on Neon. To be verified by the S0-INFRA1 deployment gate; fallback: FastAPI in Docker on Render/Railway. |
+| D13 | CONFIRMED (2026-12-18) | Hosting: backend packaged as a Docker image and run as a Render web service (Singapore region, defined in `render.yaml`); PostgreSQL on Neon (Singapore); frontend on Vercel. Render free tier during development (sleeps when idle, slow first request); an always-on paid instance is recommended for live demos — user decides before demos. Replaces the earlier Vercel-Python assumption. |
 | D14 | CONFIRMED | Audio storage: AWS S3. |
 | D15 | CONFIRMED | ASR: Groq `whisper-large-v3` (request/response API, no streaming). `MockASR` always available for tests. |
 | D16 | CONFIRMED | LLM: cloud via OpenRouter (mandatory). Model set by environment variable; default a current Claude Sonnet or GPT model with structured output. Prefer zero-data-retention providers. `MockExtractor` for tests. |
