@@ -81,7 +81,9 @@ uv venv --python 3.12 .venv
 uv pip install -r requirements-dev.txt --python .venv
 .venv/Scripts/python -m alembic upgrade head                      # apply migrations
 .venv/Scripts/python -m uvicorn app.main:create_app --factory --port 8000
-.venv/Scripts/python -m pytest                                    # tests (offline)
+.venv/Scripts/python -m pytest                                    # tests (offline, mock providers)
+RUN_REAL=1 .venv/Scripts/python -m pytest -m real -s              # opt-in: real Groq/OpenRouter calls on fixtures/synthetic/s1
+.venv/Scripts/python -m scripts.export_openapi > ../frontend/openapi.json   # after API changes; then `npm run gen:api` in frontend/
 .venv/Scripts/python -m ruff check . && .venv/Scripts/python -m ruff format --check .
 ```
 On macOS/Linux use `.venv/bin/python`. Health check: `GET http://localhost:8000/api/health`.
@@ -93,7 +95,11 @@ npm run dev        # http://localhost:3000
 npm test
 npm run lint
 npm run build
+npm run gen:api    # regenerate lib/api/schema.d.ts from openapi.json
 ```
+If Vitest fails every file with "failed to find the current suite" after a Next build/dev run, delete `.next` and `node_modules/.vite` and rerun.
+
+Local run with mock providers (no keys needed): start the backend with `ASR_PROVIDER=mock LLM_PROVIDER=mock AUDIO_STORE=local` (the defaults) and `npm run dev`; the mock ASR answers every recording with "LVIDd 48 mm, LVIDs 32 mm, EF 62%".
 
 ### Backend Docker image (from the repo root)
 ```
@@ -110,7 +116,7 @@ docker run --rm -p 8000:8000 -e DATABASE_URL=postgresql://<user>:<password>@host
 | Frontend | Vercel project with Root Directory `frontend` (Next.js) | Production branch must contain `frontend/`. |
 
 Environment variables per service (values only in the dashboards):
-- Render: `DATABASE_URL` (Neon URL), `CORS_ORIGINS` (the Vercel production URL), `CORS_ORIGIN_REGEX` (matches Vercel preview URLs, e.g. `https://<project>-[a-z0-9-]+-<team>\.vercel\.app`); `LOG_LEVEL=INFO` is set in `render.yaml`.
+- Render: `ASR_PROVIDER=groq`, `LLM_PROVIDER=openrouter`, `AUDIO_STORE=s3`, `AWS_REGION`, `GROQ_ASR_MODEL`, `OPENROUTER_MODEL` are set in `render.yaml`; secrets `GROQ_API_KEY`, `OPENROUTER_API_KEY`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` and `AWS_S3_BUCKET` are entered in the dashboard; plus `DATABASE_URL` (Neon URL), `CORS_ORIGINS` (the Vercel production URL), `CORS_ORIGIN_REGEX` (matches Vercel preview URLs, e.g. `https://<project>-[a-z0-9-]+-<team>\.vercel\.app`); `LOG_LEVEL=INFO` is set in `render.yaml`.
 - Vercel: `NEXT_PUBLIC_API_BASE_URL` (the Render URL) for Production and Preview. Redeploy after changing it, because it is baked in at build time.
 
 Migrations are run manually, never on container start. With `DATABASE_URL` set to the Neon URL in your shell only (do not save it to a file):

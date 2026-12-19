@@ -18,3 +18,25 @@ services:
         sync: false
       - key: CORS_ORIGIN_REGEX
         sync: false
+      - key: ASR_PROVIDER
+        value: groq
+      - key: LLM_PROVIDER
+        value: openrouter
+      - key: AUDIO_STORE
+        value: s3
+      - key: AWS_REGION
+        value: ap-southeast-2
+      - key: AWS_S3_BUCKET
+        sync: false
+      - key: AWS_ACCESS_KEY_ID
+        sync: false
+      - key: AWS_SECRET_ACCESS_KEY
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false
+      - key: GROQ_ASR_MODEL
+        value: whisper-large-v3
+      - key: OPENROUTER_API_KEY
+        sync: false
+      - key: OPENROUTER_MODEL
+        value: openai/gpt-4.1-mini
