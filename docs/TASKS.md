@@ -32,7 +32,7 @@ Status: `NOT STARTED` | `IN PROGRESS` | `BLOCKED` | `DONE`. Mark `DONE` only aft
 | S1-BE2 | BE | Audio store + utterance upload/ASR | DONE (2026-12-19) |
 | S1-BE3 | BE | Extraction service v1 + `/extract` | DONE (2026-12-19) |
 | S1-UI1 | UI | API client + new session + workspace skeleton | DONE (2026-12-19) |
-| S1-UI2 | UI | Recorder + upload queue | NOT STARTED |
+| S1-UI2 | UI | Recorder + upload queue | DONE (2026-12-19; manual mic check by user pending) |
 | S1-UI3 | UI | Utterance list + minimal report panel | NOT STARTED |
 | S1-QA1 | QA | Thin thread on production (gate) | NOT STARTED |
 

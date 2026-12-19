@@ -13,7 +13,7 @@ Frontend (in `frontend/`):
 - Lint: `npm run lint`
 - Build and type-check: `npm run build`
 
-Status after S1-UI1: backend 90 passed, 6 deselected (real-provider tests, run with `RUN_REAL=1 pytest -m real -s`); frontend 27 passed.
+Status after S1-UI2: backend 90 passed, 6 deselected (real-provider tests, run with `RUN_REAL=1 pytest -m real -s`); frontend 47 passed. Before `npm test` after a Next build/dev run: `rm -rf frontend/.next frontend/node_modules/.vite`.
 
 ## 2. Test layers
 | Layer | Tool | Scope |

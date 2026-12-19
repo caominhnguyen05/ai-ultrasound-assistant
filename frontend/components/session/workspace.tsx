@@ -1,14 +1,17 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
+import { RecorderPanel } from "@/components/recorder/recorder-panel";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { ApiError, getSession } from "@/lib/api/client";
+import { ApiError, getSession, uploadUtterance } from "@/lib/api/client";
 import type { SessionDetail } from "@/lib/api/types";
 import { formatDate } from "@/lib/format";
+import type { Recorded } from "@/lib/recorder/use-recorder";
+import { UploadQueue } from "@/lib/recorder/upload-queue";
 
 type Load =
   | { kind: "loading" }
@@ -19,6 +22,8 @@ export function Workspace({ sessionId }: { sessionId: string }) {
   const [load, setLoad] = useState<Load>({ kind: "loading" });
 
   const [attempt, setAttempt] = useState(0);
+  const seqRef = useRef(0);
+  const queueRef = useRef<UploadQueue | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -38,6 +43,20 @@ export function Workspace({ sessionId }: { sessionId: string }) {
       cancelled = true;
     };
   }, [sessionId, attempt]);
+
+  function onRecorded(recorded: Recorded) {
+    if (load.kind !== "ready") return;
+    queueRef.current ??= new UploadQueue((item) => uploadUtterance(sessionId, item.seq, item.blob));
+    if (seqRef.current === 0) {
+      seqRef.current = Math.max(0, ...load.session.utterances.map((u) => u.seq));
+    }
+    seqRef.current += 1;
+    queueRef.current.enqueue({
+      seq: seqRef.current,
+      blob: recorded.blob,
+      durationMs: recorded.durationMs,
+    });
+  }
 
   function reload() {
     setLoad({ kind: "loading" });
@@ -80,7 +99,9 @@ export function Workspace({ sessionId }: { sessionId: string }) {
           <CardHeader>
             <CardTitle>Ghi âm</CardTitle>
           </CardHeader>
-          <CardContent />
+          <CardContent>
+            <RecorderPanel onRecorded={onRecorded} stage="idle" />
+          </CardContent>
         </Card>
         <Card>
           <CardHeader>
