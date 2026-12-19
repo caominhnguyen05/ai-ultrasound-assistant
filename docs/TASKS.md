@@ -32,9 +32,9 @@ Status: `NOT STARTED` | `IN PROGRESS` | `BLOCKED` | `DONE`. Mark `DONE` only aft
 | S1-BE2 | BE | Audio store + utterance upload/ASR | DONE (2026-12-19) |
 | S1-BE3 | BE | Extraction service v1 + `/extract` | DONE (2026-12-19) |
 | S1-UI1 | UI | API client + new session + workspace skeleton | DONE (2026-12-19) |
-| S1-UI2 | UI | Recorder + upload queue | DONE (2026-12-19; manual mic check by user pending) |
+| S1-UI2 | UI | Recorder + upload queue | DONE (2026-12-19; user confirmed the real-microphone check in Chrome and Edge) |
 | S1-UI3 | UI | Utterance list + minimal report panel | DONE (2026-12-19) |
-| S1-QA1 | QA | Thin thread on production (gate) | IN PROGRESS (production API run done 2026-12-19; Whisper prompt dropped (D62) and production re-run passed 2026-12-19; browser mic check, Edge and cold-start pending) |
+| S1-QA1 | QA | Thin thread on production (gate) | DONE (2026-12-19; production API runs with the five clips passed after D62; user reports the manual browser checks complete: real microphone in Chrome and Edge, cold start; user-reported, figures not recorded; known gaps carried to S2, see HANDOFF) |
 
 ## S2 — Full report extraction
 | ID | Layer | Task | Status |
