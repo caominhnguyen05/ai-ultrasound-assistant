@@ -168,6 +168,46 @@
           }
         }
       }
+    },
+    "/api/sessions/{session_id}/extract": {
+      "post": {
+        "summary": "Extract",
+        "operationId": "extract_api_sessions__session_id__extract_post",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Session Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExtractResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -210,6 +250,38 @@
           "quote"
         ],
         "title": "Evidence"
+      },
+      "ExtractResponse": {
+        "properties": {
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "applied",
+              "noop",
+              "discarded_stale",
+              "failed_provider",
+              "failed_schema"
+            ],
+            "title": "Outcome"
+          },
+          "report": {
+            "$ref": "#/components/schemas/ReportOut"
+          },
+          "rejected": {
+            "items": {
+              "$ref": "#/components/schemas/RejectedOut"
+            },
+            "type": "array",
+            "title": "Rejected"
+          }
+        },
+        "type": "object",
+        "required": [
+          "outcome",
+          "report",
+          "rejected"
+        ],
+        "title": "ExtractResponse"
       },
       "FieldValue": {
         "properties": {
@@ -405,6 +477,57 @@
           "synthetic_confirmed"
         ],
         "title": "NewSessionRequest"
+      },
+      "RejectReason": {
+        "type": "string",
+        "enum": [
+          "schema",
+          "quote_not_found",
+          "value_mismatch",
+          "binding",
+          "unit_missing",
+          "unit_mismatch"
+        ],
+        "title": "RejectReason"
+      },
+      "RejectedOut": {
+        "properties": {
+          "field": {
+            "type": "string",
+            "title": "Field"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          },
+          "quote": {
+            "type": "string",
+            "title": "Quote"
+          },
+          "utterance_id": {
+            "type": "string",
+            "title": "Utterance Id"
+          },
+          "reason": {
+            "$ref": "#/components/schemas/RejectReason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "field",
+          "value",
+          "quote",
+          "utterance_id",
+          "reason"
+        ],
+        "title": "RejectedOut"
       },
       "ReportOut": {
         "properties": {

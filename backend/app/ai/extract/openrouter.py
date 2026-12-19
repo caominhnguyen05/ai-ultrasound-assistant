@@ -30,6 +30,7 @@ class OpenRouterExtractor:
     ) -> None:
         self._api_key = api_key
         self._model = model
+        self.model_name = model
         self._client = client or httpx.Client(timeout=timeout_s)
 
     def extract(self, utterances: list[UtteranceInput], registry: Registry) -> ExtractionOutput:

@@ -3,7 +3,12 @@
 ## Current state (2026-12-19)
 Slice **S0 (foundation) complete and merged to `main`** (PR #1): FastAPI backend (settings, error format, content-free logging, `/api/health` with DB check, Alembic baseline), Next.js frontend shell (banner, health indicator, shadcn/ui), deployed on Render (Docker) + Neon + Vercel, and a provider spike proving S3, Groq and OpenRouter work. No product features yet; next slice is S1.
 
-## Latest update — 2026-12-19 (S1-BE2, audio store + utterance upload)
+## Latest update — 2026-12-19 (S1-BE3, extraction service + `POST /extract`)
+- Task: S1-BE3 DONE; backend S1 complete. Files: `backend/app/domain/merge.py`, `backend/app/services/extraction.py` (`run_extraction`), `backend/app/api/routes/extraction.py`, `backend/app/api/{deps,schemas}.py`, `backend/app/main.py` (extractor on `app.state`), `model_name` on both extractors, `frontend/openapi.json` regenerated, tests `test_merge.py`, `test_extraction.py`.
+- Behaviour (D46): snapshot of included `done` utterances → extractor with no open DB connection → guardrails → `SELECT … FOR UPDATE`; included set changed → `discarded_stale`; else merge against latest state, `version+1`, `utterance_basis`. Outcomes: `applied`, `noop` (nothing included, no run row), `discarded_stale`, `failed_provider`, `failed_schema` (report unchanged, run stored). Rejected candidates are returned with a reason.
+- Verification: `pytest -q` → 90 passed, 6 deselected (real); ruff clean; drift test passes. Tests cover: three fields filled with evidence, later utterance overrides, mis-bound `lvids=48` rejected and listed, provider/schema failures leave the report unchanged, stale discard, no connection held during the LLM call, Section I never reaches the extractor, logs hold no transcript.
+
+## Earlier update — 2026-12-19 (S1-BE2, audio store + utterance upload)
 - Task: S1-BE2 DONE. Files: `backend/app/storage/audio_store.py` (`LocalAudioStore`, `S3AudioStore`, `build_audio_store`), `backend/app/api/routes/utterances.py` (`POST /api/sessions/{id}/utterances`), `backend/app/api/deps.py`, `backend/app/main.py` (asr + audio_store on `app.state`), `backend/app/core/config.py` (audio/AWS/limit settings), `frontend/openapi.json` regenerated, tests `test_audio_store.py`, `test_utterances.py`.
 - Behaviour: 201 new / 200 repeat of same `seq` (no second ASR call or file); ASR error → utterance `failed` with `error_code: asr_failed`, storage error → `storage_failed`; blank transcript or `no_speech_prob >= 0.6` → `no_speech_flag`, `included=false`; 415 `unsupported_audio`, 422 `audio_empty`, 413 `audio_too_large`. ASR runs with no DB transaction open.
 - Verification: `pytest -q` → 73 passed, 6 deselected (real); ruff clean; OpenAPI drift test passes.

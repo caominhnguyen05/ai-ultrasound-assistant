@@ -6,6 +6,8 @@ from app.domain.fields import Registry
 
 
 class MockExtractor:
+    model_name = "mock"
+
     def __init__(
         self,
         scripted: list[Candidate] | None = None,
