@@ -59,7 +59,7 @@ def test_groq_parses_verbose_json():
     for part in (b"whisper-large-v3", b'name="language"', b"verbose_json", b'name="file"'):
         assert part in body
     assert b'name="temperature"' in body
-    assert b'name="prompt"' in body
+    assert b'name="prompt"' not in body
 
 
 def test_groq_http_500_raises_asr_error_without_body():

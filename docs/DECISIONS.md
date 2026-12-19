@@ -84,6 +84,11 @@ Rules for agents: never change PENDING/ASSUMED to CONFIRMED without explicit use
 | D58 | CONFIRMED | "Xoá phiên" deletes the session's audio (S3), transcripts, report, extraction runs and exports. |
 | D59 | CONFIRMED | All earlier exports stay downloadable as stored; exports older than the current version are labelled "Bản cũ". |
 
+## ASR configuration (2026-12-19, from S1-QA1)
+| ID | Status | Decision |
+|---|---|---|
+| D62 | ASSUMED | Groq Whisper is called with no `prompt` (empty `whisper_prompt.txt`). Evidence on 5 synthetic clips: the glossary prompt echoed itself; a sentence prompt turned "46.5" into "6.5" (wrong value that passes guardrails); no prompt keeps all numbers correct but may mishear "EF" as "Ế" (value missed, safe failure). Re-evaluate in S2-AI4 on the full fixture set. |
+
 ## Repository and documentation
 | ID | Status | Decision |
 |---|---|---|
