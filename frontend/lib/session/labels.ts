@@ -12,6 +12,8 @@ export const STATUS_CHIP_VI = {
   recorded: "Đã ghi nhận",
 } as const;
 
+export const WARNING_CHIP_VI = "Cần kiểm tra";
+
 export const REJECT_REASON_VI: Record<RejectReason, string> = {
   quote_not_found: "Trích dẫn không có trong lời nói",
   value_mismatch: "Giá trị không khớp với trích dẫn",

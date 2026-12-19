@@ -70,13 +70,29 @@ it("is a scrollable container so long sessions stay reachable", () => {
   expect(box.className).toContain("max-h-");
 });
 
-it("scrolls to the newest utterance when a row is added", () => {
+it("lists the newest utterance first", () => {
+  const rows = [1, 2, 3].map((n) => row(n, u({ id: `u${n}`, seq: n, asr_text: `text ${n}` })));
+  render(<UtteranceList rows={rows} onRetryUpload={vi.fn()} />);
+  const labels = screen.getAllByText(/^#\d$/).map((el) => el.textContent);
+  expect(labels).toEqual(["#3", "#2", "#1"]);
+});
+
+it("marks only the newest utterance with the Mới nhất tag", () => {
+  const rows = [1, 2, 3].map((n) => row(n, u({ id: `u${n}`, seq: n })));
+  render(<UtteranceList rows={rows} onRetryUpload={vi.fn()} />);
+  const tags = screen.getAllByText("Mới nhất");
+  expect(tags).toHaveLength(1);
+  expect(tags[0].closest("li")).toHaveTextContent("#3");
+});
+
+it("scrolls back to the top when a row is added", () => {
   const rows = [row(1, u({}))];
   const { rerender } = render(<UtteranceList rows={rows} onRetryUpload={vi.fn()} />);
   const box = screen.getByTestId("utterance-scroll");
   Object.defineProperty(box, "scrollHeight", { configurable: true, value: 900 });
+  box.scrollTop = 500;
   rerender(
     <UtteranceList rows={[...rows, row(2, u({ id: "u2", seq: 2 }))]} onRetryUpload={vi.fn()} />,
   );
-  expect(box.scrollTop).toBe(900);
+  expect(box.scrollTop).toBe(0);
 });

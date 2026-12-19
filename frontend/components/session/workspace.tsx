@@ -108,6 +108,7 @@ function ReadyWorkspace({ session }: { session: SessionDetail }) {
               report={flow.report}
               rejected={flow.rejected}
               stale={flow.reportStale}
+              busy={flow.stage !== "idle"}
               seqById={seqById}
               onRetry={flow.retryExtraction}
             />

@@ -75,3 +75,63 @@ it("shows the stale banner and retries", () => {
   fireEvent.click(screen.getByRole("button", { name: "Thử lại" }));
   expect(onRetry).toHaveBeenCalledTimes(1);
 });
+
+it("shows an updating status and marks the fields busy while the report refreshes", () => {
+  render(
+    <ReportPanel report={empty} rejected={[]} stale={false} busy seqById={seqs} onRetry={noop} />,
+  );
+  expect(screen.getByRole("status")).toHaveTextContent("Đang cập nhật báo cáo…");
+  expect(screen.getByTestId("report-fields")).toHaveAttribute("aria-busy", "true");
+  expect(screen.getAllByText("Chưa ghi nhận")).toHaveLength(3);
+});
+
+it("shows no updating status when idle", () => {
+  render(<ReportPanel report={empty} rejected={[]} stale={false} seqById={seqs} onRetry={noop} />);
+  expect(screen.queryByRole("status")).toBeNull();
+  expect(screen.getByTestId("report-fields")).toHaveAttribute("aria-busy", "false");
+});
+
+it("flags a field whose newer value was rejected", () => {
+  const r = report({
+    lvidd: field(),
+    lvids: field({
+      value: 32,
+      unit: "mm",
+      status: "recorded",
+      source: "dictation",
+      evidence: [{ utterance_id: "u1", quote: "LVIDs 32 mm" }],
+      warnings: ["newer_value_rejected"],
+    }),
+    lvef: field(),
+  });
+  render(
+    <ReportPanel
+      report={r}
+      rejected={[
+        { field: "lvids", value: 30, quote: "LVIDx 30 mm", utterance_id: "u2", reason: "binding" },
+      ]}
+      stale={false}
+      seqById={{ u1: 1, u2: 2 }}
+      onRetry={noop}
+    />,
+  );
+  expect(screen.getByText("Cần kiểm tra")).toBeInTheDocument();
+  expect(screen.getByText("Lượt #2 có giá trị khác bị loại")).toBeInTheDocument();
+});
+
+it("shows which utterance each rejected value came from", () => {
+  render(
+    <ReportPanel
+      report={empty}
+      rejected={[
+        { field: "lvids", value: 30, quote: "q", utterance_id: "u2", reason: "binding" },
+        { field: "lvef", value: 62, quote: "q", utterance_id: "u1", reason: "binding" },
+      ]}
+      stale={false}
+      seqById={{ u1: 1, u2: 2 }}
+      onRetry={noop}
+    />,
+  );
+  expect(screen.getByText(/Lượt #2 — .*: 30/)).toBeInTheDocument();
+  expect(screen.getByText(/Lượt #1 — .*: 62/)).toBeInTheDocument();
+});
