@@ -50,7 +50,10 @@ def _alias_spans(quote: str, registry: Registry) -> list[tuple[int, int, str]]:
     spans: list[tuple[int, int, str]] = []
     for f in registry.all():
         for alias in sorted(f.aliases, key=len, reverse=True):
-            pattern = rf"(?<!\w){re.escape(alias.casefold())}(?!\w)"
+            # D63: a hyphen may sit inside the name (LVID-D) and digits may follow it (LVIDD48),
+            # but the name must not touch a letter on either side (EFX62, SEF 62).
+            body = "-?".join(re.escape(ch) for ch in alias.casefold())
+            pattern = rf"(?<!\w){body}(?![^\W\d])"
             spans += [(m.start(), m.end(), f.key) for m in re.finditer(pattern, quote)]
     return spans
 

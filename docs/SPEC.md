@@ -87,7 +87,7 @@ Every clinical field is a `FieldValue`:
 | `source` | `dictation` · `manual` · `default` |
 | `evidence` | List of `{utterance_id, quote}`; empty for manual/default |
 | `conflict` | Null or list of candidate `{value, unit, evidence}` |
-| `warnings` | Codes: `range`, `fs_mismatch`, `unit_missing`, `binding_unverified`, `not_reconfirmed` |
+| `warnings` | Codes: `range`, `fs_mismatch`, `unit_missing`, `binding_unverified`, `not_reconfirmed`, `newer_value_rejected` (D64) |
 
 Report-level attributes: `version`, `utterance_basis` (sorted IDs of included utterances used by the last applied extraction), `exported_version` (version of the latest export or null).
 

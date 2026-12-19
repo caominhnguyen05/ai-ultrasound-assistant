@@ -162,7 +162,9 @@ def run_extraction(
             )
             logger.info("extraction session=%s outcome=discarded_stale", session_id)
             return _current_response(factory, session_id, "discarded_stale")
-        merged = merge_accepted(ReportState.model_validate(report.state), result.accepted, seqs)
+        merged = merge_accepted(
+            ReportState.model_validate(report.state), result.accepted, seqs, result.rejected
+        )
         report.state = merged.model_dump(mode="json")
         report.version = report.version + 1
         report.utterance_basis = basis

@@ -90,3 +90,36 @@ def test_each_rejection_listed_individually_and_order_kept():
 def test_empty_input():
     res = run([])
     assert res.accepted == [] and res.rejected == []
+
+
+STUCK = "LVIDD48mm, LVIDS32mm, EF62%."
+
+
+def test_accepts_number_stuck_to_the_name():
+    res = run(
+        [c("lvidd", 48, "LVIDD48mm"), c("lvids", 32, "LVIDS32mm"), c("lvef", 62, "EF62%")], STUCK
+    )
+    assert len(res.accepted) == 3 and not res.rejected
+
+
+def test_accepts_hyphen_inside_the_name():
+    text = "LV-IDD 48mm, LVID-S 30mm, EF 67%."
+    res = run(
+        [c("lvidd", 48, "LV-IDD 48mm"), c("lvids", 30, "LVID-S 30mm"), c("lvef", 67, "EF 67%")],
+        text,
+    )
+    assert len(res.accepted) == 3 and not res.rejected
+
+
+def test_stuck_number_still_bound_to_the_nearest_name():
+    assert reason(c("lvids", 48, "LVIDD48mm, LVIDS32mm"), STUCK) == RejectReason.binding
+
+
+def test_rejects_name_inside_a_longer_word():
+    assert reason(c("lvef", 62, "EFX62%"), "EFX62%") == RejectReason.binding
+    assert reason(c("lvef", 62, "SEF 62%"), "SEF 62%") == RejectReason.binding
+
+
+def test_rejects_misheard_names():
+    assert reason(c("lvids", 32, "LVIDX 32mm"), "LVIDD 48mm, LVIDX 32mm") == RejectReason.binding
+    assert reason(c("lvef", 62, "AF 62%"), "LVIDD 48mm, AF 62%") == RejectReason.binding
