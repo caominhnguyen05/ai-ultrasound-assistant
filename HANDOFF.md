@@ -3,7 +3,13 @@
 ## Current state (2026-12-19)
 Slice **S0 (foundation) complete and merged to `main`** (PR #1): FastAPI backend (settings, error format, content-free logging, `/api/health` with DB check, Alembic baseline), Next.js frontend shell (banner, health indicator, shadcn/ui), deployed on Render (Docker) + Neon + Vercel, and a provider spike proving S3, Groq and OpenRouter work. No product features yet; next slice is S1.
 
-## Latest update — 2026-12-19 (S1-AI3, guardrails v1)
+## Latest update — 2026-12-19 (S1-BE1, migration, report model, session endpoints)
+- Task: S1-BE1 DONE. Files: `backend/alembic/versions/0002_s1_core.py` (sessions, utterances, reports, extraction_runs; reversible), `backend/app/storage/{models,repositories}.py`, `backend/app/domain/report.py`, `backend/app/api/{deps,schemas}.py`, `backend/app/api/routes/sessions.py`, `backend/app/main.py` (session factory + registry on `app.state`), `backend/scripts/export_openapi.py`, `frontend/openapi.json`, tests `test_report_state.py`, `test_sessions.py`, `test_openapi_drift.py`, conftest fixtures `migrated_db_url`, `db_app`, `db_client` (run `alembic upgrade head` on `TEST_DATABASE_URL`, truncate tables per test).
+- Verification: `pytest -q` → 56 passed, 6 deselected (real); ruff clean. Migration applied to the local dev DB (`alembic upgrade head`), downgrade/upgrade round trip OK. Regenerate API types source: `cd backend && .venv/Scripts/python -m scripts.export_openapi > ../frontend/openapi.json`.
+- Gotcha: PostgreSQL JSONB does not preserve key order, so `report.state.fields` comes back unordered (`lvef, lvidd, lvids`); the UI must order fields by its own list, never by object order.
+- Neon (production) is NOT migrated yet; that happens in S1-QA1.
+
+## Earlier update — 2026-12-19 (S1-AI3, guardrails v1)
 - Task: S1-AI3 DONE. Files: `backend/app/ai/guardrails.py` (`apply_guardrails`, `RejectReason`), `backend/tests/unit/test_guardrails.py` (13 tests: `lvids=48` from "LVIDd 48 mm, LVIDs 32 mm" rejected `binding`, `lvids=32` accepted, invented quote, uppercase Whisper output with commas, missing/other unit, decimal comma, order and individual listing).
 - Verification: `pytest -q` → 47 passed, 6 deselected; ruff clean. Tests and implementation were written together, so the red run was not observed separately (import of the missing module would have failed).
 

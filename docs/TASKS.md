@@ -28,7 +28,7 @@ Status: `NOT STARTED` | `IN PROGRESS` | `BLOCKED` | `DONE`. Mark `DONE` only aft
 | S1-AI1 | AI | ASR interface + Mock + Groq | DONE (2026-12-19) — see HANDOFF; whisper prompt finding |
 | S1-AI2 | AI | Registry (3 fields) + Extractor + prompt v1 | DONE (2026-12-19) |
 | S1-AI3 | AI | Guardrails v1 | DONE (2026-12-19) |
-| S1-BE1 | BE | Core tables + session endpoints | NOT STARTED |
+| S1-BE1 | BE | Core tables + session endpoints | DONE (2026-12-19) |
 | S1-BE2 | BE | Audio store + utterance upload/ASR | NOT STARTED |
 | S1-BE3 | BE | Extraction service v1 + `/extract` | NOT STARTED |
 | S1-UI1 | UI | API client + new session + workspace skeleton | NOT STARTED |
