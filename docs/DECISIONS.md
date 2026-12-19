@@ -27,7 +27,7 @@ Rules for agents: never change PENDING/ASSUMED to CONFIRMED without explicit use
 | D14 | CONFIRMED | Audio storage: AWS S3. Bucket region `ap-southeast-2` (Sydney), because the AWS account is restricted to Sydney (2026-12-19); private, SSE-S3, IAM user limited to the bucket. |
 | D15 | CONFIRMED | ASR: Groq `whisper-large-v3` (request/response API, no streaming). `MockASR` always available for tests. |
 | D16 | CONFIRMED | LLM: cloud via OpenRouter (mandatory). Model set by environment variable; default a current Claude Sonnet or GPT model with structured output. Prefer zero-data-retention providers. `MockExtractor` for tests. S0 spike (2026-12-19): ZDR routing (`provider.zdr=true`) accepted with `openai/gpt-4.1-mini`, strict JSON schema works. |
-| D17 | CONFIRMED | Public demo link without authentication; shared only with invited testers; risks accepted by user (shared history visible to all testers, possible misuse). Synthetic-data banner required. |
+| D17 | CONFIRMED | Public demo link without authentication, shared only with invited testers. The user accepted the risks of shared history and possible misuse. The new-session form requires synthetic-data confirmation. The user requested removal of the persistent banner after S1. |
 | D18 | ASSUMED | Cost guard without auth: provider spending limits (Groq, OpenRouter) plus a configurable daily utterance cap enforced in the database. |
 
 ## Capture and processing

@@ -16,7 +16,6 @@ Single role: **doctor** (no login, D17). Core flow:
 There is no separate approval step or save button. The finalize confirmation is the doctor's explicit review of the exact version being exported.
 
 ## 2. Screens
-All screens show a persistent banner: "Bản demo – chỉ dùng dữ liệu giả lập. Không nhập thông tin người bệnh thật."
 
 ### 2.1 Session history `/sessions`
 - Table: ngày thực hiện, họ tên, mã người bệnh, số lượt ghi âm, trạng thái, cập nhật lúc.

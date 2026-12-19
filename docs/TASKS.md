@@ -18,7 +18,7 @@ Status: `NOT STARTED` | `IN PROGRESS` | `BLOCKED` | `DONE`. Mark `DONE` only aft
 |---|---|---|---|
 | S0-BE1 | BE | FastAPI scaffold + health | DONE (2026-12-19; 14 pytest passed, ruff clean, manual /api/health 200) |
 | S0-BE2 | BE | SQLAlchemy/Alembic + DB health | DONE (2026-12-19; 15 pytest passed, 0 skipped; alembic at 0001_baseline) |
-| S0-UI1 | UI | Next.js scaffold + layout shell | DONE (2026-12-19; 13 vitest passed, lint clean, build OK, manual Chrome check ok) |
+| S0-UI1 | UI | Next.js scaffold + layout shell | DONE (2026-12-19; 13 vitest passed, lint clean, build OK, manual Chrome check ok). The persistent synthetic-data banner was removed after S1 per D17. |
 | S0-INFRA1 | INFRA | Docker + Render backend, Neon, Vercel frontend | DONE (2026-12-19; deployed, verified in Chrome on production and preview; outstanding: idle wake-up timing, Edge check) |
 | S0-INFRA2 | INFRA | Provider spike (S3, Groq, OpenRouter) | DONE (2026-12-19; spike exit 0, all three checks pass; report in HANDOFF) |
 

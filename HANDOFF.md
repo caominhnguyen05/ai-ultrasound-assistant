@@ -3,7 +3,11 @@
 ## Current state (2026-12-19)
 Slice **S0 (foundation) complete and merged to `main`** (PR #1): FastAPI backend (settings, error format, content-free logging, `/api/health` with DB check, Alembic baseline), Next.js frontend shell (banner, health indicator, shadcn/ui), deployed on Render (Docker) + Neon + Vercel, and a provider spike proving S3, Groq and OpenRouter work. Then **S1 (thin thread) was completed** (below): one dictation → transcript → three fields, on production.
 
-## Latest update — 2026-12-19 (S1 closed)
+## Latest update — Persistent banner removal
+- Removed the site-wide synthetic-data banner from the frontend layout at the user's request (D17). The new-session form still requires synthetic-data confirmation, and the API enforces it.
+- Frontend verification: `npm test` passed 72 tests in 14 files, `npm run lint` passed, and `npm run build` compiled and type-checked successfully.
+
+## Earlier update — 2026-12-19 (S1 closed)
 - **S1-QA1 DONE; S1 complete.** The user reports the manual browser checks finished (real microphone in Chrome and Edge, cold start); those checks are user-reported, I did not measure them and no figures are recorded. Everything else in S1-QA1 was run by me and is recorded below (production API runs, prompt decision D62, browser findings and the fixes in PRs #7, #9, #10).
 - **Known gaps carried into S2** (see the entries below): (1) with several utterances in one call the LLM can omit a later value (EF 32 in utterance 5, 3/3 real runs, kept as an `xfail` real test) → proposal: per-utterance extraction, needs a plan and approval (touches D45/D46); (2) Whisper varies spelling and mishears terms (`LVIDX`, `AF`, `Ế`), so values are sometimes missed (safe) — no aliases by decision, the doctor fills them from the transcript; (3) LLM correction of misheard field names as `uncertain` (D43) not built; (4) range warnings (SPEC §5.4), unit conversion, conflicts, more fields; (5) utterances longer than 60 s are cut; (6) Docker image build never verified locally.
 - Test status on `main` after PR #10: backend `pytest -q` 100 passed, 9 deselected (real); frontend `npm test` 73 passed; lint and build clean.
