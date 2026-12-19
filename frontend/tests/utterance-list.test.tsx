@@ -27,6 +27,31 @@ it("shows the transcript and status", () => {
   expect(screen.getByText("Đã nhận dạng")).toBeInTheDocument();
 });
 
+it("keeps each transcript independently collapsible when new recordings arrive", () => {
+  const first = row(1, u({ duration_ms: 12300 }));
+  const { rerender } = render(<UtteranceList rows={[first]} onRetryUpload={vi.fn()} />);
+  expect(screen.getByText("00:12")).toBeVisible();
+  const button = screen.getByRole("button", { name: "Thu gọn bản chép lời lượt #1" });
+  fireEvent.click(button);
+  expect(button).toHaveAttribute("aria-expanded", "false");
+  const next = row(2, u({ seq: 2, id: "u2", asr_text: "EF 62%" }));
+  rerender(<UtteranceList rows={[first, next]} onRetryUpload={vi.fn()} />);
+  expect(screen.getByText("LVIDd 48 mm")).not.toBeVisible();
+  expect(screen.getByText("EF 62%")).toBeVisible();
+  fireEvent.click(screen.getByRole("button", { name: "Mở bản chép lời lượt #1" }));
+  expect(screen.getByText("LVIDd 48 mm")).toBeVisible();
+});
+
+it("keeps a silence warning visible while its transcript is folded or expanded", () => {
+  const silent = row(1, u({ no_speech_flag: true, included: false }));
+  render(<UtteranceList rows={[silent]} onRetryUpload={vi.fn()} />);
+  expect(screen.getByText("LVIDd 48 mm")).not.toBeVisible();
+  expect(screen.getByText("Không đưa vào báo cáo")).toBeVisible();
+  fireEvent.click(screen.getByRole("button", { name: "Mở bản chép lời lượt #1" }));
+  expect(screen.getByText("LVIDd 48 mm")).toBeVisible();
+  expect(screen.getByText("Có thể không có lời nói")).toBeVisible();
+});
+
 it("shows the ASR failure without a retry button", () => {
   render(
     <UtteranceList

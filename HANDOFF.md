@@ -3,7 +3,13 @@
 ## Current state (2026-12-19)
 Slice **S0 (foundation) complete and merged to `main`** (PR #1): FastAPI backend (settings, error format, content-free logging, `/api/health` with DB check, Alembic baseline), Next.js frontend shell (banner, health indicator, shadcn/ui), deployed on Render (Docker) + Neon + Vercel, and a provider spike proving S3, Groq and OpenRouter work. Then **S1 (thin thread) was completed** (below): one dictation → transcript → three fields, on production.
 
-## Latest update — Persistent banner removal
+## Latest update — Recorder and history redesign (S1-UI4, D65)
+- The left workspace panel now has a microphone button, contextual Space hint, timer, stop control and a scrolling eight-second waveform sampled from the existing microphone stream. Without Web Audio, the timer and time ruler still work.
+- History stays newest-first. The arrow toggles each read-only transcript. Probably silent transcripts start collapsed and the warning stays visible. The exclusion notice follows the API's inclusion flag. No changes to uploads, ASR, extraction or report logic.
+- Frontend verification: `npm.cmd test` passed 76 tests in 14 files after rerunning outside the sandbox because esbuild could not access the parent folder. `npm.cmd run lint` and `npm.cmd run build` passed. Next.js warned about a lockfile outside the repository.
+- Checked the production build in headless Chrome at 1360, 375 and 320 px with synthetic audio and mocked API responses. Verified Space start/stop, scrolling past eight seconds, new rows, independent transcript controls and wrapping long text. No physical microphone or live providers used for this change.
+
+## Persistent banner removal
 - Removed the site-wide synthetic-data banner from the frontend layout at the user's request (D17). The new-session form still requires synthetic-data confirmation, and the API enforces it.
 - Frontend verification: `npm test` passed 72 tests in 14 files, `npm run lint` passed, and `npm run build` compiled and type-checked successfully.
 

@@ -41,6 +41,7 @@ Rules for agents: never change PENDING/ASSUMED to CONFIRMED without explicit use
 | D25 | ASSUMED | Maximum utterance length 60 s (auto-stop); no limit on utterances per session apart from the daily cap. |
 | D26 | CONFIRMED | Audio persisted for playback; session history keeps audio, transcripts, the current report and all exports. |
 | D27 | DEFERRED | Voice correction commands; chunked live transcript preview; VAD. |
+| D65 | CONFIRMED | 2026-12-19. The dictation panel uses a round microphone button, a live waveform with a time scale, elapsed time and a stop button. Omit the ready and recording labels. Each transcript has its own disclosure arrow. |
 
 ## Extraction rules
 | ID | Status | Decision |

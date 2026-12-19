@@ -88,15 +88,10 @@ function ReadyWorkspace({ session }: { session: SessionDetail }) {
         </span>
       </header>
       <div className="grid gap-4 lg:grid-cols-2">
-        <Card>
-          <CardHeader>
-            <CardTitle>Ghi âm</CardTitle>
-          </CardHeader>
+        <Card className="min-w-0 self-start gap-0">
+          <RecorderPanel onRecorded={flow.onRecorded} stage={flow.stage} />
           <CardContent>
-            <RecorderPanel onRecorded={flow.onRecorded} stage={flow.stage} />
-            <div className="mt-4">
-              <UtteranceList rows={flow.rows} onRetryUpload={flow.retryUpload} />
-            </div>
+            <UtteranceList rows={flow.rows} onRetryUpload={flow.retryUpload} />
           </CardContent>
         </Card>
         <Card>

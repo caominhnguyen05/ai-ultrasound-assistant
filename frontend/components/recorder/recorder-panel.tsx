@@ -1,19 +1,18 @@
 "use client";
 
+import { LoaderCircle, Mic, Square } from "lucide-react";
 import { useEffect } from "react";
 
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Progress } from "@/components/ui/progress";
+import { CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { formatElapsed } from "@/lib/format";
 import { shouldToggleOnKey } from "@/lib/recorder/keys";
 import { RECORDER_MESSAGES_VI } from "@/lib/recorder/recorder-machine";
 import { useRecorder, type Recorded } from "@/lib/recorder/use-recorder";
 import type { Stage } from "@/lib/session/use-dictation-flow";
 
-function formatElapsed(ms: number): string {
-  const total = Math.floor(ms / 1000);
-  return `${String(Math.floor(total / 60)).padStart(2, "0")}:${String(total % 60).padStart(2, "0")}`;
-}
+import { RecordingTimeline } from "./recording-timeline";
 
 export function RecorderPanel({
   onRecorded,
@@ -22,7 +21,7 @@ export function RecorderPanel({
   onRecorded: (recorded: Recorded) => void;
   stage: Stage;
 }) {
-  const { state, level, start, stop } = useRecorder(onRecorded);
+  const { state, samples, start, stop } = useRecorder(onRecorded);
   const recording = state.status === "recording";
 
   useEffect(() => {
@@ -36,34 +35,66 @@ export function RecorderPanel({
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [recording, state.status, start, stop]);
 
-  let label = "Sẵn sàng";
+  const busy = state.status === "requesting" || state.status === "stopping";
+  let label = "";
   if (state.status === "requesting") label = "Đang chờ quyền micro";
-  else if (recording) label = `Đang ghi ${formatElapsed(state.elapsedMs)}`;
   else if (state.status === "stopping") label = "Đang dừng";
   else if (stage === "recognizing") label = "Đang nhận dạng";
   else if (stage === "updating") label = "Đang cập nhật báo cáo";
 
   return (
-    <div className="grid gap-3">
-      <div className="flex items-center gap-3">
-        <Button
-          onClick={() => (recording ? stop() : void start())}
-          disabled={state.status === "requesting" || state.status === "stopping"}
-          variant={recording ? "destructive" : "default"}
-        >
-          {recording ? "Dừng ghi" : "Bắt đầu ghi"}
-        </Button>
-        <span className="text-sm" aria-live="polite">
-          {label}
-        </span>
-      </div>
-      {recording && <Progress value={Math.round(level * 100)} aria-label="Mức âm thanh" />}
-      <p className="text-sm text-muted-foreground">Nhấn Space để bắt đầu/dừng</p>
-      {state.status === "error" && state.error && (
-        <Alert variant="destructive">
-          <AlertDescription>{RECORDER_MESSAGES_VI[state.error]}</AlertDescription>
-        </Alert>
-      )}
-    </div>
+    <>
+      <CardHeader className="flex flex-wrap items-center justify-between gap-x-3">
+        <CardTitle>Ghi âm</CardTitle>
+        {recording ? (
+          <span role="timer" aria-label="Thời gian ghi âm" className="flex items-center gap-2 font-semibold tabular-nums">
+            <span className="size-2 rounded-full bg-red-500" />
+            {formatElapsed(state.elapsedMs)}
+          </span>
+        ) : (
+          <span role="status" className="flex items-center gap-1.5 text-xs text-muted-foreground">
+            {label && <LoaderCircle aria-hidden className="size-3.5 motion-safe:animate-spin" />}
+            {label}
+          </span>
+        )}
+      </CardHeader>
+      <CardContent className="pb-5">
+        <div className="flex min-h-48 flex-col items-center justify-center gap-3 pt-3">
+          {recording && <RecordingTimeline elapsedMs={state.elapsedMs} samples={samples} />}
+          <Button
+            onClick={() => (recording ? stop() : void start())}
+            disabled={busy}
+            aria-label={recording ? "Dừng ghi âm" : "Bắt đầu ghi âm"}
+            aria-keyshortcuts="Space"
+            className={
+              recording
+                ? "h-11 cursor-pointer gap-2.5 rounded-full px-6 shadow-sm"
+                : "size-20 cursor-pointer rounded-full shadow-md motion-safe:hover:scale-105 motion-safe:active:scale-95"
+            }
+          >
+            {recording ? (
+              <>
+                <Square aria-hidden className="size-4 fill-current" />
+                Dừng ghi âm
+              </>
+            ) : (
+              <Mic aria-hidden className="size-9" />
+            )}
+          </Button>
+          <p className="text-center text-sm text-muted-foreground">
+            Nhấn{" "}
+            <kbd className="rounded-md border bg-muted/50 px-1.5 py-0.5 font-sans text-xs font-medium text-foreground/80 shadow-xs">
+              Space
+            </kbd>{" "}
+            {recording ? "để dừng" : "để bắt đầu ghi âm"}
+          </p>
+        </div>
+        {state.status === "error" && state.error && (
+          <Alert variant="destructive">
+            <AlertDescription>{RECORDER_MESSAGES_VI[state.error]}</AlertDescription>
+          </Alert>
+        )}
+      </CardContent>
+    </>
   );
 }
