@@ -1,0 +1,38 @@
+from functools import lru_cache
+
+from pydantic import field_validator
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+_DRIVER_PREFIX = "postgresql+psycopg://"
+
+
+def normalize_database_url(url: str) -> str:
+    """Rewrite postgres:// and postgresql:// to the psycopg 3 SQLAlchemy dialect."""
+    for prefix in ("postgresql://", "postgres://"):
+        if url.startswith(prefix):
+            return _DRIVER_PREFIX + url[len(prefix) :]
+    return url
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+
+    database_url: str
+    cors_origins: str = ""
+    cors_origin_regex: str = ""
+    log_level: str = "INFO"
+    app_version: str = "0.1.0"
+
+    @field_validator("database_url")
+    @classmethod
+    def _normalize_database_url(cls, value: str) -> str:
+        return normalize_database_url(value)
+
+    @property
+    def cors_origin_list(self) -> list[str]:
+        return [o.strip() for o in self.cors_origins.split(",") if o.strip()]
+
+
+@lru_cache
+def get_settings() -> Settings:
+    return Settings()

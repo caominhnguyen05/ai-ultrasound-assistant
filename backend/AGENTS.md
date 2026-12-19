@@ -1,0 +1,15 @@
+# Backend agent notes
+
+FastAPI app built by the factory `app.main:create_app` (no module-level `app`). Layout follows `docs/ARCHITECTURE.md` §2: `app/core` (config, errors, logging), `app/api/routes` (routers, mounted under `/api`).
+
+## Commands (run in `backend/`, Windows paths)
+- Setup: `uv venv --python 3.12 .venv` then `uv pip install -r requirements-dev.txt --python .venv`
+- Run: `.venv/Scripts/python -m uvicorn app.main:create_app --factory --port 8000` (needs `backend/.env` with `DATABASE_URL`)
+- Test: `.venv/Scripts/python -m pytest`
+- Lint/format: `.venv/Scripts/python -m ruff check .` and `.venv/Scripts/python -m ruff format --check .`
+
+## Conventions
+- Error body is always `{"code": "<snake_case>", "message_vi": "<Vietnamese>"}`; raise `AppError(code, message_vi, status)`. Unhandled exceptions return `internal_error` with no detail.
+- Request logs contain only method, path (no query string), status and duration. Never log bodies, transcript text, field values or patient data.
+- Secrets via environment only; `.env` is git-ignored; `.env.example` holds names.
+- Default tests run offline with mocks. Ask before adding dependencies beyond those in the S0 plan.
