@@ -3,9 +3,13 @@
 ## Current state (2026-12-19)
 Slice **S0 (foundation) complete and merged to `main`** (PR #1): FastAPI backend (settings, error format, content-free logging, `/api/health` with DB check, Alembic baseline), Next.js frontend shell (banner, health indicator, shadcn/ui), deployed on Render (Docker) + Neon + Vercel, and a provider spike proving S3, Groq and OpenRouter work. No product features yet; next slice is S1.
 
-## Latest update — 2026-12-19 (S1-AI2, field registry + extractor)
+## Latest update — 2026-12-19 (S1-AI3, guardrails v1)
+- Task: S1-AI3 DONE. Files: `backend/app/ai/guardrails.py` (`apply_guardrails`, `RejectReason`), `backend/tests/unit/test_guardrails.py` (13 tests: `lvids=48` from "LVIDd 48 mm, LVIDs 32 mm" rejected `binding`, `lvids=32` accepted, invented quote, uppercase Whisper output with commas, missing/other unit, decimal comma, order and individual listing).
+- Verification: `pytest -q` → 47 passed, 6 deselected; ruff clean. Tests and implementation were written together, so the red run was not observed separately (import of the missing module would have failed).
+
+## Earlier update — 2026-12-19 (S1-AI2, field registry + extractor)
 - Task: S1-AI2 DONE. Files: `backend/config/fields.yaml` (lvidd, lvids, lvef; labels and aliases from GLOSSARY.md), `backend/app/domain/fields.py`, `backend/app/ai/extract/{base,mock,openrouter,output_schema}.py`, `backend/app/ai/prompts/extract_v1.md`, `backend/app/ai/factory.py` (`build_extractor`), `backend/app/core/config.py` (LLM settings), `backend/requirements.txt` (`pyyaml`), tests `test_fields_registry.py`, `test_extractors.py`, `tests/real/test_extractor_real.py`.
-- Verification: `pytest -q` → 31 passed, 6 deselected (real); ruff clean. `RUN_REAL=1 pytest -m real tests/real/test_extractor_real.py -s` → passed: `openai/gpt-4.1-mini`, 3290 ms, three candidates (48 mm, 32 mm, 62 %) with verbatim quotes.
+- Verification: `pytest -q` → 34 passed, 6 deselected (real); ruff clean. `RUN_REAL=1 pytest -m real tests/real/test_extractor_real.py -s` → passed: `openai/gpt-4.1-mini`, 3290 ms, three candidates (48 mm, 32 mm, 62 %) with verbatim quotes.
 - Note: `pytest -m real` is needed to run real tests (default addopts `-m "not real"`).
 
 ## Earlier update — 2026-12-19 (S1-AI1, ASR interface + Mock + Groq)
