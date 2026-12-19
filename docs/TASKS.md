@@ -25,7 +25,7 @@ Status: `NOT STARTED` | `IN PROGRESS` | `BLOCKED` | `DONE`. Mark `DONE` only aft
 ## S1 — Thin end-to-end thread
 | ID | Layer | Task | Status |
 |---|---|---|---|
-| S1-AI1 | AI | ASR interface + Mock + Groq | NOT STARTED |
+| S1-AI1 | AI | ASR interface + Mock + Groq | DONE (2026-12-19) — see HANDOFF; whisper prompt finding |
 | S1-AI2 | AI | Registry (3 fields) + Extractor + prompt v1 | NOT STARTED |
 | S1-AI3 | AI | Guardrails v1 | NOT STARTED |
 | S1-BE1 | BE | Core tables + session endpoints | NOT STARTED |

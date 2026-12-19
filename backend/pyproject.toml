@@ -8,3 +8,5 @@ select = ["E", "F", "I", "B", "UP"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]
+markers = ["real: calls real providers (run with RUN_REAL=1)"]
+addopts = "-m \"not real\""

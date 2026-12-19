@@ -1,4 +1,5 @@
 from functools import lru_cache
+from typing import Literal
 
 from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -22,6 +23,9 @@ class Settings(BaseSettings):
     cors_origin_regex: str = ""
     log_level: str = "INFO"
     app_version: str = "0.1.0"
+    asr_provider: Literal["groq", "mock"] = "mock"
+    groq_api_key: str | None = None
+    groq_asr_model: str = "whisper-large-v3"
 
     @field_validator("database_url")
     @classmethod

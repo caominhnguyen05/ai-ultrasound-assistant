@@ -3,7 +3,13 @@
 ## Current state (2026-12-19)
 Slice **S0 (foundation) complete and merged to `main`** (PR #1): FastAPI backend (settings, error format, content-free logging, `/api/health` with DB check, Alembic baseline), Next.js frontend shell (banner, health indicator, shadcn/ui), deployed on Render (Docker) + Neon + Vercel, and a provider spike proving S3, Groq and OpenRouter work. No product features yet; next slice is S1.
 
-## Latest update — 2026-12-19 (post-merge switch to main)
+## Latest update — 2026-12-19 (S1-AI1, ASR interface + Mock + Groq)
+- Task: S1-AI1 DONE on branch `s1-thin-thread`. Files: `backend/app/ai/asr/{base,mock,groq}.py`, `backend/app/ai/factory.py`, `backend/app/ai/prompts/whisper_prompt.txt`, `backend/tests/unit/test_asr.py`, `backend/tests/real/test_asr_real.py`, `backend/app/core/config.py` (ASR settings), `backend/pyproject.toml` (`real` marker, default `-m "not real"`).
+- Verification: `pytest -q` → 22 passed, 5 deselected (real); `ruff check` and `ruff format --check` clean. `RUN_REAL=1 pytest -m real -s` on the user's 5 fixtures `fixtures/synthetic/s1/` → 5 passed; Groq 3.0–5.2 s per clip (one run had upload write timeouts, retried OK).
+- **Finding:** the bare glossary prompt `LVIDd, LVIDs, EF, mm, %` made Whisper echo the prompt instead of transcribing `s1-03` ("LVIDd, LVIDs, EF, %", no numbers, deterministic). No prompt: `LVIDD 46.5mm, LVIDS 30.5mm và EF 65%` but `s1-04` heard as "Chỉ số Ế là 55%". Sentence-style prompt `Báo cáo siêu âm tim. LVIDd, LVIDs, EF.` fixed the echo but heard `s1-03` as `LVIDd 6.5mm` (46 lost). Chosen: sentence-style prompt; one sample per clip, so re-evaluate in S2-AI4 (WER, precision). Guardrails and the doctor's review are the safety net; a wrong number is worse than a missing one.
+- Fixture transcripts (sentence prompt unless noted): s1-01 `Cách số như sau, LVIDd, 48mm, LVIDs, 32mm, EF, 62%,` · s1-02 `Cách chỉ số như sau, LVIDd 52mm, LVIDs 36mm, EF 58%` · s1-04 `Chỉ số EF là 55%.` · s1-05 (no measurements spoken) transcript contained no numbers.
+
+## Earlier update — 2026-12-19 (post-merge switch to main)
 - PR #1 (`s0-foundation` → `main`) merged. Merge commit `b07f016`.
 - Vercel: production branch set to `main` (Settings → Environments → Production → Branch Tracking, saved and re-read). The merge deployed before the setting changed, so one production deployment was created from `main` via the API (`dpl_7LhhL2iHPCounkN8Tv4fUNqdYJPe`, READY); `ai-ultrasound-frontend.vercel.app` aliases it.
 - Render: the Blueprint `ai-ultrasound` branch changed to `main` (Blueprint → Settings → Branch). Render created a sync that needed approval ("Update web service ai-ultrasound-backend branch to main"); approved, sync completed. Service restarted briefly.
