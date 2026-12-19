@@ -3,7 +3,22 @@
 ## Current state (2026-12-19)
 Slice **S0 (foundation) complete and merged to `main`** (PR #1): FastAPI backend (settings, error format, content-free logging, `/api/health` with DB check, Alembic baseline), Next.js frontend shell (banner, health indicator, shadcn/ui), deployed on Render (Docker) + Neon + Vercel, and a provider spike proving S3, Groq and OpenRouter work. No product features yet; next slice is S1.
 
-## Latest update — 2026-12-19 (S1-QA1 preparation; production steps pending)
+## Latest update — 2026-12-19 (S1-QA1, production run through the API)
+- Deployed: PR #4 merged (`32b1b37`); Render live on it (Blueprint deploy, no extra sync approval needed), Vercel serving `/sessions/new`; Neon migrated with `alembic upgrade head` (`0001_baseline -> 0002_s1_core`, run by the user). `GET /api/sessions` → `[]` 200.
+- Run (synthetic only): one production session "Test Synthetic S1 / QA-S1-001" (id `7053b5e9-3f12-477e-af4a-64250dda49dd`), the five `fixtures/synthetic/s1/` clips uploaded with `curl` (real Groq, OpenRouter `openai/gpt-4.1-mini`, S3), `POST /extract` after each. It was done through the API, not through a browser recording (the microphone cannot be granted by the agent).
+- Results (sentence-style Whisper prompt in production):
+  | Clip | Transcript | Report after extract |
+  |---|---|---|
+  | s1-01 | `Cách số như sau. LVIDd 48mm, LVIDs 32mm, EF 62%.` | 48 / 32 mm, 62 % — correct, quotes verbatim, no rejects |
+  | s1-02 | `… LVIDd 52mm, LVIDs 36mm và EF 58%.` | 52 / 36 mm, 58 % — correct |
+  | s1-03 (46,5 / 30,5 / 65) | `LVIDd 6.5mm, LVIDs 30.5mm, EF 65%.` | **LVIDd 6.5 mm recorded — WRONG** (spoken 46.5; Whisper dropped "46"); lvids 30.5, lvef 65 correct |
+  | s1-04 (EF only) | `Chỉ số EF là 55%.` | lvef 55 only; other fields kept, nothing invented |
+  | s1-05 (no measurements) | transcript without numbers | nothing changed (`applied`, no values) |
+- Latency from this machine, Render awake: upload+ASR 6.0 s median (4.2–7.9 s), extraction 6.0 s median (3.9–10.3 s), upload+extract per dictation 13.0 s median (9.9–14.5 s). Not measured: cold start after idle, Edge, browser recording.
+- **Gate finding:** a wrong number from the ASR passes every guardrail, because the quote matches the transcript. The glossary-style prompt caused an echo of the prompt on s1-03; the sentence prompt fixed that but drops "46" there (deterministic, 2/2 runs, same in production). Local comparison on all five clips, 2 runs each: **no prompt** → all numbers correct (46.5 / 30.5 / 65 OK) but `EF` heard as `Ế` on s1-04 (value missed: safe failure); **sentence prompt** → EF OK but the 46.5 → 6.5 error. A missing value is safer than a wrong one, so the proposal is to drop the Whisper prompt (empty prompt) and re-run the five clips. Also for S2: range warnings (SPEC §5.4) would flag `LVIDd 6.5 mm` and a doctor-visible "Ế" alias must be confirmed by the user before it is added to `fields.yaml` (GLOSSARY allows observed variants).
+- Open for S1-QA1: user decision on the prompt change, browser check with a real microphone in Chrome and Edge, cold-start timing after 15 min idle. S1 is not closed until then.
+
+## Earlier update — 2026-12-19 (S1-QA1 preparation; production steps pending)
 - S1 tasks 1–9 are DONE on branch `s1-thin-thread`. S1-QA1 is **NOT done**: it needs the user's dashboard steps and a production run.
 - Done for QA: `backend/Dockerfile` now copies `backend/config/` (without it the container would crash at startup loading `fields.yaml`; found while preparing the deploy, the image itself could not be built here because Docker Desktop was not running, so rebuild and run `docker run --rm <image> python -c "from app.domain.fields import load_registry; print(load_registry().keys())"` before deploying); `render.yaml` declares the provider variables (secrets `sync: false`); `.env.example` and `README.md` updated. Real-provider opt-in tests already passed locally: ASR on the five `fixtures/synthetic/s1/` clips (see S1-AI1 entry) and the OpenRouter extractor on the fixed sentence (3290 ms).
 - Needed from the user before the production run: (1) merge the S1 PR; Render will show a Blueprint sync for the new env vars — approve it; (2) enter in the Render dashboard `GROQ_API_KEY`, `OPENROUTER_API_KEY`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_S3_BUCKET` (the service refuses to start without them, so the previous version keeps serving until they are set); (3) run `alembic upgrade head` against Neon with the URL only in a shell variable; (4) allow the production scenario (create session, dictate the S1 sentence 5 times, silent clip, Edge once, after a 15 min idle once) and record latency p50 (`extraction_runs.latency_ms`, `utterances.asr_meta.latency_ms`, browser network panel).

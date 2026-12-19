@@ -34,7 +34,7 @@ Status: `NOT STARTED` | `IN PROGRESS` | `BLOCKED` | `DONE`. Mark `DONE` only aft
 | S1-UI1 | UI | API client + new session + workspace skeleton | DONE (2026-12-19) |
 | S1-UI2 | UI | Recorder + upload queue | DONE (2026-12-19; manual mic check by user pending) |
 | S1-UI3 | UI | Utterance list + minimal report panel | DONE (2026-12-19) |
-| S1-QA1 | QA | Thin thread on production (gate) | NOT STARTED |
+| S1-QA1 | QA | Thin thread on production (gate) | IN PROGRESS (production API run done 2026-12-19; gate decision on Whisper prompt, browser mic check, Edge and cold-start pending) |
 
 ## S2 — Full report extraction
 | ID | Layer | Task | Status |
