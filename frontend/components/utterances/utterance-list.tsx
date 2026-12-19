@@ -50,11 +50,12 @@ export function UtteranceList({
 }) {
   const boxRef = useRef<HTMLDivElement>(null);
   const count = rows.length;
+  const newest = Math.max(0, ...rows.map((r) => r.seq));
 
-  // Keep the newest utterance in view when a row is added.
+  // Newest first: keep the top of the list in view when a row is added.
   useEffect(() => {
     const box = boxRef.current;
-    if (box) box.scrollTop = box.scrollHeight;
+    if (box) box.scrollTop = 0;
   }, [count]);
 
   if (count === 0) {
@@ -65,12 +66,18 @@ export function UtteranceList({
   return (
     <div ref={boxRef} data-testid="utterance-scroll" className="max-h-[28rem] overflow-y-auto pr-1">
       <ol className="grid gap-3">
-        {rows.map((row) => (
-          <li key={row.seq} className="grid grid-cols-[3rem_1fr] gap-2 rounded-md border p-3">
-            <span className="text-sm font-medium">#{row.seq}</span>
-            <Status row={row} onRetryUpload={onRetryUpload} />
-          </li>
-        ))}
+        {[...rows]
+          .sort((a, b) => b.seq - a.seq)
+          .map((row) => (
+            <li
+              key={row.seq}
+              className="grid grid-cols-[3rem_1fr_auto] items-start gap-2 rounded-md border p-3"
+            >
+              <span className="text-sm font-medium">#{row.seq}</span>
+              <Status row={row} onRetryUpload={onRetryUpload} />
+              {row.seq === newest ? <Badge>Mới nhất</Badge> : <span />}
+            </li>
+          ))}
       </ol>
     </div>
   );

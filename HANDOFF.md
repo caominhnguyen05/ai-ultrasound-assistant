@@ -3,7 +3,13 @@
 ## Current state (2026-12-19)
 Slice **S0 (foundation) complete and merged to `main`** (PR #1): FastAPI backend (settings, error format, content-free logging, `/api/health` with DB check, Alembic baseline), Next.js frontend shell (banner, health indicator, shadcn/ui), deployed on Render (Docker) + Neon + Vercel, and a provider spike proving S3, Groq and OpenRouter work. No product features yet; next slice is S1.
 
-## Latest update — 2026-12-19 (S1 fixes, backend part; branch `s1-extraction-fixes`, not pushed)
+## Latest update — 2026-12-19 (S1 fixes, frontend part; PR #10)
+- **F4:** `ReportPanel` has `busy` (= dictation stage not idle): a `role="status"` line "Đang cập nhật báo cáo…" with a spinner, fields dimmed and `aria-busy`, old values stay visible.
+- **F5:** utterance list newest first (#10, #9, #8…), "Mới nhất" tag on the right of the newest row, list scrolls to the top when a row is added (replaces scroll-to-bottom from PR #7).
+- **F6:** a field with warning `newer_value_rejected` shows "Cần kiểm tra" and "Lượt #n có giá trị khác bị loại"; each rejected line starts with "Lượt #n —".
+- Frontend `npm test` 73 passed (new tests each seen failing first; first run after clearing caches fails with "failed to find the current suite", rerun), `npm run lint` clean, `npm run build` OK. Layout not checked in a real browser yet.
+
+## Latest update — 2026-12-19 (S1 fixes, backend part; PR #9 merged)
 - **F1 done (D63):** guardrail alias matching accepts `LVIDD48mm`, `LV-IDD`, `LVID-S`; still rejects `EFX62`, `SEF 62`, `LVIDX`, `AF`. Tests in `tests/unit/test_guardrails.py` (2 failed first, then passed).
 - **F2 done (D64):** new warning `newer_value_rejected` (merge + extraction service; unit tests in `test_merge.py`, API test in `test_extraction.py`, all failed first). SPEC §5 warnings list updated.
 - **F3 NOT fixed:** a stronger prompt ("read every utterance, return every spoken value") did not make the LLM return EF 32 for utterance 5: missing in 3/3 real runs on the 8 browser-check transcripts (one run also dropped u3 and u6 values). Per the plan I stopped tuning the prompt and reverted it (prompt stays `extract_v1`). The measurement is kept as `tests/real/test_extractor_real.py::test_every_utterance_with_a_measurement_yields_accepted_values`, marked `xfail`. **Proposal for the user: per-utterance extraction** (one LLM call per new utterance, merge by seq as now); it changes D46/D45 basis handling, so it needs a plan and approval.
