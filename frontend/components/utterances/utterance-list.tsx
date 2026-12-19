@@ -1,6 +1,9 @@
+"use client";
+
+import { useEffect, useRef } from "react";
+
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { ScrollArea } from "@/components/ui/scroll-area";
 import type { UtteranceRow } from "@/lib/session/use-dictation-flow";
 
 function Status({ row, onRetryUpload }: { row: UtteranceRow; onRetryUpload: (seq: number) => void }) {
@@ -45,11 +48,22 @@ export function UtteranceList({
   rows: UtteranceRow[];
   onRetryUpload: (seq: number) => void;
 }) {
-  if (rows.length === 0) {
+  const boxRef = useRef<HTMLDivElement>(null);
+  const count = rows.length;
+
+  // Keep the newest utterance in view when a row is added.
+  useEffect(() => {
+    const box = boxRef.current;
+    if (box) box.scrollTop = box.scrollHeight;
+  }, [count]);
+
+  if (count === 0) {
     return <p className="text-sm text-muted-foreground">Chưa có lượt ghi âm.</p>;
   }
+  // A plain overflow container: the shadcn ScrollArea viewport is size-full, which does not
+  // scroll when only a max-height is set on its root.
   return (
-    <ScrollArea className="max-h-[28rem]">
+    <div ref={boxRef} data-testid="utterance-scroll" className="max-h-[28rem] overflow-y-auto pr-1">
       <ol className="grid gap-3">
         {rows.map((row) => (
           <li key={row.seq} className="grid grid-cols-[3rem_1fr] gap-2 rounded-md border p-3">
@@ -58,6 +72,6 @@ export function UtteranceList({
           </li>
         ))}
       </ol>
-    </ScrollArea>
+    </div>
   );
 }

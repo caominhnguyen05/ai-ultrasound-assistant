@@ -61,3 +61,22 @@ it("shows an empty state", () => {
   render(<UtteranceList rows={[]} onRetryUpload={vi.fn()} />);
   expect(screen.getByText("Chưa có lượt ghi âm.")).toBeInTheDocument();
 });
+
+it("is a scrollable container so long sessions stay reachable", () => {
+  const rows = Array.from({ length: 8 }, (_, i) => row(i + 1, u({ id: `u${i}`, seq: i + 1 })));
+  render(<UtteranceList rows={rows} onRetryUpload={vi.fn()} />);
+  const box = screen.getByTestId("utterance-scroll");
+  expect(box.className).toContain("overflow-y-auto");
+  expect(box.className).toContain("max-h-");
+});
+
+it("scrolls to the newest utterance when a row is added", () => {
+  const rows = [row(1, u({}))];
+  const { rerender } = render(<UtteranceList rows={rows} onRetryUpload={vi.fn()} />);
+  const box = screen.getByTestId("utterance-scroll");
+  Object.defineProperty(box, "scrollHeight", { configurable: true, value: 900 });
+  rerender(
+    <UtteranceList rows={[...rows, row(2, u({ id: "u2", seq: 2 }))]} onRetryUpload={vi.fn()} />,
+  );
+  expect(box.scrollTop).toBe(900);
+});
