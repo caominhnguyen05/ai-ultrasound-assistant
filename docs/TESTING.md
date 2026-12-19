@@ -1,7 +1,19 @@
 # Testing and evaluation
 
 ## 1. Commands
-Filled in during S0 (S0-BE1, S0-UI1). All default test commands run offline with `ASR_PROVIDER=mock`, `LLM_PROVIDER=mock`, `AUDIO_STORE=local`, and a local PostgreSQL test database. Real provider calls run only in the evaluation script, opt-in.
+All default test commands run offline with `ASR_PROVIDER=mock`, `LLM_PROVIDER=mock`, `AUDIO_STORE=local`, and a local PostgreSQL test database (`TEST_DATABASE_URL` in `backend/.env`; DB tests are skipped when it is unset). Real provider calls run only in the evaluation script, opt-in.
+
+Backend (in `backend/`):
+- Tests: `.venv/Scripts/python -m pytest -v`
+- Lint: `.venv/Scripts/python -m ruff check .`
+- Format check: `.venv/Scripts/python -m ruff format --check .`
+
+Frontend (in `frontend/`):
+- Tests: `npm test`
+- Lint: `npm run lint`
+- Build and type-check: `npm run build`
+
+Status at end of S0 tasks 1–3: backend 15 passed, 0 skipped; frontend 13 passed.
 
 ## 2. Test layers
 | Layer | Tool | Scope |

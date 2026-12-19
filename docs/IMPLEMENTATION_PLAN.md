@@ -3,7 +3,7 @@
 Status: DRAFT for approval (restructured 2026-12-18 into vertical slices). Solo developer, about 8 working days (D05). Task status is tracked only in [TASKS.md](TASKS.md).
 
 ## 1. Approach
-- **Vertical slices.** Each slice delivers one user-visible capability end to end (UI → API → AI → database) and ends with a working, deployed demo of that capability. Slice 1 is a thin end-to-end thread so the riskiest parts (Vercel hosting, Vietnamese ASR quality, LLM field binding) are tested on day 2–3, not at the end.
+- **Vertical slices.** Each slice delivers one user-visible capability end to end (UI → API → AI → database) and ends with a working, deployed demo of that capability. Slice 1 is a thin end-to-end thread so the riskiest parts (hosting and cloud credentials, Vietnamese ASR quality, LLM field binding) are tested on day 2–3, not at the end.
 - **Layered tasks inside a slice.** Every task belongs to exactly one layer and has its own verification that does not require the other layers to be finished:
 
 | Layer | Scope | Verified by |
@@ -21,8 +21,8 @@ Status: DRAFT for approval (restructured 2026-12-18 into vertical slices). Solo 
 ## 2. Slices overview
 | Slice | Days | Capability delivered | Demo at end of slice |
 |---|---|---|---|
-| **S0** Foundation | 1 | Both apps scaffolded and deployed; providers reachable | Deployed page shows "Backend OK · DB OK" |
-| **S1** Thin thread | 2–3 | Record → transcript → LVIDd/LVIDs/EF filled with evidence | Dictate "LVIDd 48 mm, LVIDs 32, EF 62%" on Vercel and see the three fields |
+| **S0** Foundation | 1 | Both apps scaffolded and deployed; providers reachable | Deployed page shows "Máy chủ: hoạt động · CSDL: hoạt động" |
+| **S1** Thin thread | 2–3 | Record → transcript → LVIDd/LVIDs/EF filled with evidence | Dictate "LVIDd 48 mm, LVIDs 32, EF 62%" on the production URL and see the three fields |
 | **S2** Full report extraction | 3–4 | All form fields, full guardrails and merge rules, evidence playback | A full synthetic case fills the whole form; rejected values listed |
 | **S3** Doctor corrections | 5 | Manual edit with autosave, conflicts, exclude/retry utterances, failure recovery | Fix a value, resolve a conflict, exclude a bad utterance |
 | **S4** Finalize & DOCX | 6 | Finalize dialog, preconditions, DOCX from snapshot, export history | Download a filled DOCX that matches the form layout |
@@ -40,7 +40,7 @@ Format: ID = slice + layer + number. "Depends on" lists only hard dependencies.
 | S0-BE1 | BE | FastAPI scaffold: pydantic-settings, error format `{code, message_vi}`, logging without content, `/api/health`; pytest + ruff | — | `pytest`, `ruff check` pass; `GET /api/health` returns ok locally |
 | S0-BE2 | BE | SQLAlchemy 2 + Alembic setup, empty baseline migration, DB check in `/api/health` | S0-BE1 | `alembic upgrade head` on local PostgreSQL; health shows `db: ok` |
 | S0-UI1 | UI | Next.js App Router + TS strict + Tailwind + shadcn/ui + Vitest + ESLint; Vietnamese layout shell with synthetic-data banner; page showing backend health | — | `npm run build`, `npm test`, `npm run lint` pass; page renders banner and health status |
-| S0-INFRA1 | INFRA | Deploy: two Vercel projects (frontend, backend), Neon database, env vars, CORS; temporary 1 MB upload test to check body limit and duration | S0-BE2, S0-UI1, P06 | Production URL shows "Backend OK · DB OK"; 1 MB upload succeeds. **Gate D13:** if Vercel Python fails, switch backend to Docker on Render/Railway |
+| S0-INFRA1 | INFRA | Dockerize backend; deploy backend to Render (`render.yaml`), database on Neon, frontend on Vercel; env vars; CORS for production and preview URLs | S0-BE2, S0-UI1, P06 | Docker image builds and runs locally; production page shows backend and DB healthy in Chrome and Edge |
 | S0-INFRA2 | INFRA | Provider spike script (`scripts/spike/`): S3 put/get/presign; Groq transcription of one synthetic webm; OpenRouter call with JSON-schema output; check zero-data-retention option | P06 | Script output recorded in HANDOFF (latency, model ids, any limits found) |
 
 ### S1 — Thin end-to-end thread (days 2–3)

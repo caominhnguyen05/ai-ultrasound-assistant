@@ -4,7 +4,7 @@ A doctor dictates the findings of a cardiac ultrasound exam. Speech-to-text turn
 
 The goal is to remove the typing a doctor does after each scan. The tool does not interpret images, make diagnoses or add anything the doctor did not say.
 
-> **Status: planning.** The specification and implementation plan are drafts awaiting approval. No application code exists yet. Setup instructions will be added when the first slice (S0) is built.
+> **Status: slice S0 (foundation).** The backend and frontend skeletons are built and deployed (health page only). Dictation, extraction and export come in later slices; see [docs/IMPLEMENTATION_PLAN.md](docs/IMPLEMENTATION_PLAN.md) and [docs/TASKS.md](docs/TASKS.md).
 
 > **Synthetic data only.** This is a demo prototype. It is not clinically validated and must not be used with real patient data. Audio and text are processed by third-party cloud services.
 
@@ -28,7 +28,7 @@ The user interface is in Vietnamese. The report follows a supplied reference for
 | Speech-to-text | Groq Whisper `whisper-large-v3` |
 | Report extraction | LLM via OpenRouter, with deterministic checks on every extracted value |
 | Audio and exports | AWS S3 |
-| Hosting | Vercel |
+| Hosting | Frontend on Vercel; backend as a Docker container on Render; database on Neon |
 
 Speech-to-text and LLM providers sit behind interfaces with mock implementations, so tests run offline.
 
@@ -39,8 +39,9 @@ AGENTS.md        Instructions for coding agents (Codex, Claude Code, Copilot, ..
 CLAUDE.md        Imports AGENTS.md for Claude Code
 HANDOFF.md       Current state and next steps
 docs/            Specification, architecture, plan, decisions, safety rules
-frontend/        Next.js app (not created yet)
-backend/         FastAPI app (not created yet)
+frontend/        Next.js app
+backend/         FastAPI app (Dockerfile, Alembic migrations)
+render.yaml      Render Blueprint for the backend
 ```
 
 ## Documentation
@@ -59,7 +60,65 @@ backend/         FastAPI app (not created yet)
 
 ## Getting started
 
-Not available yet. After slice S0, this section will cover prerequisites, environment variables (`.env.example`), local database setup, and the commands to run and test the frontend and backend.
+### Prerequisites
+Python 3.12, [uv](https://docs.astral.sh/uv/), Node.js 22 with npm, PostgreSQL 17 (local), Docker (only to build the backend image).
+
+### Environment files
+`.env.example` lists every variable name (never values). Real values live only in git-ignored files or in the hosting dashboards.
+- `backend/.env`: `DATABASE_URL`, `TEST_DATABASE_URL`, optionally `CORS_ORIGINS` (e.g. `http://localhost:3000`).
+- `frontend/.env.local`: `NEXT_PUBLIC_API_BASE_URL=http://localhost:8000`.
+
+### Local database
+Create a role and two databases (for example `ultrasound_dev` and `ultrasound_test`) in your local PostgreSQL and put their URLs in `backend/.env`:
+```
+DATABASE_URL=postgresql://<user>:<password>@localhost:5432/ultrasound_dev
+TEST_DATABASE_URL=postgresql://<user>:<password>@localhost:5432/ultrasound_test
+```
+
+### Backend (in `backend/`)
+```
+uv venv --python 3.12 .venv
+uv pip install -r requirements-dev.txt --python .venv
+.venv/Scripts/python -m alembic upgrade head                      # apply migrations
+.venv/Scripts/python -m uvicorn app.main:create_app --factory --port 8000
+.venv/Scripts/python -m pytest                                    # tests (offline)
+.venv/Scripts/python -m ruff check . && .venv/Scripts/python -m ruff format --check .
+```
+On macOS/Linux use `.venv/bin/python`. Health check: `GET http://localhost:8000/api/health`.
+
+### Frontend (in `frontend/`)
+```
+npm install
+npm run dev        # http://localhost:3000
+npm test
+npm run lint
+npm run build
+```
+
+### Backend Docker image (from the repo root)
+```
+docker build -t ai-ultrasound-backend backend
+docker run --rm -p 8000:8000 -e DATABASE_URL=postgresql://<user>:<password>@host.docker.internal:5432/ultrasound_dev ai-ultrasound-backend
+```
+
+## Deployment
+
+| Part | Service | Notes |
+|---|---|---|
+| Database | Neon (PostgreSQL, AWS Singapore) | Use the **direct** (non-pooled) connection string. |
+| Backend | Render web service from [render.yaml](render.yaml) (Docker, Singapore, free plan) | New → Blueprint → select the repo and branch. Health check path `/api/health`. |
+| Frontend | Vercel project with Root Directory `frontend` (Next.js) | Production branch must contain `frontend/`. |
+
+Environment variables per service (values only in the dashboards):
+- Render: `DATABASE_URL` (Neon URL), `CORS_ORIGINS` (the Vercel production URL), `CORS_ORIGIN_REGEX` (matches Vercel preview URLs, e.g. `https://<project>-[a-z0-9-]+-<team>\.vercel\.app`); `LOG_LEVEL=INFO` is set in `render.yaml`.
+- Vercel: `NEXT_PUBLIC_API_BASE_URL` (the Render URL) for Production and Preview. Redeploy after changing it, because it is baked in at build time.
+
+Migrations are run manually, never on container start. With `DATABASE_URL` set to the Neon URL in your shell only (do not save it to a file):
+```
+cd backend
+.venv/Scripts/python -m alembic upgrade head
+```
+The Render free tier sleeps when idle; the first request can take up to about a minute, and the frontend health check waits up to 60 seconds.
 
 ## Disclaimer
 

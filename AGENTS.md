@@ -1,7 +1,7 @@
 # Coding agent instructions
 
 ## Project
-AI Ultrasound Reporting Assistant MVP: a doctor dictates a cardiac ultrasound exam (push-to-talk), Groq Whisper transcribes it, an LLM via OpenRouter fills the hospital's reference form, the doctor edits, confirms and downloads a DOCX ("Hoàn tất & tải DOCX"). Stack: Next.js + TypeScript (`frontend/`), FastAPI + PostgreSQL (`backend/`), AWS S3 for audio, deployed on Vercel. Synthetic data only. Solo developer.
+AI Ultrasound Reporting Assistant MVP: a doctor dictates a cardiac ultrasound exam (push-to-talk), Groq Whisper transcribes it, an LLM via OpenRouter fills the hospital's reference form, the doctor edits, confirms and downloads a DOCX ("Hoàn tất & tải DOCX"). Stack: Next.js + TypeScript (`frontend/`), FastAPI + PostgreSQL (`backend/`), AWS S3 for audio; frontend on Vercel, backend as a Docker container on Render, database on Neon. Synthetic data only. Solo developer.
 
 ## Read first
 Always read `HANDOFF.md` (current state), `docs/TASKS.md` (task status) and `docs/SAFETY.md` (non-negotiable rules). Then, as relevant:

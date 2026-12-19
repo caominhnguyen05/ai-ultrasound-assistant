@@ -7,7 +7,7 @@ A cardiac ultrasound used to be done by three people: a physician interpreting, 
 The physician dictates findings into a microphone while scanning. Speech-to-text produces a transcript; an LLM places what was said into the hospital's report form; the physician checks and edits the report on screen, then confirms and downloads it as DOCX. The goal is to remove typing, not to replace interpretation or diagnosis.
 
 ## MVP goal and audience
-A deployed, polished demo (Vercel) for physicians and the project proposer, showing that dictation → report works on synthetic cases and shortens report completion. Built by one developer. See [DECISIONS.md](DECISIONS.md) D01–D07.
+A deployed, polished demo (frontend on Vercel, backend on Render) for physicians and the project proposer, showing that dictation → report works on synthetic cases and shortens report completion. Built by one developer. See [DECISIONS.md](DECISIONS.md) D01–D07.
 
 ## In scope
 - One form: Vietnamese cardiac ultrasound reference form ([templates/ultrasound_report_template.docx](templates/ultrasound_report_template.docx)).

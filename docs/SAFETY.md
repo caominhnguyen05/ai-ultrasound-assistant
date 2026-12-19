@@ -27,7 +27,7 @@ Block and show a clear Vietnamese error when: the version is stale; the report d
 - No patient identifiers (Section I) are sent to the LLM or ASR prompt.
 
 ## 5. Data
-- Synthetic data only. The public demo (no authentication, D17) shows a permanent banner and requires a synthetic-data confirmation per session. Audio, transcripts and reports pass through Groq, OpenRouter, AWS S3, Neon and Vercel; real patient data must never be used.
+- Synthetic data only. The public demo (no authentication, D17) shows a permanent banner and requires a synthetic-data confirmation per session. Audio, transcripts and reports pass through Groq, OpenRouter, AWS S3, Neon, Render and Vercel; real patient data must never be used.
 - No real patient audio, transcripts or reports in the repository; fixtures are user-recorded synthetic cases.
 - Logs contain IDs, timings, counts and error codes only — no transcript text, field values or patient fields.
 - Secrets only in environment variables; `.env.example` lists names only; never commit `.env`.
