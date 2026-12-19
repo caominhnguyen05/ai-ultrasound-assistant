@@ -10,7 +10,7 @@ Status: `NOT STARTED` | `IN PROGRESS` | `BLOCKED` | `DONE`. Mark `DONE` only aft
 | P03 | Requirements review and decisions | DONE | 2026-12-18, see DECISIONS.md |
 | P04 | SPEC, ARCHITECTURE, IMPLEMENTATION_PLAN | DONE | Revised after external review (D43–D49, D59); plan restructured into vertical slices |
 | P05 | User approval of SPEC/ARCHITECTURE/plan | DONE (user approved in chat 2026-12-19) | Blocks all S0+ tasks |
-| P06 | Accounts and keys (Groq, OpenRouter with spending limit, AWS S3 bucket + IAM user, Vercel, Render, Neon) | IN PROGRESS (Neon, Render, Vercel done; Groq, OpenRouter, AWS S3 pending) | User; needed by S0-INFRA2 |
+| P06 | Accounts and keys (Groq, OpenRouter with spending limit, AWS S3 bucket + IAM user, Vercel, Render, Neon) | DONE (2026-12-19; all accounts and keys set up) | User |
 | P07 | Synthetic fixtures recorded | NOT STARTED | User; 3 utterances before S1-AI1, full set before S2-AI4 (TESTING.md §3) |
 
 ## S0 — Foundation
@@ -20,7 +20,7 @@ Status: `NOT STARTED` | `IN PROGRESS` | `BLOCKED` | `DONE`. Mark `DONE` only aft
 | S0-BE2 | BE | SQLAlchemy/Alembic + DB health | DONE (2026-12-19; 15 pytest passed, 0 skipped; alembic at 0001_baseline) |
 | S0-UI1 | UI | Next.js scaffold + layout shell | DONE (2026-12-19; 13 vitest passed, lint clean, build OK, manual Chrome check ok) |
 | S0-INFRA1 | INFRA | Docker + Render backend, Neon, Vercel frontend | DONE (2026-12-19; deployed, verified in Chrome on production and preview; outstanding: idle wake-up timing, Edge check) |
-| S0-INFRA2 | INFRA | Provider spike (S3, Groq, OpenRouter) | NOT STARTED |
+| S0-INFRA2 | INFRA | Provider spike (S3, Groq, OpenRouter) | DONE (2026-12-19; spike exit 0, all three checks pass; report in HANDOFF) |
 
 ## S1 — Thin end-to-end thread
 | ID | Layer | Task | Status |

@@ -1,9 +1,51 @@
 # Agent handoff
 
-## Current state (2026-12-18)
-Planning complete; **no code yet**. Docs rewritten after the requirements review. SPEC, ARCHITECTURE and IMPLEMENTATION_PLAN are **drafts awaiting user approval** (task P05). Planning docs, README and .gitignore are in the initial git commit.
+## Current state (2026-12-19)
+Slice **S0 (foundation) complete** on branch `s0-foundation`: FastAPI backend (settings, error format, content-free logging, `/api/health` with DB check, Alembic baseline), Next.js frontend shell (banner, health indicator, shadcn/ui), deployed on Render (Docker) + Neon + Vercel, and a provider spike proving S3, Groq and OpenRouter work. No product features yet; next slice is S1.
 
-## Latest update — 2026-12-19 (S0-INFRA1, deployed)
+## Latest update — 2026-12-19 (S0-INFRA2 and S0 summary)
+- Task: S0-INFRA2 DONE. All S0 tasks done (S0-BE1, S0-BE2, S0-UI1, S0-INFRA1, S0-INFRA2).
+- Files: `scripts/spike/provider_spike.py`, `scripts/spike/README.md`, `fixtures/synthetic/spike/utt01.m4a` (user's own synthetic recording, 13.4 s), `backend/requirements.txt` (`httpx` moved to runtime, `boto3` added), `backend/requirements-dev.txt`.
+- Verification: `backend/.venv/Scripts/python scripts/spike/provider_spike.py --audio fixtures/synthetic/spike/utt01.m4a` → exit 0. Backend `pytest -q` → 15 passed after the requirements change; ruff clean on backend and the script.
+- Spike report (2026-12-19, verbatim):
+
+    # Provider spike report
+    
+    Date: 2026-12-19 19:56 SE Asia Standard Time
+    
+    ## S3: PASS
+    Region `ap-southeast-2`, object key `spike/62a94fbc-ee7c-4b6b-9e01-721e435c7cc5.txt`
+    - put (SSE AES256): pass, 1354 ms
+    - get: pass, 397 ms
+    - presigned GET generated (expiry 300 s) and fetched: pass, 2175 ms
+    - delete: pass, 170 ms
+    
+    ## Groq: PASS
+    Model `whisper-large-v3`, HTTP 200, 4898 ms
+    Audio duration: 13.397312512 s
+    Transcript (synthetic): `Cách số như sau, LVIDD, 48mm, LVIDS, 32mm, EF, 62%,`
+    Max no_speech_prob: 0.0021820068
+    Expected tokens present: {'LVIDd': True, '48': True, 'LVIDs': True, '32': True}
+    
+    ## OpenRouter: PASS
+    Attempt zdr=True: HTTP 200, 4176 ms
+    ZDR accepted: yes
+    Model returned: `openai/gpt-4.1-mini`
+    Schema parse: ok
+    Parsed items: `[{"field": "LVIDd", "value": 48, "unit": "mm", "quote": "LVIDd 48 mm"}, {"field": "LVIDs", "value": 32, "unit": "mm", "quote": "LVIDs 32 mm"}, {"field": "EF", "value": 62, "unit": "%", "quote": "EF 62%"}]`
+    Matches expected 3 items: True
+    Quotes verbatim: True
+    
+    **Overall: PASS**
+
+- Findings:
+  - S3: bucket in `ap-southeast-2` (Sydney), not Singapore: the AWS account is restricted to Sydney until "advanced features" are activated. Presigned GET works. Latencies from Vietnam: put about 1.4 s (first call, includes connection setup), get 0.4 s.
+  - Groq `whisper-large-v3`: about 4.9 s for 13.4 s of audio. Abbreviations came back upper-cased (`LVIDD`, `LVIDS`), so later field matching must be case-insensitive and LVIDd vs LVIDs must be told apart by the final letter. Numbers and units were exact (`48mm`, `32mm`, `62%`). The transcript starts with `Cách số như sau` — check whether that was spoken (likely "Các chỉ số như sau") or misheard.
+  - OpenRouter `openai/gpt-4.1-mini`: strict JSON schema works; ZDR routing (`provider.zdr=true`) accepted on the first try; 3 items, all quotes verbatim; about 4.2 s.
+- Decisions recorded: D14 note (bucket region Sydney), D16 note (ZDR accepted with gpt-4.1-mini). D71 (default model) stays PENDING.
+- S0 summary — URLs: backend https://ai-ultrasound-backend.onrender.com, frontend https://ai-ultrasound-frontend.vercel.app. Open issues: Vercel production branch and Render service still track `s0-foundation` (switch to `main` after merge); idle wake-up time and Edge check not measured; Vercel 2FA due 2027-01-20; Render's GitHub app can see all repos.
+
+## Earlier update — 2026-12-19 (S0-INFRA1, deployed)
 - Task: S0-INFRA1 deployed and verified; remaining: README Deployment section and TESTING.md commands (S0-INFRA1 Step 8).
 - URLs:
   - `BACKEND_URL` = https://ai-ultrasound-backend.onrender.com (Render, Docker, free plan, Singapore)
@@ -64,9 +106,8 @@ Planning complete; **no code yet**. Docs rewritten after the requirements review
 - Environment notes (read-only check): Windows 11, Python 3.12.5, Node 22.14, local PostgreSQL 17 on PATH, ffmpeg not installed (not needed: Groq accepts webm).
 
 ## Next agent action
-1. Wait for user approval of `docs/SPEC.md`, `docs/ARCHITECTURE.md`, `docs/IMPLEMENTATION_PLAN.md` (P05). Apply requested changes first.
-2. Start S0 (S0-BE1, S0-BE2, S0-UI1, then S0-INFRA1/2). Follow `docs/plans/S0-foundation.md`.
-3. Ask the user for P06 (keys configured as env vars, never pasted into files) before any real provider call.
+1. Ask the user whether to open a pull request from `s0-foundation` into `main`. After merge: Vercel production branch → `main`; Render service branch → `main`.
+2. Write the S1 plan (`docs/plans/S1-...md`) from `docs/IMPLEMENTATION_PLAN.md` §3 S1 and get approval. S1 needs at least 3 synthetic utterance fixtures (P07).
 
 ## Open decisions
 D70 (clinical validation, unresolved for MVP), D71 (default OpenRouter model, chosen in S6-AI1). ASSUMED items listed in `docs/SPEC.md` §8 may still be changed by the user.
