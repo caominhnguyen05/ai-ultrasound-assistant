@@ -32,7 +32,8 @@ There is no separate approval step or save button. The finalize confirmation is 
 Two-panel layout (desktop ≥ 1280 px; usable at 1024 px):
 - **Header:** patient name, ID, exam date, status, save indicator ("Đang lưu…" / "Đã lưu"), "Các bản đã xuất" menu, primary button "Hoàn tất & tải DOCX".
 - **Left panel — Dictation:**
-  - Record button with state (Sẵn sàng / Đang ghi + elapsed time + input level / Đang tải lên / Đang nhận dạng / Đang cập nhật báo cáo), hint "Nhấn Space để bắt đầu/dừng".
+  - Round microphone button with a contextual Space hint. During recording, show a red indicator, elapsed time, microphone waveform, scrolling time scale and "Dừng ghi âm" (D65). Keep permission, processing and error feedback visible when applicable.
+  - List newest recordings first. Each transcript can be expanded or collapsed independently. Keep warnings visible when collapsed.
   - Utterance list in order: index, time, duration, audio player, transcript text (read-only, D23), status, action "Loại khỏi báo cáo" / "Đưa lại vào báo cáo". Failed items show the error and "Thử lại".
   - Utterances flagged as probably silent show "Có thể không có lời nói" and are excluded by default.
   - Banner when the report does not yet reflect all included utterances: "Báo cáo chưa cập nhật lượt nói mới nhất" with "Thử lại" (D45).

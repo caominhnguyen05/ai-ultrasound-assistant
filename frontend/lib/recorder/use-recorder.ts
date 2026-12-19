@@ -10,6 +10,22 @@ import {
 } from "./recorder-machine";
 
 export type Recorded = { blob: Blob; durationMs: number; mime: string };
+export type WaveSample = { elapsedMs: number; level: number };
+export const WAVE_WINDOW_MS = 8000;
+const SAMPLE_MS = 100;
+
+function peakReader(stream: MediaStream, ctx: AudioContext) {
+  const analyser = ctx.createAnalyser();
+  analyser.fftSize = 4096;
+  ctx.createMediaStreamSource(stream).connect(analyser);
+  const data = new Uint8Array(analyser.fftSize);
+  return () => {
+    analyser.getByteTimeDomainData(data);
+    let peak = 0;
+    for (const v of data) peak = Math.max(peak, Math.abs(v - 128));
+    return Math.min(1, peak / 64);
+  };
+}
 
 function errorKind(error: unknown): RecorderErrorKind {
   const name = (error as { name?: string } | null)?.name;
@@ -20,10 +36,10 @@ function errorKind(error: unknown): RecorderErrorKind {
 
 export function useRecorder(onRecorded: (recorded: Recorded) => void) {
   const [state, dispatch] = useReducer(recorderReducer, initialRecorderState);
-  const [level, setLevel] = useState(0);
+  const [samples, setSamples] = useState<WaveSample[]>([]);
   const recorderRef = useRef<MediaRecorder | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
-  const timersRef = useRef<{ tick?: ReturnType<typeof setInterval>; level?: ReturnType<typeof setInterval> }>({});
+  const timerRef = useRef<ReturnType<typeof setInterval> | undefined>(undefined);
   const audioCtxRef = useRef<AudioContext | null>(null);
   const disposedRef = useRef(false);
   const onRecordedRef = useRef(onRecorded);
@@ -32,8 +48,7 @@ export function useRecorder(onRecorded: (recorded: Recorded) => void) {
   });
 
   const release = useCallback(() => {
-    clearInterval(timersRef.current.tick);
-    clearInterval(timersRef.current.level);
+    clearInterval(timerRef.current);
     streamRef.current?.getTracks().forEach((t) => t.stop());
     streamRef.current = null;
     void audioCtxRef.current?.close().catch(() => undefined);
@@ -73,31 +88,32 @@ export function useRecorder(onRecorded: (recorded: Recorded) => void) {
       const durationMs = Date.now() - startedAt;
       release();
       recorderRef.current = null;
-      setLevel(0);
       if (disposedRef.current) return;
+      setSamples([]);
       onRecordedRef.current({ blob: new Blob(chunks, { type: mime }), durationMs, mime });
       dispatch({ type: "STOPPED" });
     };
     recorder.start();
     dispatch({ type: "PERMISSION_GRANTED" });
-    timersRef.current.tick = setInterval(
-      () => dispatch({ type: "TICK", elapsedMs: Date.now() - startedAt }),
-      250,
-    );
-    const Ctx = typeof AudioContext !== "undefined" ? AudioContext : undefined;
-    if (Ctx) {
-      const ctx = new Ctx();
-      audioCtxRef.current = ctx;
-      const analyser = ctx.createAnalyser();
-      ctx.createMediaStreamSource(stream).connect(analyser);
-      const data = new Uint8Array(analyser.fftSize);
-      timersRef.current.level = setInterval(() => {
-        analyser.getByteTimeDomainData(data);
-        let peak = 0;
-        for (const v of data) peak = Math.max(peak, Math.abs(v - 128));
-        setLevel(Math.min(1, peak / 64));
-      }, 100);
+    let readPeak: (() => number) | undefined;
+    try {
+      if (typeof AudioContext !== "undefined") {
+        audioCtxRef.current = new AudioContext();
+        readPeak = peakReader(stream, audioCtxRef.current);
+      }
+    } catch {
+      // Recording and the time ruler still work without Web Audio.
     }
+    timerRef.current = setInterval(() => {
+      const elapsedMs = Date.now() - startedAt;
+      dispatch({ type: "TICK", elapsedMs });
+      if (!readPeak) return;
+      const level = readPeak();
+      setSamples((prev) => [
+        ...prev.filter((s) => s.elapsedMs > elapsedMs - WAVE_WINDOW_MS),
+        { elapsedMs, level },
+      ]);
+    }, SAMPLE_MS);
   }, [release]);
 
   const stop = useCallback(() => dispatch({ type: "STOP" }), []);
@@ -105,7 +121,7 @@ export function useRecorder(onRecorded: (recorded: Recorded) => void) {
   // Auto-stop and user stop both pass through the "stopping" state.
   useEffect(() => {
     if (state.status === "stopping" && recorderRef.current?.state === "recording") {
-      clearInterval(timersRef.current.tick);
+      clearInterval(timerRef.current);
       recorderRef.current.stop();
     }
   }, [state.status]);
@@ -123,5 +139,5 @@ export function useRecorder(onRecorded: (recorded: Recorded) => void) {
     };
   }, [release]);
 
-  return { state, level, start, stop };
+  return { state, samples, start, stop };
 }
