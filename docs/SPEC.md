@@ -32,7 +32,7 @@ There is no separate approval step or save button. The finalize confirmation is 
 Two-panel layout (desktop ≥ 1280 px; usable at 1024 px):
 - **Header:** patient name, ID, exam date, status, save indicator ("Đang lưu…" / "Đã lưu"), "Các bản đã xuất" menu, primary button "Hoàn tất & tải DOCX".
 - **Left panel — Dictation:**
-  - Round microphone button with a contextual Space hint. During recording, show a red indicator, elapsed time, microphone waveform, scrolling time scale and "Dừng ghi âm" (D65). Keep permission, processing and error feedback visible when applicable.
+  - Round microphone button with a contextual Space hint. During recording, show a red indicator, elapsed time, the default ElevenLabs UI LiveWaveform and "Dừng ghi âm" (D65, D66). The red playhead advances across an eight-second ruler, then stays at the right edge as the ruler scrolls. Show half-second ticks and labels every two seconds (D67). Keep permission, processing and error feedback visible when applicable.
   - List newest recordings first. Each transcript can be expanded or collapsed independently. Keep warnings visible when collapsed.
   - Utterance list in order: index, time, duration, audio player, transcript text (read-only, D23), status, action "Loại khỏi báo cáo" / "Đưa lại vào báo cáo". Failed items show the error and "Thử lại".
   - Utterances flagged as probably silent show "Có thể không có lời nói" and are excluded by default.
