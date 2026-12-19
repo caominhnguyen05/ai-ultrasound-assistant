@@ -3,7 +3,12 @@
 ## Current state (2026-12-19)
 Slice **S0 (foundation) complete and merged to `main`** (PR #1): FastAPI backend (settings, error format, content-free logging, `/api/health` with DB check, Alembic baseline), Next.js frontend shell (banner, health indicator, shadcn/ui), deployed on Render (Docker) + Neon + Vercel, and a provider spike proving S3, Groq and OpenRouter work. No product features yet; next slice is S1.
 
-## Latest update — 2026-12-19 (S1-BE1, migration, report model, session endpoints)
+## Latest update — 2026-12-19 (S1-BE2, audio store + utterance upload)
+- Task: S1-BE2 DONE. Files: `backend/app/storage/audio_store.py` (`LocalAudioStore`, `S3AudioStore`, `build_audio_store`), `backend/app/api/routes/utterances.py` (`POST /api/sessions/{id}/utterances`), `backend/app/api/deps.py`, `backend/app/main.py` (asr + audio_store on `app.state`), `backend/app/core/config.py` (audio/AWS/limit settings), `frontend/openapi.json` regenerated, tests `test_audio_store.py`, `test_utterances.py`.
+- Behaviour: 201 new / 200 repeat of same `seq` (no second ASR call or file); ASR error → utterance `failed` with `error_code: asr_failed`, storage error → `storage_failed`; blank transcript or `no_speech_prob >= 0.6` → `no_speech_flag`, `included=false`; 415 `unsupported_audio`, 422 `audio_empty`, 413 `audio_too_large`. ASR runs with no DB transaction open.
+- Verification: `pytest -q` → 73 passed, 6 deselected (real); ruff clean; OpenAPI drift test passes.
+
+## Earlier update — 2026-12-19 (S1-BE1, migration, report model, session endpoints)
 - Task: S1-BE1 DONE. Files: `backend/alembic/versions/0002_s1_core.py` (sessions, utterances, reports, extraction_runs; reversible), `backend/app/storage/{models,repositories}.py`, `backend/app/domain/report.py`, `backend/app/api/{deps,schemas}.py`, `backend/app/api/routes/sessions.py`, `backend/app/main.py` (session factory + registry on `app.state`), `backend/scripts/export_openapi.py`, `frontend/openapi.json`, tests `test_report_state.py`, `test_sessions.py`, `test_openapi_drift.py`, conftest fixtures `migrated_db_url`, `db_app`, `db_client` (run `alembic upgrade head` on `TEST_DATABASE_URL`, truncate tables per test).
 - Verification: `pytest -q` → 56 passed, 6 deselected (real); ruff clean. Migration applied to the local dev DB (`alembic upgrade head`), downgrade/upgrade round trip OK. Regenerate API types source: `cd backend && .venv/Scripts/python -m scripts.export_openapi > ../frontend/openapi.json`.
 - Gotcha: PostgreSQL JSONB does not preserve key order, so `report.state.fields` comes back unordered (`lvef, lvidd, lvids`); the UI must order fields by its own list, never by object order.

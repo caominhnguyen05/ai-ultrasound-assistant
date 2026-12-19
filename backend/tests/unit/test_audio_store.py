@@ -1,0 +1,37 @@
+import boto3
+import pytest
+from botocore.stub import Stubber
+
+from app.storage.audio_store import LocalAudioStore, S3AudioStore
+
+
+def test_local_put_and_delete(tmp_path):
+    store = LocalAudioStore(tmp_path)
+    store.put("sessions/a/utterances/b.webm", b"abc", "audio/webm")
+    assert (tmp_path / "sessions/a/utterances/b.webm").read_bytes() == b"abc"
+    store.delete("sessions/a/utterances/b.webm")
+    assert not (tmp_path / "sessions/a/utterances/b.webm").exists()
+    store.delete("missing.webm")  # no error
+
+
+@pytest.mark.parametrize("key", ["../x.webm", "/abs/x.webm", "a/../../x", "C:/x.webm"])
+def test_local_rejects_unsafe_keys(tmp_path, key):
+    with pytest.raises(ValueError):
+        LocalAudioStore(tmp_path).put(key, b"x", "audio/webm")
+
+
+def test_s3_put_and_delete():
+    client = boto3.client(
+        "s3", region_name="ap-southeast-2", aws_access_key_id="x", aws_secret_access_key="y"
+    )
+    with Stubber(client) as stub:
+        stub.add_response(
+            "put_object",
+            {},
+            {"Bucket": "b", "Key": "k.webm", "Body": b"abc", "ContentType": "audio/webm"},
+        )
+        stub.add_response("delete_object", {}, {"Bucket": "b", "Key": "k.webm"})
+        store = S3AudioStore("b", "ap-southeast-2", client=client)
+        store.put("k.webm", b"abc", "audio/webm")
+        store.delete("k.webm")
+        stub.assert_no_pending_responses()

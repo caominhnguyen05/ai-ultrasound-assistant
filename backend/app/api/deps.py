@@ -4,7 +4,10 @@ from typing import Annotated
 from fastapi import Depends, Request
 from sqlalchemy.orm import Session
 
+from app.ai.asr.base import ASRProvider
+from app.core.config import Settings
 from app.domain.fields import Registry
+from app.storage.audio_store import AudioStore
 
 
 def get_db(request: Request) -> Iterator[Session]:
@@ -18,3 +21,20 @@ def get_registry(request: Request) -> Registry:
 
 Db = Annotated[Session, Depends(get_db)]
 RegistryDep = Annotated[Registry, Depends(get_registry)]
+
+
+def get_asr(request: Request) -> ASRProvider:
+    return request.app.state.asr
+
+
+def get_audio_store(request: Request) -> AudioStore:
+    return request.app.state.audio_store
+
+
+def get_app_settings(request: Request) -> Settings:
+    return request.app.state.settings
+
+
+AsrDep = Annotated[ASRProvider, Depends(get_asr)]
+AudioStoreDep = Annotated[AudioStore, Depends(get_audio_store)]
+SettingsDep = Annotated[Settings, Depends(get_app_settings)]
