@@ -1,9 +1,17 @@
 # Agent handoff
 
 ## Current state (2026-12-19)
-Slice **S0 (foundation) complete** on branch `s0-foundation`: FastAPI backend (settings, error format, content-free logging, `/api/health` with DB check, Alembic baseline), Next.js frontend shell (banner, health indicator, shadcn/ui), deployed on Render (Docker) + Neon + Vercel, and a provider spike proving S3, Groq and OpenRouter work. No product features yet; next slice is S1.
+Slice **S0 (foundation) complete and merged to `main`** (PR #1): FastAPI backend (settings, error format, content-free logging, `/api/health` with DB check, Alembic baseline), Next.js frontend shell (banner, health indicator, shadcn/ui), deployed on Render (Docker) + Neon + Vercel, and a provider spike proving S3, Groq and OpenRouter work. No product features yet; next slice is S1.
 
-## Latest update — 2026-12-19 (S0-INFRA2 and S0 summary)
+## Latest update — 2026-12-19 (post-merge switch to main)
+- PR #1 (`s0-foundation` → `main`) merged. Merge commit `b07f016`.
+- Vercel: production branch set to `main` (Settings → Environments → Production → Branch Tracking, saved and re-read). The merge deployed before the setting changed, so one production deployment was created from `main` via the API (`dpl_7LhhL2iHPCounkN8Tv4fUNqdYJPe`, READY); `ai-ultrasound-frontend.vercel.app` aliases it.
+- Render: the Blueprint `ai-ultrasound` branch changed to `main` (Blueprint → Settings → Branch). Render created a sync that needed approval ("Update web service ai-ultrasound-backend branch to main"); approved, sync completed. Service restarted briefly.
+- Verification: `GET https://ai-ultrasound-backend.onrender.com/api/health` → `{"status":"ok","db":"ok","version":"0.1.0"}` 200 after the restart; Chrome: https://ai-ultrasound-frontend.vercel.app shows `Máy chủ: hoạt động · CSDL: hoạt động`.
+- The two "switch to main after merge" items below are resolved. `s0-foundation` can be deleted on GitHub.
+- Still open: Render idle wake-up time and Edge check not measured; Vercel 2FA due 2027-01-20; Render's GitHub app has access to all repos.
+
+## Earlier update — 2026-12-19 (S0-INFRA2 and S0 summary)
 - Task: S0-INFRA2 DONE. All S0 tasks done (S0-BE1, S0-BE2, S0-UI1, S0-INFRA1, S0-INFRA2).
 - Files: `scripts/spike/provider_spike.py`, `scripts/spike/README.md`, `fixtures/synthetic/spike/utt01.m4a` (user's own synthetic recording, 13.4 s), `backend/requirements.txt` (`httpx` moved to runtime, `boto3` added), `backend/requirements-dev.txt`.
 - Verification: `backend/.venv/Scripts/python scripts/spike/provider_spike.py --audio fixtures/synthetic/spike/utt01.m4a` → exit 0. Backend `pytest -q` → 15 passed after the requirements change; ruff clean on backend and the script.
@@ -106,8 +114,8 @@ Slice **S0 (foundation) complete** on branch `s0-foundation`: FastAPI backend (s
 - Environment notes (read-only check): Windows 11, Python 3.12.5, Node 22.14, local PostgreSQL 17 on PATH, ffmpeg not installed (not needed: Groq accepts webm).
 
 ## Next agent action
-1. Ask the user whether to open a pull request from `s0-foundation` into `main`. After merge: Vercel production branch → `main`; Render service branch → `main`.
-2. Write the S1 plan (`docs/plans/S1-...md`) from `docs/IMPLEMENTATION_PLAN.md` §3 S1 and get approval. S1 needs at least 3 synthetic utterance fixtures (P07).
+1. Write the S1 plan (`docs/plans/S1-*.md`) from `docs/IMPLEMENTATION_PLAN.md` §3 S1 and get the user's approval before implementing. S1 needs at least 3 synthetic utterance fixtures (P07) before S1-AI1.
+2. Optional S0 leftovers: measure Render wake-up after 15 min idle; check the production page in Edge.
 
 ## Open decisions
 D70 (clinical validation, unresolved for MVP), D71 (default OpenRouter model, chosen in S6-AI1). ASSUMED items listed in `docs/SPEC.md` §8 may still be changed by the user.
