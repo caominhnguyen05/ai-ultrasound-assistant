@@ -1,4 +1,5 @@
 from functools import lru_cache
+from typing import Literal
 
 from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -22,6 +23,18 @@ class Settings(BaseSettings):
     cors_origin_regex: str = ""
     log_level: str = "INFO"
     app_version: str = "0.1.0"
+    asr_provider: Literal["groq", "mock"] = "mock"
+    groq_api_key: str | None = None
+    groq_asr_model: str = "whisper-large-v3"
+    llm_provider: Literal["openrouter", "mock"] = "mock"
+    openrouter_api_key: str | None = None
+    openrouter_model: str = "openai/gpt-4.1-mini"
+    audio_store: Literal["local", "s3"] = "local"
+    audio_local_dir: str = ".local_storage/audio"
+    aws_region: str | None = None
+    aws_s3_bucket: str | None = None
+    max_audio_bytes: int = 10_000_000
+    max_utterance_seconds: int = 60
 
     @field_validator("database_url")
     @classmethod

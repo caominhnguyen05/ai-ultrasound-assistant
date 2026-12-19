@@ -1,0 +1,63 @@
+import { fireEvent, render, screen } from "@testing-library/react";
+import { expect, it, vi } from "vitest";
+
+import { UtteranceList } from "@/components/utterances/utterance-list";
+import type { UtteranceRow } from "@/lib/session/use-dictation-flow";
+import type { UtteranceOut } from "@/lib/api/types";
+
+const u = (over: Partial<UtteranceOut>): UtteranceOut =>
+  ({
+    id: "u1",
+    seq: 1,
+    asr_status: "done",
+    asr_text: "LVIDd 48 mm",
+    included: true,
+    no_speech_flag: false,
+    error_code: null,
+    duration_ms: 1000,
+    created_at: "",
+    ...over,
+  }) as UtteranceOut;
+const row = (seq: number, utterance: UtteranceOut): UtteranceRow => ({ seq, state: "done", utterance });
+
+it("shows the transcript and status", () => {
+  render(<UtteranceList rows={[row(1, u({}))]} onRetryUpload={vi.fn()} />);
+  expect(screen.getByText("LVIDd 48 mm")).toBeInTheDocument();
+  expect(screen.getByText("#1")).toBeInTheDocument();
+  expect(screen.getByText("Đã nhận dạng")).toBeInTheDocument();
+});
+
+it("shows the ASR failure without a retry button", () => {
+  render(
+    <UtteranceList
+      rows={[row(1, u({ asr_status: "failed", asr_text: null, error_code: "asr_failed" }))]}
+      onRetryUpload={vi.fn()}
+    />,
+  );
+  expect(screen.getByText("Lỗi nhận dạng")).toBeInTheDocument();
+  expect(screen.getByText("Không nhận dạng được lượt nói này. Hãy ghi lại.")).toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: "Thử lại" })).toBeNull();
+});
+
+it("flags probably-silent utterances", () => {
+  render(
+    <UtteranceList
+      rows={[row(1, u({ asr_text: "", no_speech_flag: true, included: false }))]}
+      onRetryUpload={vi.fn()}
+    />,
+  );
+  expect(screen.getByText("Có thể không có lời nói")).toBeInTheDocument();
+});
+
+it("offers a retry for a failed upload", () => {
+  const onRetry = vi.fn();
+  render(<UtteranceList rows={[{ seq: 4, state: "upload_failed" }]} onRetryUpload={onRetry} />);
+  expect(screen.getByText("Không tải lên được lượt ghi âm này.")).toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", { name: "Thử lại" }));
+  expect(onRetry).toHaveBeenCalledWith(4);
+});
+
+it("shows an empty state", () => {
+  render(<UtteranceList rows={[]} onRetryUpload={vi.fn()} />);
+  expect(screen.getByText("Chưa có lượt ghi âm.")).toBeInTheDocument();
+});

@@ -4,7 +4,7 @@ from sqlalchemy.orm import DeclarativeBase
 
 
 class Base(DeclarativeBase):
-    """Metadata target for Alembic. Models are added from slice S1."""
+    """Metadata target for Alembic; models live in app.storage.models."""
 
 
 def create_db_engine(database_url: str) -> Engine:

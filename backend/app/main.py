@@ -3,11 +3,15 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from sqlalchemy.orm import sessionmaker
 
-from app.api.routes import health
+from app.ai.factory import build_asr, build_extractor
+from app.api.routes import extraction, health, sessions, utterances
 from app.core.config import Settings, get_settings
 from app.core.errors import register_error_handlers
 from app.core.logging import configure_logging, install_request_logging
+from app.domain.fields import load_registry
+from app.storage.audio_store import build_audio_store
 from app.storage.db import create_db_engine
 
 
@@ -26,6 +30,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     )
     app.state.settings = settings
     app.state.engine = engine
+    app.state.session_factory = sessionmaker(engine, expire_on_commit=False)
+    app.state.registry = load_registry()
+    app.state.asr = build_asr(settings)
+    app.state.extractor = build_extractor(settings)
+    app.state.audio_store = build_audio_store(settings)
     install_request_logging(app)
     app.add_middleware(
         CORSMiddleware,
@@ -36,4 +45,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     )
     register_error_handlers(app)
     app.include_router(health.router, prefix="/api")
+    app.include_router(sessions.router, prefix="/api")
+    app.include_router(utterances.router, prefix="/api")
+    app.include_router(extraction.router, prefix="/api")
     return app

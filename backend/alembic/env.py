@@ -2,6 +2,7 @@ from logging.config import fileConfig
 
 from alembic import context
 from app.core.config import get_settings
+from app.storage import models  # noqa: F401  (registers tables on Base.metadata)
 from app.storage.db import Base, create_db_engine
 
 config = context.config

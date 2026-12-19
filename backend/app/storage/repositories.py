@@ -1,0 +1,101 @@
+import uuid
+from datetime import UTC, date, datetime, timedelta, timezone
+
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from app.api.schemas import ReportOut, SessionDetail, SessionSummary, UtteranceOut
+from app.core.errors import AppError
+from app.domain.fields import Registry
+from app.domain.report import ReportState, SectionI, new_report_state
+from app.storage.models import ReportRow, SessionRow, UtteranceRow
+
+VN_TZ = timezone(timedelta(hours=7))
+
+
+def session_not_found() -> AppError:
+    return AppError("session_not_found", "Không tìm thấy phiên.", 404)
+
+
+def today_vn() -> date:
+    return datetime.now(UTC).astimezone(VN_TZ).date()
+
+
+def create_session(db: Session, section_i: SectionI, registry: Registry) -> uuid.UUID:
+    row = SessionRow(patient_name=section_i.patient_name, patient_code=section_i.patient_code)
+    db.add(row)
+    db.flush()
+    state = new_report_state(section_i, today_vn(), registry)
+    db.add(
+        ReportRow(
+            session_id=row.id,
+            version=1,
+            state=state.model_dump(mode="json"),
+            utterance_basis=[],
+        )
+    )
+    db.commit()
+    return row.id
+
+
+def utterance_out(row: UtteranceRow) -> UtteranceOut:
+    return UtteranceOut(
+        id=row.id,
+        seq=row.seq,
+        asr_status=row.asr_status,  # type: ignore[arg-type]
+        asr_text=row.asr_text,
+        included=row.included,
+        no_speech_flag=row.no_speech_flag,
+        error_code=row.error_code,
+        duration_ms=row.duration_ms,
+        created_at=row.created_at,
+    )
+
+
+def report_out(row: ReportRow) -> ReportOut:
+    return ReportOut(
+        version=row.version,
+        state=ReportState.model_validate(row.state),
+        utterance_basis=list(row.utterance_basis or []),
+    )
+
+
+def get_session_row(db: Session, session_id: uuid.UUID) -> SessionRow:
+    row = db.get(SessionRow, session_id)
+    if row is None or row.deleted_at is not None:
+        raise session_not_found()
+    return row
+
+
+def load_detail(db: Session, session_id: uuid.UUID) -> SessionDetail:
+    session = get_session_row(db, session_id)
+    report = db.get(ReportRow, session_id)
+    utterances = db.scalars(
+        select(UtteranceRow).where(UtteranceRow.session_id == session_id).order_by(UtteranceRow.seq)
+    ).all()
+    assert report is not None
+    return SessionDetail(
+        id=session.id,
+        created_at=session.created_at,
+        utterances=[utterance_out(u) for u in utterances],
+        report=report_out(report),
+    )
+
+
+def list_sessions(db: Session) -> list[SessionSummary]:
+    rows = db.execute(
+        select(SessionRow, ReportRow)
+        .join(ReportRow, ReportRow.session_id == SessionRow.id)
+        .where(SessionRow.deleted_at.is_(None))
+        .order_by(SessionRow.created_at.desc())
+    ).all()
+    return [
+        SessionSummary(
+            id=s.id,
+            created_at=s.created_at,
+            patient_name=s.patient_name,
+            patient_code=s.patient_code,
+            exam_date=date.fromisoformat(r.state["exam_date"]),
+        )
+        for s, r in rows
+    ]

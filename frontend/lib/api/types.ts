@@ -1,0 +1,12 @@
+import type { components } from "./schema";
+
+export type NewSessionRequest = components["schemas"]["NewSessionRequest"];
+export type SessionDetail = components["schemas"]["SessionDetail"];
+export type SessionSummary = components["schemas"]["SessionSummary"];
+export type UtteranceOut = components["schemas"]["UtteranceOut"];
+export type ReportOut = components["schemas"]["ReportOut"];
+export type ReportState = components["schemas"]["ReportState"];
+export type FieldValue = components["schemas"]["FieldValue"];
+export type ExtractResponse = components["schemas"]["ExtractResponse"];
+export type RejectedOut = components["schemas"]["RejectedOut"];
+export type RejectReason = components["schemas"]["RejectReason"];
