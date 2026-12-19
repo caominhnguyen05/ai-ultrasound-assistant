@@ -20,22 +20,25 @@ class GroqASR:
         self._api_key = api_key
         self._model = model
         self._client = client or httpx.Client(timeout=timeout_s)
+        # D62: the prompt file is intentionally empty (no Whisper prompt); a non-empty file is sent.
         self._prompt = _PROMPT_PATH.read_text(encoding="utf-8").strip()
 
     def transcribe(self, audio: bytes, filename: str, content_type: str) -> AsrResult:
         started = time.perf_counter()
+        data = {
+            "model": self._model,
+            "language": "vi",
+            "response_format": "verbose_json",
+            "temperature": "0",
+        }
+        if self._prompt:
+            data["prompt"] = self._prompt
         try:
             response = self._client.post(
                 GROQ_URL,
                 headers={"Authorization": f"Bearer {self._api_key}"},
                 files={"file": (filename, audio, content_type)},
-                data={
-                    "model": self._model,
-                    "language": "vi",
-                    "response_format": "verbose_json",
-                    "temperature": "0",
-                    "prompt": self._prompt,
-                },
+                data=data,
             )
         except httpx.TimeoutException as exc:
             raise ASRError("groq_timeout") from exc
