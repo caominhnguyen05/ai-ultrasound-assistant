@@ -50,16 +50,16 @@ Rules for agents: never change PENDING/ASSUMED to CONFIRMED without explicit use
 |---|---|---|
 | D30 | CONFIRMED | The system records only what the doctor says. No inferred, derived or default clinical values (except D35). |
 | D31 | CONFIRMED | Unit conversion only when the unit is spoken; keep the original value and unit. Missing unit → `uncertain`. |
-| D32 | CONFIRMED | Group statements (e.g. "các van bình thường") apply only to valves in the configured alias list; each field keeps its own evidence. |
+| D32 | CONFIRMED | (Superseded by D72.) Group statements (e.g. "các van bình thường") apply only to valves in the configured alias list; each field keeps its own evidence. |
 | D33 | CONFIRMED | No derived fields. If dictated FS differs from FS computed from LVIDd/LVIDs, show an informational warning only. |
 | D34 | CONFIRMED | Plausibility ranges in a config file produce warnings only; any value the doctor says can be recorded. |
 | D35 | CONFIRMED | Section II method "Siêu âm tim qua thành ngực" pre-ticked with a visible "mặc định" badge; image quality, modalities and heart rate only from dictation or manual entry. |
 | D36 | ASSUMED | Valve severity recorded verbatim in "Mức độ/nhận xét"; only the regurgitation/stenosis/normal/abnormal checkbox is structured. A valve may have both regurgitation and stenosis. |
-| D37 | CONFIRMED | "Không tràn dịch" is recorded as "Có: không tràn dịch" text; it does not tick "Không ghi nhận bất thường". |
+| D37 | CONFIRMED | "Không tràn dịch" is recorded as "Có: không tràn dịch" text; it does not tick "Không ghi nhận bất thường". Not enforced by code (D72). |
 | D38 | CONFIRMED | Conclusions verbatim after ASR with sentence-initial capitalization only; "kết luận" keyword switches to conclusions. |
 | D39 | ASSUMED | More than three conclusions allowed; the export adds lines after line 3. |
-| D40 | ASSUMED | Same field dictated with different values → latest value shown, field flagged `conflict` with all evidence; doctor must resolve before finalize. |
-| D41 | ASSUMED | `not_assessed` only when the doctor explicitly says a structure was not assessed. |
+| D40 | ASSUMED | Same field dictated with different values → latest value shown, field flagged `conflict` with all evidence; doctor must resolve before finalize. (Revised by D74.) |
+| D41 | ASSUMED | `not_assessed` only when the doctor explicitly says a structure was not assessed. Not enforced by code (D72). |
 | D42 | CONFIRMED | Notes/reference column left empty; manual entry allowed. |
 
 ## Extraction safety and consistency (2026-12-18, after external review)
@@ -95,7 +95,7 @@ Rules for agents: never change PENDING/ASSUMED to CONFIRMED without explicit use
 ## Guardrail matching and stale values (2026-12-19, from the browser check)
 | ID | Status | Decision |
 |---|---|---|
-| D63 | ASSUMED | Guardrail alias matching ignores a hyphen inside a field name (`LVID-D`, `LV-IDD`) and accepts digits directly after the name (`LVIDD48`); the name must not touch a letter on either side (`EFX62`, `SEF 62` stay rejected). Spaces inside names are not ignored. Misheard names (`LVIDX`, `AF`) stay rejected. |
+| D63 | ASSUMED | Guardrail alias matching ignores a hyphen inside a field name (`LVID-D`, `LV-IDD`) and accepts digits directly after the name (`LVIDD48`); the name must not touch a letter on either side (`EFX62`, `SEF 62` stay rejected). Spaces inside names are not ignored. Misheard names (`LVIDX`, `AF`) stay rejected. (Revised by D73: a number with no recognised field name before it is applied as `uncertain`, not rejected.) |
 | D64 | ASSUMED | Field warning `newer_value_rejected`: when the winning accepted value comes from utterance seq s and an utterance with seq > s has a rejected candidate for the same field, the field keeps its value and gets this warning (UI: "Cần kiểm tra"). Recomputed on every applied run. |
 
 ## Report workspace and evidence playback (2026-12-20)
@@ -107,6 +107,14 @@ Rules for agents: never change PENDING/ASSUMED to CONFIRMED without explicit use
 | ID | Status | Decision |
 |---|---|---|
 | D69 | CONFIRMED | Per-utterance extraction (user approved 2026-12-20). Each included utterance is sent to the LLM alone, once, when it is new (or after a failure). Its guardrail-checked result is stored on the utterance (`extract_status`, `extract_result`). The report is rebuilt from the stored results of all included utterances: per field the highest seq wins; within one utterance the value whose quote comes later wins. Manual and default fields are untouched; a dictated field with no supporting result returns to `unrecorded`. A run is no longer discarded when the utterance set changes (revises D46; the LLM call still holds no DB connection). `not_reconfirmed` (D44) is no longer produced, because stored results persist until their utterance is excluded. |
+
+## Full form extraction (2026-12-20, S2b)
+| ID | Status | Decision |
+|---|---|---|
+| D72 | CONFIRMED | The form sent to the LLM mirrors the template rows, and the LLM decides which row a statement belongs to (user decision 2026-12-20). No structure keywords, negation tokens, not-assessed phrases or valve group aliases are configured; guardrails check evidence only (quote, numbers, units, valid options, verbatim text). "Van ba lá / van ĐMP" is one field, `tricuspid_pulmonary_valve`. Supersedes D32; D37 and D41 are no longer enforced by code (the doctor reviews). |
+| D73 | CONFIRMED | Numeric binding and units (user approved 2026-12-20). A number whose nearest preceding field name belongs to another field is rejected (`binding`). A number with no field name before it, or after several names listed together ("LVIDd và LVIDs lần lượt 48 và 32"), is applied as `uncertain` with warning `binding_unverified`. A missing unit is applied as `uncertain` with warning `unit_missing` (D31). Each numeric field's form label also counts as its name. Consequence: a misheard name ("Chỉ số Ế là 55%") may fill EF as "Cần xác nhận". |
+| D74 | CONFIRMED | Revises D40 (user approved 2026-12-20). Two dictated values for one field are not a conflict: the latest wins (D69) and the field gets the info warning `earlier_value_differs` ("Lượt trước có giá trị khác"); it does not block finalize. Manual-vs-dictation conflicts are decided in S3. |
+| D75 | ASSUMED | Value rules per type: number, enum, set and text fields keep the latest value. Within one utterance, set candidates for one field are united; enum candidates that disagree give the later option with status `uncertain` and both details. Conclusions accumulate across included utterances in order, without duplicates. `original` is kept only when a unit was converted. Results stored by S2a are read as they are and not re-extracted. Plausibility ranges and the FS tolerance (5 percentage points) in `fields.yaml` are PROPOSED values (D70). |
 
 ## Repository and documentation
 | ID | Status | Decision |
@@ -125,5 +133,5 @@ Rules for agents: never change PENDING/ASSUMED to CONFIRMED without explicit use
 ## Still open
 | ID | Status | Question |
 |---|---|---|
-| D70 | PENDING | Clinical validation of field rules, valve alias list and plausibility ranges (no clinician reviewer available; MVP is labelled unvalidated). |
+| D70 | PENDING | Clinical validation of field rules, field names and plausibility ranges (no clinician reviewer available; MVP is labelled unvalidated). |
 | D71 | PENDING | Exact OpenRouter default model id (chosen in S6-AI1 by evaluation on synthetic fixtures). |

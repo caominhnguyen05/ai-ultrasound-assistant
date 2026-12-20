@@ -1,5 +1,5 @@
 import { Loader2, Play } from "lucide-react";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
@@ -8,9 +8,11 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import type { PlaybackSelection } from "@/components/utterances/utterance-list";
 import type { FieldValue, RejectedOut, ReportOut } from "@/lib/api/types";
 import { formatDate } from "@/lib/format";
+import { formatRejectedValue, splitRejected } from "@/lib/session/rejected";
 import {
   ASSESSMENT_FIELDS, CONCLUSION_FIELDS, FUNCTION_FIELDS, MEASUREMENT_FIELDS, REJECT_REASON_VI,
-  REPORT_SECTIONS, STATUS_CHIP_VI, TECHNICAL_FIELDS, WARNING_CHIP_VI, fieldLabel,
+  REPORT_SECTIONS, STATUS_CHIP_VI, TECHNICAL_FIELDS, WARNING_CHIP_VI, WARNING_VI, fieldLabel, fieldMeta,
+  formatFieldValue,
 } from "@/lib/session/labels";
 
 type EvidenceProps = {
@@ -30,6 +32,11 @@ function FieldDetails({
       </Badge>
       {field.source === "manual" && <Badge variant="outline">Nhập tay</Badge>}
       {field.source === "default" && <Badge variant="outline">Mặc định</Badge>}
+      {field.warnings?.filter((w) => WARNING_VI[w]).map((w) => (
+        <Badge key={w} variant="outline" className="h-auto min-h-5 max-w-full whitespace-normal">
+          {WARNING_VI[w]}
+        </Badge>
+      ))}
       {needsCheck && (
         <div className="flex w-full flex-wrap items-center gap-2">
           <Badge variant="destructive">{WARNING_CHIP_VI}</Badge>
@@ -74,8 +81,82 @@ function Section({ index, children }: { index: number; children: ReactNode }) {
   );
 }
 
-function displayValue(field: FieldValue) {
-  return field.value == null ? "—" : [field.value, field.unit].filter((part) => part != null).join(" ");
+function RejectedLine({ item, seqById }: { item: RejectedOut; seqById: Record<string, number> }) {
+  const seq = seqById[item.utterance_id];
+  return (
+    <>
+      {seq !== undefined && `Lượt #${seq} — `}
+      {fieldLabel(item.field)}: {formatRejectedValue(item)} — {REJECT_REASON_VI[item.reason]}
+    </>
+  );
+}
+
+function RejectedNotice({
+  rejected, fields, seqById, onPlay,
+}: EvidenceProps & { rejected: RejectedOut[]; fields: Record<string, FieldValue> }) {
+  const [showHistory, setShowHistory] = useState(false);
+  const { review, history } = splitRejected(rejected, fields, seqById);
+  const key = (r: RejectedOut, i: number) => `${r.field}-${r.utterance_id}-${i}`;
+  return (
+    <>
+      {review.length > 0 && (
+        <Alert>
+          <AlertTitle>Cần xem ({review.length})</AlertTitle>
+          <AlertDescription>
+            <p>Giá trị bị loại chưa có lượt nói mới hơn thay thế. Nghe lại và nhập tay nếu cần.</p>
+            <ul className="grid gap-1">
+              {review.map((r, i) => {
+                const seq = seqById[r.utterance_id];
+                return (
+                  <li key={key(r, i)} className="flex flex-wrap items-center gap-x-2">
+                    <span><RejectedLine item={r} seqById={seqById} /></span>
+                    {seq !== undefined && (
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="min-h-10 px-1.5 sm:px-2.5"
+                        aria-label={`Nghe lượt #${seq}, ${fieldLabel(r.field)}, “${r.quote}”`}
+                        onClick={() => onPlay({ utteranceId: r.utterance_id, quote: r.quote })}
+                      >
+                        <Play aria-hidden /> <span className="hidden sm:inline">Nghe lượt</span> #{seq}
+                      </Button>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          </AlertDescription>
+        </Alert>
+      )}
+      {history.length > 0 && (
+        <div className="grid gap-1 text-sm">
+          <div className="flex flex-wrap items-center gap-2">
+            <h4 className="font-medium">Lịch sử</h4>
+            <Button
+              variant="ghost"
+              size="sm"
+              className="min-h-10"
+              aria-expanded={showHistory}
+              onClick={() => setShowHistory((v) => !v)}
+            >
+              {showHistory ? "Ẩn" : `Xem tất cả (${history.length})`}
+            </Button>
+          </div>
+          {showHistory && (
+            <ul className="grid gap-1 text-muted-foreground">
+              {history.map((r, i) => (
+                <li key={key(r, i)}><RejectedLine item={r} seqById={seqById} /></li>
+              ))}
+            </ul>
+          )}
+        </div>
+      )}
+    </>
+  );
+}
+
+function displayValue(key: string, field: FieldValue) {
+  return formatFieldValue(field, fieldMeta(key));
 }
 
 export function ReportPanel({
@@ -112,7 +193,7 @@ export function ReportPanel({
         {entries.map(({ key, label }) => (
           <div key={key} className="grid gap-1 py-2 first:pt-0">
             <dt className="text-sm font-medium">{label}</dt>
-            <dd className="whitespace-pre-wrap wrap-anywhere">{displayValue(fields[key])}</dd>
+            <dd className="whitespace-pre-wrap wrap-anywhere">{displayValue(key, fields[key])}</dd>
             <dd>{details(key, label, fields[key])}</dd>
           </div>
         ))}
@@ -175,7 +256,12 @@ export function ReportPanel({
                       <span className={short ? "text-muted-foreground" : "font-medium"}>{label}</span>
                     </TableCell>
                     <TableCell className="text-right align-top font-medium tabular-nums whitespace-normal wrap-anywhere">
-                      {displayValue(fields[key])}
+                      {displayValue(key, fields[key])}
+                      {fields[key].original && (
+                        <span className="block text-xs font-normal text-muted-foreground">
+                          (đọc: {fields[key].original})
+                        </span>
+                      )}
                     </TableCell>
                     <TableCell className="align-top whitespace-normal wrap-anywhere">
                       {details(key, label, fields[key])}
@@ -196,21 +282,7 @@ export function ReportPanel({
           </dl>
         </Section>
       </div>
-      {rejected.length > 0 && (
-        <Alert>
-          <AlertTitle>Giá trị bị loại</AlertTitle>
-          <AlertDescription>
-            <ul className="grid gap-1">
-              {rejected.map((r, i) => (
-                <li key={`${r.field}-${r.utterance_id}-${i}`}>
-                  {seqById[r.utterance_id] !== undefined && `Lượt #${seqById[r.utterance_id]} — `}
-                  {fieldLabel(r.field)}: {r.value ?? "—"} — {REJECT_REASON_VI[r.reason]}
-                </li>
-              ))}
-            </ul>
-          </AlertDescription>
-        </Alert>
-      )}
+      <RejectedNotice {...{ rejected, fields, seqById, onPlay }} />
     </div>
   );
 }

@@ -133,3 +133,66 @@ def test_mock_scripted_candidates_filtered_by_utterance():
     other = Candidate(field="lvidd", value=50, unit="mm", quote="q", utterance_id="u2")
     out = MockExtractor(scripted=[mine, other]).extract(_u("x", id="u1"), REG)
     assert out.candidates == [mine]
+
+
+def test_output_schema_allows_options_text_and_not_assessed():
+    from app.ai.extract.output_schema import build_output_schema
+
+    item = build_output_schema(REG)["properties"]["candidates"]["items"]
+    assert item["required"] == [
+        "field", "value", "unit", "options", "text", "not_assessed", "quote", "utterance_id"
+    ]  # fmt: skip
+    assert item["properties"]["value"]["type"] == ["number", "null"]
+    assert item["properties"]["options"]["items"]["enum"] == REG.option_codes()
+    assert {"regurgitation", "2D"} <= set(item["properties"]["options"]["items"]["enum"])
+
+
+def test_system_message_lists_types_options_and_conversions():
+    from app.ai.extract.base import PROMPT_VERSION
+    from app.ai.extract.openrouter import _system_message
+
+    system = _system_message(REG)
+    assert PROMPT_VERSION == "extract_v2"
+    assert (
+        "- lvidd [number] Đường kính thất trái cuối tâm trương; unit mm (also cm); "
+        "spoken as LVIDd" in system
+    )
+    assert (
+        "- mitral_valve [set] Van hai lá; options normal=Bình thường, regurgitation=Hở, "
+        "stenosis=Hẹp; text part: Mức độ/nhận xét" in system
+    )
+    assert "- lv_regional_function [text] Vận động vùng / chức năng thất trái" in system
+    assert "- conclusions [list] Kết luận" in system
+    assert "- heart_rate [number] Nhịp tim; unit lần/phút\n" in system
+    assert "never assume normal" in system
+
+
+def test_openrouter_parses_v2_candidate():
+    content = json.dumps(
+        {
+            "candidates": [
+                {
+                    "field": "image_quality",
+                    "value": None,
+                    "unit": None,
+                    "options": ["fair"],
+                    "text": None,
+                    "not_assessed": False,
+                    "quote": "chất lượng hình ảnh trung bình",
+                    "utterance_id": "u1",
+                }
+            ]
+        },
+        ensure_ascii=False,
+    )
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(200, json={"choices": [{"message": {"content": content}}]})
+
+    cand = _or(handler).extract(_u("chất lượng hình ảnh trung bình"), REG).candidates[0]
+    assert (cand.field, cand.value, cand.options, cand.not_assessed) == (
+        "image_quality",
+        None,
+        ["fair"],
+        False,
+    )

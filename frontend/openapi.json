@@ -340,6 +340,12 @@
                 "type": "string"
               },
               {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
                 "type": "null"
               }
             ],
@@ -366,6 +372,17 @@
               }
             ],
             "title": "Original"
+          },
+          "detail": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Detail"
           },
           "status": {
             "type": "string",
@@ -532,7 +549,9 @@
           "value_mismatch",
           "binding",
           "unit_missing",
-          "unit_mismatch"
+          "unit_mismatch",
+          "option_invalid",
+          "text_not_in_quote"
         ],
         "title": "RejectReason"
       },
@@ -546,6 +565,15 @@
             "anyOf": [
               {
                 "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
               },
               {
                 "type": "null"
@@ -736,6 +764,13 @@
           },
           "report": {
             "$ref": "#/components/schemas/ReportOut"
+          },
+          "rejected": {
+            "items": {
+              "$ref": "#/components/schemas/RejectedOut"
+            },
+            "type": "array",
+            "title": "Rejected"
           }
         },
         "type": "object",
@@ -743,7 +778,8 @@
           "id",
           "created_at",
           "utterances",
-          "report"
+          "report",
+          "rejected"
         ],
         "title": "SessionDetail"
       },

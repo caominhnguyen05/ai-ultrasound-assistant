@@ -142,11 +142,13 @@ export interface components {
         /** FieldValue */
         FieldValue: {
             /** Value */
-            value?: number | string | null;
+            value?: number | string | string[] | null;
             /** Unit */
             unit?: string | null;
             /** Original */
             original?: string | null;
+            /** Detail */
+            detail?: string | null;
             /**
              * Status
              * @default unrecorded
@@ -192,13 +194,13 @@ export interface components {
          * RejectReason
          * @enum {string}
          */
-        RejectReason: "schema" | "quote_not_found" | "value_mismatch" | "binding" | "unit_missing" | "unit_mismatch";
+        RejectReason: "schema" | "quote_not_found" | "value_mismatch" | "binding" | "unit_missing" | "unit_mismatch" | "option_invalid" | "text_not_in_quote";
         /** RejectedOut */
         RejectedOut: {
             /** Field */
             field: string;
             /** Value */
-            value: number | null;
+            value: number | string | string[] | null;
             /** Quote */
             quote: string;
             /** Utterance Id */
@@ -260,6 +262,8 @@ export interface components {
             /** Utterances */
             utterances: components["schemas"]["UtteranceOut"][];
             report: components["schemas"]["ReportOut"];
+            /** Rejected */
+            rejected: components["schemas"]["RejectedOut"][];
         };
         /** SessionSummary */
         SessionSummary: {

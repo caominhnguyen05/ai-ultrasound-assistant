@@ -1,0 +1,333 @@
+[
+  {
+    "key": "method",
+    "label_vi": "Phương pháp",
+    "section": "II",
+    "type": "enum",
+    "unit": null,
+    "short": null,
+    "options": [
+      {
+        "code": "transthoracic",
+        "label_vi": "Siêu âm tim qua thành ngực"
+      }
+    ],
+    "detail_label": null
+  },
+  {
+    "key": "modalities",
+    "label_vi": "Kiểu khảo sát",
+    "section": "II",
+    "type": "set",
+    "unit": null,
+    "short": null,
+    "options": [
+      {
+        "code": "2D",
+        "label_vi": "2D"
+      },
+      {
+        "code": "M-mode",
+        "label_vi": "M-mode"
+      },
+      {
+        "code": "Doppler",
+        "label_vi": "Doppler"
+      }
+    ],
+    "detail_label": null
+  },
+  {
+    "key": "image_quality",
+    "label_vi": "Chất lượng hình ảnh",
+    "section": "II",
+    "type": "enum",
+    "unit": null,
+    "short": null,
+    "options": [
+      {
+        "code": "good",
+        "label_vi": "Tốt"
+      },
+      {
+        "code": "fair",
+        "label_vi": "Trung bình"
+      },
+      {
+        "code": "limited",
+        "label_vi": "Hạn chế"
+      }
+    ],
+    "detail_label": null
+  },
+  {
+    "key": "heart_rate",
+    "label_vi": "Nhịp tim",
+    "section": "II",
+    "type": "number",
+    "unit": "lần/phút",
+    "short": null,
+    "options": [],
+    "detail_label": null
+  },
+  {
+    "key": "lvidd",
+    "label_vi": "Đường kính thất trái cuối tâm trương",
+    "section": "III",
+    "type": "number",
+    "unit": "mm",
+    "short": "LVIDd",
+    "options": [],
+    "detail_label": null
+  },
+  {
+    "key": "lvids",
+    "label_vi": "Đường kính thất trái cuối tâm thu",
+    "section": "III",
+    "type": "number",
+    "unit": "mm",
+    "short": "LVIDs",
+    "options": [],
+    "detail_label": null
+  },
+  {
+    "key": "lvef",
+    "label_vi": "Phân suất tống máu thất trái",
+    "section": "III",
+    "type": "number",
+    "unit": "%",
+    "short": "LVEF",
+    "options": [],
+    "detail_label": null
+  },
+  {
+    "key": "fs",
+    "label_vi": "Phân suất co ngắn sợi cơ",
+    "section": "III",
+    "type": "number",
+    "unit": "%",
+    "short": "FS",
+    "options": [],
+    "detail_label": null
+  },
+  {
+    "key": "la",
+    "label_vi": "Đường kính nhĩ trái",
+    "section": "III",
+    "type": "number",
+    "unit": "mm",
+    "short": "LA",
+    "options": [],
+    "detail_label": null
+  },
+  {
+    "key": "ao",
+    "label_vi": "Đường kính gốc động mạch chủ",
+    "section": "III",
+    "type": "number",
+    "unit": "mm",
+    "short": "Ao",
+    "options": [],
+    "detail_label": null
+  },
+  {
+    "key": "rv",
+    "label_vi": "Đường kính thất phải",
+    "section": "III",
+    "type": "number",
+    "unit": "mm",
+    "short": "RV",
+    "options": [],
+    "detail_label": null
+  },
+  {
+    "key": "lv_regional_function",
+    "label_vi": "Vận động vùng / chức năng thất trái",
+    "section": "III",
+    "type": "text",
+    "unit": null,
+    "short": null,
+    "options": [],
+    "detail_label": null
+  },
+  {
+    "key": "lv_diastolic_function",
+    "label_vi": "Chức năng tâm trương thất trái",
+    "section": "III",
+    "type": "text",
+    "unit": null,
+    "short": null,
+    "options": [],
+    "detail_label": null
+  },
+  {
+    "key": "av_peak_velocity",
+    "label_vi": "Vận tốc tối đa qua van động mạch chủ",
+    "section": "III",
+    "type": "number",
+    "unit": "m/s",
+    "short": null,
+    "options": [],
+    "detail_label": null
+  },
+  {
+    "key": "pasp",
+    "label_vi": "Áp lực động mạch phổi ước tính",
+    "section": "III",
+    "type": "number",
+    "unit": "mmHg",
+    "short": "PASP",
+    "options": [],
+    "detail_label": null
+  },
+  {
+    "key": "chambers",
+    "label_vi": "Buồng tim",
+    "section": "IV",
+    "type": "enum",
+    "unit": null,
+    "short": null,
+    "options": [
+      {
+        "code": "normal",
+        "label_vi": "Kích thước bình thường"
+      },
+      {
+        "code": "dilated",
+        "label_vi": "Giãn"
+      }
+    ],
+    "detail_label": "ghi rõ"
+  },
+  {
+    "key": "lv_contractility",
+    "label_vi": "Chức năng co bóp thất trái",
+    "section": "IV",
+    "type": "enum",
+    "unit": null,
+    "short": null,
+    "options": [
+      {
+        "code": "normal",
+        "label_vi": "Bình thường"
+      },
+      {
+        "code": "mild",
+        "label_vi": "Giảm nhẹ"
+      },
+      {
+        "code": "moderate",
+        "label_vi": "Giảm vừa"
+      },
+      {
+        "code": "severe",
+        "label_vi": "Giảm nặng"
+      }
+    ],
+    "detail_label": null
+  },
+  {
+    "key": "mitral_valve",
+    "label_vi": "Van hai lá",
+    "section": "IV",
+    "type": "set",
+    "unit": null,
+    "short": null,
+    "options": [
+      {
+        "code": "normal",
+        "label_vi": "Bình thường"
+      },
+      {
+        "code": "regurgitation",
+        "label_vi": "Hở"
+      },
+      {
+        "code": "stenosis",
+        "label_vi": "Hẹp"
+      }
+    ],
+    "detail_label": "Mức độ/nhận xét"
+  },
+  {
+    "key": "aortic_valve",
+    "label_vi": "Van động mạch chủ",
+    "section": "IV",
+    "type": "set",
+    "unit": null,
+    "short": null,
+    "options": [
+      {
+        "code": "normal",
+        "label_vi": "Bình thường"
+      },
+      {
+        "code": "regurgitation",
+        "label_vi": "Hở"
+      },
+      {
+        "code": "stenosis",
+        "label_vi": "Hẹp"
+      }
+    ],
+    "detail_label": "Mức độ/nhận xét"
+  },
+  {
+    "key": "tricuspid_pulmonary_valve",
+    "label_vi": "Van ba lá / van ĐMP",
+    "section": "IV",
+    "type": "enum",
+    "unit": null,
+    "short": null,
+    "options": [
+      {
+        "code": "normal",
+        "label_vi": "Bình thường"
+      },
+      {
+        "code": "abnormal",
+        "label_vi": "Bất thường"
+      }
+    ],
+    "detail_label": "Mức độ/nhận xét"
+  },
+  {
+    "key": "pericardium_other",
+    "label_vi": "Màng ngoài tim / khác",
+    "section": "IV",
+    "type": "enum",
+    "unit": null,
+    "short": null,
+    "options": [
+      {
+        "code": "no_abnormality",
+        "label_vi": "Không ghi nhận bất thường"
+      },
+      {
+        "code": "present",
+        "label_vi": "Có"
+      }
+    ],
+    "detail_label": "ghi rõ"
+  },
+  {
+    "key": "conclusions",
+    "label_vi": "Kết luận",
+    "section": "V",
+    "type": "list",
+    "unit": null,
+    "short": null,
+    "options": [],
+    "detail_label": null
+  },
+  {
+    "key": "recommendations",
+    "label_vi": "Đề nghị / khuyến nghị",
+    "section": "V",
+    "type": "text",
+    "unit": null,
+    "short": null,
+    "options": [],
+    "detail_label": null
+  }
+]

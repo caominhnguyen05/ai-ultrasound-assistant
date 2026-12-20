@@ -26,7 +26,11 @@ def result_from_json(data: dict, *, utterance_id: str, seq: int, text: str) -> U
         utterance_id=utterance_id,
         seq=seq,
         text=text,
-        accepted=[AcceptedValue(**a) for a in data.get("accepted", [])],
+        # S2a results lack status/original/detail/warnings: the defaults apply (D75)
+        accepted=[
+            AcceptedValue(**{**a, "warnings": tuple(a.get("warnings", ()))})
+            for a in data.get("accepted", [])
+        ],
         rejected=[
             RejectedCandidate(**{**r, "reason": RejectReason(r["reason"])})
             for r in data.get("rejected", [])

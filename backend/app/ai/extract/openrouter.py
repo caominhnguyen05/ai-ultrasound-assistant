@@ -7,16 +7,31 @@ from pydantic import ValidationError
 
 from app.ai.extract.base import Candidate, ExtractionOutput, ExtractorError, UtteranceInput
 from app.ai.extract.output_schema import build_output_schema
-from app.domain.fields import Registry
+from app.domain.fields import FieldDef, Registry
 
 OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions"
-_PROMPT_PATH = Path(__file__).resolve().parents[1] / "prompts" / "extract_v1.md"
+_PROMPT_PATH = Path(__file__).resolve().parents[1] / "prompts" / "extract_v2.md"
+
+
+def catalogue_line(f: FieldDef) -> str:
+    line = f"- {f.key} [{f.type}] {f.label_vi}"
+    if f.type == "number":
+        line += f"; unit {f.unit}"
+        if f.conversions:
+            line += f" (also {', '.join(c.unit for c in f.conversions)})"
+        spoken = [a for a in f.aliases if a != f.label_vi]
+        if spoken:
+            line += f"; spoken as {', '.join(spoken)}"
+    if f.options:
+        line += "; options " + ", ".join(f"{o.code}={o.label_vi}" for o in f.options)
+    if f.detail_label:
+        line += f"; text part: {f.detail_label}"
+    return line
 
 
 def _system_message(registry: Registry) -> str:
     lines = [_PROMPT_PATH.read_text(encoding="utf-8").strip(), "", "Field catalogue:"]
-    for f in registry.all():
-        lines.append(f"- {f.key}: {f.label_vi}; unit {f.unit}; spoken as {', '.join(f.aliases)}")
+    lines += [catalogue_line(f) for f in registry.all()]
     return "\n".join(lines)
 
 

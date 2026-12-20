@@ -5,7 +5,7 @@ from pydantic import BaseModel
 
 from app.domain.fields import Registry
 
-PROMPT_VERSION = "extract_v1"
+PROMPT_VERSION = "extract_v2"
 
 
 @dataclass(frozen=True)
@@ -17,8 +17,11 @@ class UtteranceInput:
 
 class Candidate(BaseModel):
     field: str
-    value: float
-    unit: str
+    value: float | None = None
+    unit: str | None = None
+    options: list[str] = []
+    text: str | None = None
+    not_assessed: bool = False
     quote: str
     utterance_id: str
 
