@@ -63,15 +63,15 @@ Status: `NOT STARTED` | `IN PROGRESS` | `BLOCKED` | `DONE`. Mark `DONE` only aft
 
 ## S3 — Doctor corrections
 
-[S3 plan](plans/S3-doctor-corrections.md) · MVP behavior confirmed in D24 and D76–D78. Start with a mock EF edit and autosave in S3-UI1 while S2b continues.
+[S3 plan](plans/S3-doctor-corrections.md) · MVP behavior confirmed in D24 and D76–D78. Integrated S2b through `2a15e0d`. See [offline results](TESTING.md).
 
 | ID | Layer | Task | Status |
 |---|---|---|---|
-| S3-BE1 | BE | Report PATCH + manual protection + concurrency | NOT STARTED |
-| S3-BE2 | BE | Include/exclude + ASR retry | NOT STARTED |
-| S3-UI1 | UI | Editable fields + autosave | NOT STARTED |
-| S3-UI2 | UI | Conflicts, exclude/retry, failure banners | NOT STARTED |
-| S3-QA1 | QA | Correction scenarios on production | NOT STARTED |
+| S3-BE1 | BE | Report PATCH + manual protection + concurrency | DONE (2026-12-20, local S3 branch) |
+| S3-BE2 | BE | Include/exclude + ASR retry | DONE (2026-12-20, local S3 branch) |
+| S3-UI1 | UI | Editable fields + autosave | DONE (2026-12-20, local S3 branch) |
+| S3-UI2 | UI | Conflicts, exclude/retry, failure banners | DONE (2026-12-20, local S3 branch) |
+| S3-QA1 | QA | Correction scenarios on production | BLOCKED — follows S2-QA1 and S3 deployment. Local browser checks passed. |
 
 ## S4 — Finalize & DOCX export
 | ID | Layer | Task | Status |

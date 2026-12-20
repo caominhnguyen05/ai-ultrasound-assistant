@@ -15,6 +15,14 @@ Frontend (in `frontend/`):
 
 Status after S2b (2026-12-20, branch `s2b-full-form`): backend 174 passed, 12 deselected (real-provider tests, run with `RUN_REAL=1 PYTHONUTF8=1 pytest -m real -s`); frontend 97 passed (the pre-existing flaky `use-recorder.test.tsx` "shares one microphone stream…" test may still fail about 1 in 3 full runs; passes alone). On Windows run Vitest from a `C:\` (uppercase drive) working directory, e.g. PowerShell `Set-Location C:\...\frontend; npx vitest run`: from Git Bash's `c:/` path every file fails with "failed to find the current suite" (Vitest loaded twice by drive-letter case). Otherwise delete `frontend/.next` and `frontend/node_modules/.vite` and rerun. Evaluation script: `python -m scripts.eval ../fixtures/synthetic --out ../docs/eval/<date>-s2.md` (needs the P07 audio fixtures).
 
+### S3 offline verification (2026-12-20)
+
+- Backend on a separate disposable PostgreSQL 17 cluster, `python -m pytest -q --tb=short --basetemp=.pytest_cache/s3tests` with `TEST_DATABASE_URL` pointing only to that cluster. **199 passed, 12 real-provider tests deselected**. The fixture truncates its database. Ruff check and format check passed.
+- Frontend `npm.cmd test -- --configLoader runner` reported **109 passed across 17 files**. The recorder test now waits for the waveform effect to attach to the stream. Lint and the production build passed. Generated OpenAPI and TypeScript types were refreshed.
+- Local production build, FastAPI, synthetic clips and mock providers. Headless Chrome and Edge at 1024 and 1280 px each passed the following scenario. Edit the patient name and sex, inspect the highlighted EF quote, reject invalid numeric input, force a 409 and retry, edit 62% to 60%, add a note and reload. Dictate 55%, retain 60%, clear it, add an unrelated utterance and reload. Check the blank persists. Exclude and restore a recording. Edit a valve option and a conclusion, then reopen.
+- Separate Chrome run with simulated API failures verified retry for ASR and extraction and the missing-unit prompt. These checks cover UI behavior. They do not measure provider accuracy or real S3 access.
+- S3-QA1 remains open. After S2-QA1 and a compatible deployment, repeat the correction and exclusion scenarios with synthetic data on production, including browser audio playback, and record actual results.
+
 ## 2. Test layers
 | Layer | Tool | Scope |
 |---|---|---|

@@ -93,8 +93,8 @@ Errors use `{code, message_vi}` with proper HTTP status. Writes that change the 
 | `GET /api/sessions/{id}` | Session, utterances, report, exports |
 | `DELETE /api/sessions/{id}` | Delete everything |
 | `POST /api/sessions/{id}/utterances` | multipart `seq`, `audio`; store audio, run ASR, return utterance (idempotent on seq) |
-| `POST /api/sessions/{id}/utterances/{uid}/retry` | Retry failed ASR |
-| `PATCH /api/sessions/{id}/utterances/{uid}` | `{included}` toggle (D24) |
+| `POST /api/sessions/{id}/utterances/{uid}/retry` | Retry failed ASR from stored audio. The two-minute attempt lease in `asr_meta` allows recovery after interruption. |
+| `PATCH /api/sessions/{id}/utterances/{uid}` | `{included, expected_version}` rebuilds from stored results and returns `SessionDetail` (D24, D69) |
 | `GET /api/sessions/{id}/utterances/{uid}/audio` | Presigned S3 URL |
 | `POST /api/sessions/{id}/extract` | Run extraction (SPEC §5.1); returns report, rejected candidates and run outcome |
 | `PATCH /api/sessions/{id}/report` | `{expected_version, changes[]}`: manual edits (incl. Section I) and conflict resolution |
@@ -107,6 +107,8 @@ Errors use `{code, message_vi}` with proper HTTP status. Writes that change the 
 **Extractor (OpenRouter).** Chat completion with JSON-schema structured output; model `OPENROUTER_MODEL`; prompt versioned in `ai/prompts/`; temperature 0; timeout and one retry on transport errors only. Data-retention routing preference verified in the S0 provider spike (S0-INFRA2).
 
 **Guardrails and merge** are deterministic (`ai/guardrails.py`, `domain/merge.py`) and are the main test focus (SPEC §5.3–5.4).
+
+**Manual edits (D76–D78).** `ReportState.notes` holds manual Section III notes. Each protected field keeps the accepted quotes reviewed at edit time in `reviewed`, separate from dictated `evidence`. `reviewed_rejections` tracks only rejections already covered by that edit. Report changes (`patient`, `note`, `set`, `clear`, `not_assessed`, `resolve`) are validated as one batch. Deploy the S3 reader before allowing writes with non-null conflicts. S2 readers only accept null conflicts.
 
 **Concurrency (D46).** No transaction or row lock is held while calling Groq or OpenRouter. Extraction reads a snapshot, calls the LLM, then takes a short `SELECT … FOR UPDATE` on `reports` to re-check the included utterance set and merge against the latest state. Manual edits use `expected_version`. Finalize runs its checks and the export insert in one short transaction; DOCX rendering and S3 upload happen before commit with the snapshot already fixed, and a failed upload aborts the transaction.
 

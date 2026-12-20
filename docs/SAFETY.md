@@ -12,8 +12,8 @@ Non-negotiable rules for code, prompts, tests and demos. `AGENTS.md` summarizes 
 - Header fields not said by the doctor (facility, address, report ID) stay blank (D55).
 
 ## 2. Edits, conflicts, finalize
-- Manual edits are never overwritten by extraction; differences become conflicts.
-- Different dictated values for one field become a conflict that must be resolved before finalize (D40).
+- Extraction preserves manual values and intentional blanks. A later differing suggestion requires explicit review before finalize (D76, D77). Already reviewed utterances never reopen the same conflict.
+- For competing dictated measurements the latest wins, with an informational warning (D74 supersedes D40).
 - A DOCX is created only when the doctor confirms "Hoàn tất & tải DOCX" for the exact current version, after seeing blockers, warnings and blank fields (D47). This confirmation is the explicit human review; nothing is exported automatically. Signatures stay blank (D52).
 - Finalize requires the report to reflect every included utterance (D45).
 - Each export stores a snapshot, so an exported report can always be reproduced (D49).

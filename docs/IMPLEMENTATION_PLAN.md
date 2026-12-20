@@ -73,8 +73,8 @@ Format: ID = slice + layer + number. "Depends on" lists only hard dependencies.
 ### S3 — Doctor corrections (day 5)
 | ID | Layer | Task | Depends on | Verification |
 |---|---|---|---|---|
-| S3-BE1 | BE | `PATCH /report` with `expected_version`: manual edits incl. Section I, conflict resolution; manual protection in merge; extraction re-merge against latest state and stale-basis discard | S2-BE1 | API tests: 409 on stale version; manual kept after extraction; utterance set change during call → `discarded_stale` |
-| S3-BE2 | BE | Utterance include/exclude (triggers extraction), ASR retry | S2-BE2 | API tests: exclude only evidence → `unrecorded`; retry after failure |
+| S3-BE1 | BE | `PATCH /report` with `expected_version`: manual edits incl. Section I, conflict resolution; manual protection in merge; rebuild against the latest included results | S2-BE1 | API tests: 409 on stale version; manual kept after extraction; exclude during extraction and reuse the stored result on re-inclusion |
+| S3-BE2 | BE | Utterance include/exclude with stored results, ASR retry | S2-BE2 | API tests: exclude only evidence → `unrecorded`; retry after failure |
 | S3-UI1 | UI | Editable fields with autosave on blur/Enter (selects immediately), save indicator, 409 handling | S3-BE1 | Vitest for save logic; manual: one save per committed change |
 | S3-UI2 | UI | Conflict resolution control; exclude/include and retry buttons; "Báo cáo chưa cập nhật lượt nói mới nhất" banner; extraction failure message with retry | S3-BE1, S3-BE2 | Manual with mock provider forced to fail |
 | S3-QA1 | QA | Correction scenarios on production (re-dictate a value, manual fix, exclude utterance) | all S3 | Scenario results recorded |
@@ -106,4 +106,4 @@ Format: ID = slice + layer + number. "Depends on" lists only hard dependencies.
 Chunked live transcript preview; continuous VAD; voice correction commands; per-browser session isolation.
 
 ## 5. Demo script (synthetic)
-New session for a fictional patient → dictate image quality and HR 75 → "LVIDd 48 mi li mét, LVIDs 32, EF 62 phần trăm, FS 33" → "LA 35, Ao 30" → "hở van hai lá nhẹ, không tràn dịch màng ngoài tim" → re-dictate LVIDd 50 to show the conflict → "kết luận …" → show PASP stays "Chưa ghi nhận" → resolve conflict → "Hoàn tất & tải DOCX", acknowledge blanks, download → edit a value to show "Đã sửa sau khi xuất" → finalize again and show the old export labelled "Bản cũ". Numbers are fictional.
+New session for a fictional patient → dictate image quality and HR 75 → "LVIDd 48 mi li mét, LVIDs 32, EF 62 phần trăm, FS 33" → "LA 35, Ao 30" → "hở van hai lá nhẹ, không tràn dịch màng ngoài tim" → edit LVIDd to 49 manually, then dictate LVIDd 50 to show the conflict → "kết luận …" → show PASP stays "Chưa ghi nhận" → resolve conflict → "Hoàn tất & tải DOCX", acknowledge blanks, download → edit a value to show "Đã sửa sau khi xuất" → finalize again and show the old export labelled "Bản cũ". Numbers are fictional.

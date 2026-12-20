@@ -1,9 +1,11 @@
 # Agent handoff
 
-## S3 planning update (2026-12-20)
+## S3 doctor corrections (2026-12-20, local branch `s3-doctor-corrections`)
 
-- The user confirmed protected manual blanks, inline review of later differing dictation, one-tab editing with version checks, and recording exclusion with retained audio and transcript (D24, D76–D78).
-- [S3 plan](docs/plans/S3-doctor-corrections.md) starts with the mock EF correction and autosave case. S3 implementation is pending. Integrate the S2b typed model and rebuild before connecting report writes. The S2b report UI is still being developed separately.
+- Integrated S2b through `2a15e0d`. [S3 implementation](docs/plans/S3-doctor-corrections.md) covers all four development tasks. D24 and D76–D78 govern exclusion, protected blanks, inline review and one-tab editing.
+- `PATCH /report` saves versioned manual changes. Each protected field keeps reviewed quotes separately from dictated evidence. New rejected values remain visible. Inclusion changes rebuild the report from stored results. ASR retry reads the original stored audio and uses an expiring attempt ID.
+- Editable form, queued saves, draft recovery, inline conflicts, transcript playback, exclusion, restoration and retry are connected in the workspace. No new dependency or migration. Deploy the S3 backend before enabling editor writes. The old reader expects null conflicts.
+- [Offline verification](docs/TESTING.md) passed with 199 backend tests and 109 frontend tests, lint, formatting, build and Chrome/Edge flows. No live providers or production writes. Next is S3-QA1 after S2-QA1 and deployment. S2b prompt questions below remain separate.
 
 ## Latest update — 2026-12-20 (S2b full form implemented; branch `s2b-full-form`, not pushed)
 - Plan `docs/plans/S2b-full-form.md` (PR #19), executed natively. Decisions: D72 (form mirrors template rows, LLM decides placement, evidence-only guardrails, "Van ba lá / van ĐMP" = `tricuspid_pulmonary_valve`; D32 superseded), D73 (no field name / names listed together → `uncertain` + `binding_unverified`; missing unit → `uncertain` + `unit_missing`; D63 revised), D74 (D40 revised: latest wins + info warning `earlier_value_differs`), D75 ASSUMED (per-type value rules).
