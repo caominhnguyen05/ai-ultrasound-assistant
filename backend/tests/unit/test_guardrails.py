@@ -278,3 +278,21 @@ def test_misheard_name_after_another_field_name_is_rejected():
     # the nearest name before 32 is LVIDd, so 32 cannot be LVIDs
     text = "LVIDD 48mm, LVIDD 32mm"
     assert reason(c("lvids", 32, "LVIDD 32mm"), text) == RejectReason.binding
+
+
+def test_binding_uses_the_utterance_not_only_the_quote():
+    # review finding: a short quote must not hide the name spoken before the number
+    assert reason(c("lvids", 48, "48 mm"), "LVIDd 48 mm, LVIDs 32 mm") == RejectReason.binding
+
+
+def test_nearest_name_of_another_field_rejects_when_names_are_not_listed_together():
+    text = "FS chưa đo, EF 55%"
+    assert reason(c("fs", 55, text), text) == RejectReason.binding
+
+
+def test_not_assessed_with_a_value_is_schema():
+    text = "Nhịp tim 70 lần/phút"
+    assert reason(c("heart_rate", 70, text, not_assessed=True), text) == RejectReason.schema
+    text = "Van hai lá hở nhẹ"
+    cand = c("mitral_valve", None, text, options=["regurgitation"], not_assessed=True)
+    assert reason(cand, text) == RejectReason.schema

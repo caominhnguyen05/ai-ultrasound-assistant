@@ -13,7 +13,7 @@ Frontend (in `frontend/`):
 - Lint: `npm run lint`
 - Build and type-check: `npm run build`
 
-Status after S2a (2026-12-20): backend 115 passed, 9 deselected (real-provider tests, run with `RUN_REAL=1 pytest -m real -s`); frontend 77 passed (one pre-existing flaky test, `use-recorder.test.tsx` "shares one microphone stream…", fails in about 1 of 3 full runs; passes alone). If every Vitest file fails with "failed to find the current suite" after a Next build/dev run, delete `frontend/.next` and `frontend/node_modules/.vite` and rerun.
+Status after S2b (2026-12-20, branch `s2b-full-form`): backend 174 passed, 12 deselected (real-provider tests, run with `RUN_REAL=1 PYTHONUTF8=1 pytest -m real -s`); frontend 97 passed (the pre-existing flaky `use-recorder.test.tsx` "shares one microphone stream…" test may still fail about 1 in 3 full runs; passes alone). On Windows run Vitest from a `C:\` (uppercase drive) working directory, e.g. PowerShell `Set-Location C:\...\frontend; npx vitest run`: from Git Bash's `c:/` path every file fails with "failed to find the current suite" (Vitest loaded twice by drive-letter case). Otherwise delete `frontend/.next` and `frontend/node_modules/.vite` and rerun. Evaluation script: `python -m scripts.eval ../fixtures/synthetic --out ../docs/eval/<date>-s2.md` (needs the P07 audio fixtures).
 
 ## 2. Test layers
 | Layer | Tool | Scope |
