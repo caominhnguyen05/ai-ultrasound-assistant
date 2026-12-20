@@ -15,7 +15,7 @@ from sqlalchemy.orm import Session, sessionmaker
 
 from app.ai.extract.base import PROMPT_VERSION, Extractor, ExtractorError, UtteranceInput
 from app.ai.guardrails import apply_guardrails
-from app.api.schemas import ExtractResponse, RejectedOut
+from app.api.schemas import ExtractResponse
 from app.domain.fields import Registry
 from app.domain.merge import rebuild_report
 from app.domain.report import ReportState
@@ -79,23 +79,7 @@ def _call_one(
 def _response(db: Session, session_id: uuid.UUID, outcome: str) -> ExtractResponse:
     report = db.get(ReportRow, session_id)
     assert report is not None
-    basis = set(report.utterance_basis or [])
-    rejected: list[RejectedOut] = []
-    for row in _included(db, session_id):
-        if row.id in basis and row.extract_status == "done" and row.extract_result:
-            stored = result_from_json(
-                row.extract_result, utterance_id=str(row.id), seq=row.seq, text=row.asr_text or ""
-            )
-            rejected += [
-                RejectedOut(
-                    field=r.field,
-                    value=r.value,
-                    quote=r.quote,
-                    utterance_id=r.utterance_id,
-                    reason=r.reason,
-                )
-                for r in stored.rejected
-            ]
+    rejected = repo.stored_rejections(db, session_id)
     return ExtractResponse(
         outcome=outcome,  # type: ignore[arg-type]
         report=repo.report_out(report),

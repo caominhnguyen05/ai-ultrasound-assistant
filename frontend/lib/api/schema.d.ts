@@ -200,7 +200,7 @@ export interface components {
             /** Field */
             field: string;
             /** Value */
-            value: number | null;
+            value: number | string | string[] | null;
             /** Quote */
             quote: string;
             /** Utterance Id */
@@ -262,6 +262,8 @@ export interface components {
             /** Utterances */
             utterances: components["schemas"]["UtteranceOut"][];
             report: components["schemas"]["ReportOut"];
+            /** Rejected */
+            rejected: components["schemas"]["RejectedOut"][];
         };
         /** SessionSummary */
         SessionSummary: {

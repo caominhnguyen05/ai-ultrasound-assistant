@@ -45,6 +45,7 @@ class SessionDetail(BaseModel):
     created_at: datetime
     utterances: list[UtteranceOut]
     report: ReportOut
+    rejected: list["RejectedOut"]
 
 
 class SessionSummary(BaseModel):
@@ -57,7 +58,7 @@ class SessionSummary(BaseModel):
 
 class RejectedOut(BaseModel):
     field: str
-    value: float | None
+    value: float | str | list[str] | None
     quote: str
     utterance_id: str
     reason: RejectReason

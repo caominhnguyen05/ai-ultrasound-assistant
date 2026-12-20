@@ -567,6 +567,15 @@
                 "type": "number"
               },
               {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
                 "type": "null"
               }
             ],
@@ -755,6 +764,13 @@
           },
           "report": {
             "$ref": "#/components/schemas/ReportOut"
+          },
+          "rejected": {
+            "items": {
+              "$ref": "#/components/schemas/RejectedOut"
+            },
+            "type": "array",
+            "title": "Rejected"
           }
         },
         "type": "object",
@@ -762,7 +778,8 @@
           "id",
           "created_at",
           "utterances",
-          "report"
+          "report",
+          "rejected"
         ],
         "title": "SessionDetail"
       },
