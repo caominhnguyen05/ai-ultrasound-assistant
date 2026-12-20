@@ -9,7 +9,7 @@ T = "LVIDd 48 mm, LVIDs 32 mm, EF 62%"
 NUMBER_FIELDS = {f.key for f in REG.all() if f.type == "number"}
 
 
-def c(field, value, quote, unit=None, uid="u1", options=(), text=None, not_assessed=False):
+def c(field, value, quote, unit=None, uid="u1", options=(), text=None):
     if unit is None and field in NUMBER_FIELDS:
         unit = REG.get(field).unit
     return Candidate(
@@ -18,7 +18,6 @@ def c(field, value, quote, unit=None, uid="u1", options=(), text=None, not_asses
         unit=unit,
         options=list(options),
         text=text,
-        not_assessed=not_assessed,
         quote=quote,
         utterance_id=uid,
     )
@@ -197,19 +196,6 @@ def test_text_field_without_text_rejected():
     assert reason(c("conclusions", None, text, text="  "), text) == RejectReason.schema
 
 
-def test_not_assessed_accepted():
-    text = "Van ĐMP không đánh giá."
-    cand = c("tricuspid_pulmonary_valve", None, "van ĐMP không đánh giá", not_assessed=True)
-    item = run([cand], text).accepted[0]
-    assert (item.value, item.status) == (None, "not_assessed")
-
-
-def test_not_assessed_conclusion_rejected():
-    text = "Kết luận không đánh giá."
-    cand = c("conclusions", None, text, not_assessed=True)
-    assert reason(cand, text) == RejectReason.schema
-
-
 def test_accepts_decimal_comma():
     assert len(run([c("lvidd", 48.5, "LVIDd 48,5 mm")], "LVIDd 48,5 mm").accepted) == 1
 
@@ -290,15 +276,6 @@ def test_nearest_name_of_another_field_rejects_when_names_are_not_listed_togethe
     assert reason(c("fs", 55, text), text) == RejectReason.binding
 
 
-def test_not_assessed_with_a_value_is_schema():
-    text = "Nhịp tim 70 lần/phút"
-    assert reason(c("heart_rate", 70, text, not_assessed=True), text) == RejectReason.schema
-
-
-def test_not_assessed_with_extra_option_keeps_not_assessed():
-    # user decision 2026-12-20: options/text next to not_assessed are dropped, not rejected
-    text = "Màng ngoài tim không đánh giá."
-    cand = c("pericardium_other", None, text, options=["no_abnormality"], text="không đánh giá",
-             not_assessed=True)  # fmt: skip
-    item = run([cand], text).accepted[0]
-    assert (item.value, item.status, item.detail) == (None, "not_assessed", None)
+def test_not_assessed_is_not_a_candidate_property():
+    # user decision 2026-12-20: the LLM only returns what the doctor said
+    assert "not_assessed" not in Candidate.model_fields

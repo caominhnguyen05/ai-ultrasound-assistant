@@ -30,6 +30,7 @@ def result_from_json(data: dict, *, utterance_id: str, seq: int, text: str) -> U
         accepted=[
             AcceptedValue(**{**a, "warnings": tuple(a.get("warnings", ()))})
             for a in data.get("accepted", [])
+            if a.get("status") != "not_assessed"  # dropped: dictation no longer produces it
         ],
         rejected=[
             RejectedCandidate(**{**r, "reason": RejectReason(r["reason"])})

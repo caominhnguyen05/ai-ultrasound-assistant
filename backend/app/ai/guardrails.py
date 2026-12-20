@@ -18,7 +18,7 @@ _NUMBER = re.compile(r"\d+(?:[.,]\d+)?")
 BINDING_UNVERIFIED = "binding_unverified"
 UNIT_MISSING = "unit_missing"
 
-Status = Literal["recorded", "uncertain", "not_assessed"]
+Status = Literal["recorded", "uncertain"]
 Value = float | str | list[str] | None
 
 
@@ -260,19 +260,6 @@ def _check(cand: Candidate, utterances: Mapping[str, str], registry: Registry) -
     quote = _norm(cand.quote)
     if not quote or quote not in _norm(utterance):
         raise _Reject(RejectReason.quote_not_found)
-    if cand.not_assessed:
-        # a number next to "not assessed" could replace a measurement: reject it. Extra options
-        # or text are dropped (user decision 2026-12-20).
-        if field.type == "list" or cand.value is not None:
-            raise _Reject(RejectReason.schema)
-        return AcceptedValue(
-            field=field.key,
-            value=None,
-            unit=None,
-            quote=cand.quote,
-            utterance_id=cand.utterance_id,
-            status="not_assessed",
-        )
     if field.type == "number":
         return _check_number(cand, quote, utterance, field, registry)
     if field.type in ("enum", "set"):

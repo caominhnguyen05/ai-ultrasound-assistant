@@ -38,3 +38,17 @@ def test_result_from_json_reads_s2a_shape():
     out = result_from_json(data, utterance_id="u1", seq=1, text="EF 55%. LVIDd 48")
     assert out.accepted[0].status == "recorded" and out.accepted[0].warnings == ()
     assert out.rejected[0].reason == RejectReason.unit_missing
+
+
+def test_legacy_not_assessed_items_are_dropped_on_load():
+    # the first S2b release could store {"status": "not_assessed"} items; they are ignored now
+    data = {
+        "accepted": [
+            {"field": "lvidd", "value": None, "unit": None, "quote": "q", "utterance_id": "u1",
+             "status": "not_assessed"},
+            {"field": "lvef", "value": 55.0, "unit": "%", "quote": "EF 55%", "utterance_id": "u1"},
+        ],
+        "rejected": [],
+    }  # fmt: skip
+    out = result_from_json(data, utterance_id="u1", seq=1, text="EF 55%")
+    assert [a.field for a in out.accepted] == ["lvef"]
