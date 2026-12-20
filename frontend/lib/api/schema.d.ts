@@ -142,11 +142,13 @@ export interface components {
         /** FieldValue */
         FieldValue: {
             /** Value */
-            value?: number | string | null;
+            value?: number | string | string[] | null;
             /** Unit */
             unit?: string | null;
             /** Original */
             original?: string | null;
+            /** Detail */
+            detail?: string | null;
             /**
              * Status
              * @default unrecorded

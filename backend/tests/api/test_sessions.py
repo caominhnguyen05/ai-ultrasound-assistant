@@ -23,7 +23,9 @@ def test_create_session_creates_report_v1(db_client, db_app):
     assert state["section_i"]["sex"] == "Nam"
     assert state["exam_date"] == today_vn().isoformat()
     assert set(state["fields"]) == set(load_registry().keys())  # JSONB does not keep key order
-    assert all(f["status"] == "unrecorded" for f in state["fields"].values())
+    assert all(
+        f["status"] == "unrecorded" for f in state["fields"].values() if f["source"] != "default"
+    )
     with db_app.state.engine.connect() as conn:
         row = conn.execute(text("SELECT patient_name, patient_code FROM sessions")).one()
     assert tuple(row) == ("Nguyễn Văn Thử", "BN001")

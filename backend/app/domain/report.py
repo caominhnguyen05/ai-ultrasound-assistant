@@ -12,9 +12,10 @@ class Evidence(BaseModel):
 
 
 class FieldValue(BaseModel):
-    value: float | str | None = None
+    value: float | str | list[str] | None = None
     unit: str | None = None
-    original: str | None = None
+    original: str | None = None  # spoken value and unit, only when converted (D75)
+    detail: str | None = None  # verbatim text part of enum/set fields
     status: Literal["unrecorded", "recorded", "uncertain", "not_assessed"] = "unrecorded"
     source: Literal["dictation", "manual", "default"] | None = None
     evidence: list[Evidence] = Field(default_factory=list)
@@ -43,5 +44,12 @@ def new_report_state(section_i: SectionI, exam_date: date, registry: Registry) -
     return ReportState(
         section_i=section_i,
         exam_date=exam_date,
-        fields={key: FieldValue() for key in registry.keys()},
+        fields={
+            f.key: (
+                FieldValue(value=f.default, status="recorded", source="default")  # D35
+                if f.default is not None
+                else FieldValue()
+            )
+            for f in registry.all()
+        },
     )

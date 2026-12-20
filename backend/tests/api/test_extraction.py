@@ -108,7 +108,11 @@ def test_provider_or_schema_error_leaves_report_unchanged(env, kind, outcome):
     app.state.extractor = MockExtractor(fail_kind=kind)
     body = extract(client, sid)
     assert body["outcome"] == outcome and body["report"]["version"] == 1
-    assert all(f["status"] == "unrecorded" for f in body["report"]["state"]["fields"].values())
+    assert all(
+        f["status"] == "unrecorded"
+        for f in body["report"]["state"]["fields"].values()
+        if f["source"] != "default"
+    )
     assert [tuple(r) for r in runs(app)] == [(outcome, 1, None, "extract_v1")]
 
 
@@ -299,7 +303,11 @@ def test_utterance_without_values_is_marked_done(env):
     uid = upload(client, sid)["id"]
     body = extract(client, sid)
     assert body["outcome"] == "applied" and body["report"]["utterance_basis"] == [uid]
-    assert all(f["status"] == "unrecorded" for f in body["report"]["state"]["fields"].values())
+    assert all(
+        f["status"] == "unrecorded"
+        for f in body["report"]["state"]["fields"].values()
+        if f["source"] != "default"
+    )
     assert statuses(app) == [(1, "done")]
 
 
