@@ -121,14 +121,14 @@ it("keeps the report and shows the stale flag when extraction rejects, then reco
 });
 
 it.each(["failed_provider", "failed_schema", "discarded_stale"])(
-  "outcome %s sets the stale flag and leaves the report",
+  "outcome %s sets the stale flag and keeps the partial report",
   async (outcome) => {
     uploadUtterance.mockResolvedValue(utt(1));
-    runExtraction.mockResolvedValue(extract(1, outcome, null));
+    runExtraction.mockResolvedValue(extract(2, outcome));
     const { result } = renderHook(() => useDictationFlow(initial));
     act(() => result.current.onRecorded(rec));
     await waitFor(() => expect(result.current.reportStale).toBe(true));
-    expect(result.current.report.version).toBe(1);
+    expect(result.current.report.version).toBe(2);
   },
 );
 

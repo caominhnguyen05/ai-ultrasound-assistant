@@ -120,3 +120,11 @@ def test_logs_contain_no_transcript(env, caplog):
     with caplog.at_level(logging.DEBUG):
         upload(client, sid)
     assert "LVIDd" not in caplog.text and "Nguyễn" not in caplog.text
+
+
+def test_new_utterance_awaits_extraction(env):
+    app, client, sid, _ = env
+    assert upload(client, sid).status_code == 201
+    with app.state.engine.connect() as conn:
+        row = conn.execute(text("SELECT extract_status, extract_result FROM utterances")).one()
+    assert tuple(row) == ("pending", None)

@@ -27,8 +27,9 @@ class MockExtractor:
             raise ExtractorError("provider", "mock_provider_failure")
         if self._fail_kind == "schema":
             raise ExtractorError("schema", "mock_schema_failure")
+        ids = {u.id for u in utterances}
         candidates = (
-            list(self._scripted)
+            [c for c in self._scripted if c.utterance_id in ids]
             if self._scripted is not None
             else [c for u in utterances for c in _parse(u, registry)]
         )

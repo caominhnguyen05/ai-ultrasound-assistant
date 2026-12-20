@@ -36,6 +36,9 @@ class UtteranceRow(Base):
     included: Mapped[bool] = mapped_column(Boolean, default=True)
     no_speech_flag: Mapped[bool] = mapped_column(Boolean, default=False)
     error_code: Mapped[str | None] = mapped_column(Text, nullable=True)
+    # D65: per-utterance extraction state; result holds the guardrail-checked candidates.
+    extract_status: Mapped[str] = mapped_column(Text, default="pending", server_default="pending")
+    extract_result: Mapped[dict | None] = mapped_column(JSONB, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
 

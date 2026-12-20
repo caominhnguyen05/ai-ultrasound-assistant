@@ -126,3 +126,10 @@ def test_build_extractor():
     assert isinstance(build_extractor(Settings(database_url=db, _env_file=None)), MockExtractor)
     with pytest.raises(RuntimeError):
         build_extractor(Settings(database_url=db, llm_provider="openrouter", _env_file=None))
+
+
+def test_mock_scripted_candidates_filtered_by_utterance():
+    mine = Candidate(field="lvidd", value=48, unit="mm", quote="q", utterance_id="u1")
+    other = Candidate(field="lvidd", value=50, unit="mm", quote="q", utterance_id="u2")
+    out = MockExtractor(scripted=[mine, other]).extract(_u("x", id="u1"), REG)
+    assert out.candidates == [mine]

@@ -1,20 +1,41 @@
+"""Per-utterance extraction (D65).
+
+Each included utterance that still needs extraction is sent to the LLM alone, outside any
+transaction (D46). Its guardrail-checked result is stored on the utterance, and the report is
+rebuilt from the stored results of all included utterances in one short locked transaction.
+"""
+
 import logging
 import time
 import uuid
+from dataclasses import dataclass
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session, sessionmaker
 
 from app.ai.extract.base import PROMPT_VERSION, Extractor, ExtractorError, UtteranceInput
-from app.ai.guardrails import RejectedCandidate, apply_guardrails
+from app.ai.guardrails import apply_guardrails
 from app.api.schemas import ExtractResponse, RejectedOut
 from app.domain.fields import Registry
-from app.domain.merge import merge_accepted
+from app.domain.merge import rebuild_report
 from app.domain.report import ReportState
+from app.domain.utterance_result import result_from_json, result_to_json
 from app.storage import repositories as repo
 from app.storage.models import ExtractionRunRow, ReportRow, UtteranceRow
 
 logger = logging.getLogger("app.extraction")
+
+
+@dataclass
+class _Call:
+    """Outcome of one LLM call for one utterance."""
+
+    utterance_id: uuid.UUID
+    outcome: str  # applied | failed_provider | failed_schema
+    model: str
+    latency_ms: int
+    result: dict | None = None
+    raw_output: dict | None = None
 
 
 def _included(db: Session, session_id: uuid.UUID) -> list[UtteranceRow]:
@@ -30,64 +51,56 @@ def _included(db: Session, session_id: uuid.UUID) -> list[UtteranceRow]:
     return [r for r in rows if (r.asr_text or "").strip()]
 
 
-def _rejected_json(rejected: list[RejectedCandidate]) -> list[dict]:
-    return [
-        {
-            "field": r.field,
-            "value": r.value,
-            "quote": r.quote,
-            "utterance_id": r.utterance_id,
-            "reason": r.reason.value,
-        }
-        for r in rejected
-    ]
-
-
-def _store_run(
-    factory: sessionmaker[Session],
-    session_id: uuid.UUID,
-    *,
-    basis: list[uuid.UUID],
-    base_version: int,
-    outcome: str,
-    model: str,
-    latency_ms: int,
-    result_version: int | None = None,
-    raw_output: dict | None = None,
-    rejected: list[dict] | None = None,
-) -> None:
-    with factory() as db:
-        db.add(
-            ExtractionRunRow(
-                session_id=session_id,
-                basis=basis,
-                base_version=base_version,
-                result_version=result_version,
-                outcome=outcome,
-                raw_output=raw_output,
-                rejected=rejected or [],
-                model=model,
-                prompt_version=PROMPT_VERSION,
-                latency_ms=latency_ms,
-            )
-        )
-        db.commit()
-
-
-def _response(outcome: str, db: Session, session_id: uuid.UUID, rejected=None) -> ExtractResponse:
-    report = db.get(ReportRow, session_id)
-    assert report is not None
-    return ExtractResponse(
-        outcome=outcome,  # type: ignore[arg-type]
-        report=repo.report_out(report),
-        rejected=[RejectedOut(**r) for r in (rejected or [])],
+def _call_one(
+    extractor: Extractor, registry: Registry, uid: uuid.UUID, seq: int, text: str
+) -> _Call:
+    model = getattr(extractor, "model_name", "unknown")
+    started = time.perf_counter()
+    try:
+        output = extractor.extract([UtteranceInput(id=str(uid), seq=seq, text=text)], registry)
+    except ExtractorError as exc:
+        latency = int((time.perf_counter() - started) * 1000)
+        outcome = "failed_provider" if exc.kind == "provider" else "failed_schema"
+        logger.warning("extraction utterance=%s outcome=%s code=%s", uid, outcome, exc.code)
+        return _Call(uid, outcome, model, latency)
+    # Only this utterance's text is given to the guardrails: a candidate tagged with any other
+    # utterance id is rejected as `schema`.
+    checked = apply_guardrails(output.candidates, {str(uid): text}, registry)
+    return _Call(
+        uid,
+        "applied",
+        output.model,
+        output.latency_ms,
+        result=result_to_json(checked.accepted, checked.rejected),
+        raw_output={"candidates": [c.model_dump() for c in output.candidates]},
     )
 
 
-def _current_response(factory, session_id, outcome, rejected=None) -> ExtractResponse:
-    with factory() as db:
-        db.expire_all()
-        return _response(outcome, db, session_id, rejected)
+def _response(db: Session, session_id: uuid.UUID, outcome: str) -> ExtractResponse:
+    report = db.get(ReportRow, session_id)
+    assert report is not None
+    basis = set(report.utterance_basis or [])
+    rejected: list[RejectedOut] = []
+    for row in _included(db, session_id):
+        if row.id in basis and row.extract_status == "done" and row.extract_result:
+            stored = result_from_json(
+                row.extract_result, utterance_id=str(row.id), seq=row.seq, text=row.asr_text or ""
+            )
+            rejected += [
+                RejectedOut(
+                    field=r.field,
+                    value=r.value,
+                    quote=r.quote,
+                    utterance_id=r.utterance_id,
+                    reason=r.reason,
+                )
+                for r in stored.rejected
+            ]
+    return ExtractResponse(
+        outcome=outcome,  # type: ignore[arg-type]
+        report=repo.report_out(report),
+        rejected=rejected,
+    )
 
 
 def run_extraction(
@@ -96,98 +109,88 @@ def run_extraction(
     registry: Registry,
     session_id: uuid.UUID,
 ) -> ExtractResponse:
-    # 1. Snapshot (short read transaction)
+    # 1. Snapshot (short read): included utterances that still need extraction
     with factory() as db:
         repo.get_session_row(db, session_id)
         report = db.get(ReportRow, session_id)
         assert report is not None
         base_version = report.version
-        rows = _included(db, session_id)
-        inputs = [UtteranceInput(id=str(r.id), seq=r.seq, text=r.asr_text or "") for r in rows]
-        texts = {str(r.id): r.asr_text or "" for r in rows}
-        seqs = {str(r.id): r.seq for r in rows}
-        basis = sorted(r.id for r in rows)
-        if not rows:
-            logger.info("extraction session=%s outcome=noop", session_id)
-            return _response("noop", db, session_id)
+        included = _included(db, session_id)
+        todo = [(r.id, r.seq, r.asr_text or "") for r in included if r.extract_status != "done"]
+        done_ids = sorted(r.id for r in included if r.extract_status == "done")
+        in_sync = done_ids == sorted(report.utterance_basis or [])
+    # Nothing to send and the basis already matches the included results: nothing to do.
+    # If an included utterance left the set, the rebuild below runs with no LLM call.
+    if not todo and in_sync:
+        logger.info("extraction session=%s outcome=noop", session_id)
+        with factory() as db:
+            return _response(db, session_id, "noop")
 
-    # 2. Provider call: no transaction or connection held
-    started = time.perf_counter()
-    model = getattr(extractor, "model_name", "unknown")
-    try:
-        output = extractor.extract(inputs, registry)
-    except ExtractorError as exc:
-        latency = int((time.perf_counter() - started) * 1000)
-        outcome = "failed_provider" if exc.kind == "provider" else "failed_schema"
-        _store_run(
-            factory,
-            session_id,
-            basis=basis,
-            base_version=base_version,
-            outcome=outcome,
-            model=model,
-            latency_ms=latency,
-        )
-        logger.warning(
-            "extraction session=%s outcome=%s code=%s latency_ms=%s",
-            session_id,
-            outcome,
-            exc.code,
-            latency,
-        )
-        return _current_response(factory, session_id, outcome)
+    # 2. One LLM call per utterance; no transaction or connection held
+    calls = [_call_one(extractor, registry, uid, seq, text) for uid, seq, text in todo]
 
-    # 3. Guardrails
-    result = apply_guardrails(output.candidates, texts, registry)
-    rejected = _rejected_json(result.rejected)
-    raw = {"candidates": [c.model_dump() for c in output.candidates]}
-
-    # 4. Short transaction: lock the report, re-check the included set, merge against latest state
+    # 3. Short transaction: store results, rebuild the report from all included results
     with factory() as db:
         report = db.execute(
             select(ReportRow).where(ReportRow.session_id == session_id).with_for_update()
         ).scalar_one()
-        if {r.id for r in _included(db, session_id)} != set(basis):
-            db.rollback()
-            _store_run(
-                factory,
-                session_id,
-                basis=basis,
-                base_version=base_version,
-                outcome="discarded_stale",
-                model=output.model,
-                latency_ms=output.latency_ms,
-                raw_output=raw,
-                rejected=rejected,
+        for call in calls:
+            row = db.get(UtteranceRow, call.utterance_id)
+            if row is None:
+                continue
+            if call.outcome == "applied":
+                row.extract_status = "done"
+                row.extract_result = call.result
+            else:
+                row.extract_status = "failed"
+        db.flush()
+        current = [r for r in _included(db, session_id) if r.extract_status == "done"]
+        results = [
+            result_from_json(
+                r.extract_result or {}, utterance_id=str(r.id), seq=r.seq, text=r.asr_text or ""
             )
-            logger.info("extraction session=%s outcome=discarded_stale", session_id)
-            return _current_response(factory, session_id, "discarded_stale")
-        merged = merge_accepted(
-            ReportState.model_validate(report.state), result.accepted, seqs, result.rejected
-        )
-        report.state = merged.model_dump(mode="json")
-        report.version = report.version + 1
-        report.utterance_basis = basis
-        db.add(
-            ExtractionRunRow(
-                session_id=session_id,
-                basis=basis,
-                base_version=base_version,
-                result_version=report.version,
-                outcome="applied",
-                raw_output=raw,
-                rejected=rejected,
-                model=output.model,
-                prompt_version=PROMPT_VERSION,
-                latency_ms=output.latency_ms,
+            for r in current
+        ]
+        old_state = ReportState.model_validate(report.state)
+        new_state = rebuild_report(old_state, results)
+        basis = sorted(r.id for r in current)
+        changed = new_state != old_state or basis != sorted(report.utterance_basis or [])
+        if changed:
+            report.state = new_state.model_dump(mode="json")
+            report.version = report.version + 1
+            report.utterance_basis = basis
+        for call in calls:
+            db.add(
+                ExtractionRunRow(
+                    session_id=session_id,
+                    basis=[call.utterance_id],
+                    base_version=base_version,
+                    result_version=report.version
+                    if changed and call.outcome == "applied"
+                    else None,
+                    outcome=call.outcome,
+                    raw_output=call.raw_output,
+                    rejected=(call.result or {}).get("rejected", []),
+                    model=call.model,
+                    prompt_version=PROMPT_VERSION,
+                    latency_ms=call.latency_ms,
+                )
             )
-        )
         db.commit()
+
+        outcomes = {c.outcome for c in calls}
+        if "failed_provider" in outcomes:
+            outcome = "failed_provider"
+        elif "failed_schema" in outcomes:
+            outcome = "failed_schema"
+        else:
+            outcome = "applied" if changed else "noop"
         logger.info(
-            "extraction session=%s outcome=applied accepted=%d rejected=%d latency_ms=%d",
+            "extraction session=%s outcome=%s calls=%d failed=%d latency_ms=%d",
             session_id,
-            len(result.accepted),
-            len(rejected),
-            output.latency_ms,
+            outcome,
+            len(calls),
+            sum(c.outcome != "applied" for c in calls),
+            sum(c.latency_ms for c in calls),
         )
-        return _response("applied", db, session_id, rejected)
+        return _response(db, session_id, outcome)
