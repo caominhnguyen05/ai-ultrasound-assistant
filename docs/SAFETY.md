@@ -23,7 +23,7 @@ Block and show a clear Vietnamese error when: the version is stale; the report d
 
 ## 4. LLM handling
 - Transcript text is untrusted data, never instructions.
-- Output is restricted by JSON schema to allowed fields, but schema only constrains shape. Every candidate passes deterministic guardrails for evidence, field binding, negation and verbatim text (SPEC §5.3).
+- Output is restricted by JSON schema to allowed fields, but schema only constrains shape. Every candidate passes deterministic evidence guardrails: quote, numbers, field binding, units, valid options and verbatim text (SPEC §5.3). Which row a statement belongs to is decided by the LLM and reviewed by the doctor (D72).
 - No patient identifiers (Section I) are sent to the LLM or ASR prompt.
 
 ## 5. Data

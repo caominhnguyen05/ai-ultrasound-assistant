@@ -52,13 +52,13 @@ ai-ultrasound-assistant/
 │   │   │   ├── asr/               base.py (ASRProvider), groq.py, mock.py
 │   │   │   ├── extract/           base.py (Extractor), openrouter.py, mock.py, output_schema.py
 │   │   │   ├── prompts/           extract_v1.md, whisper_prompt.txt
-│   │   │   └── guardrails.py      schema, quote, field binding, unit, negation, verbatim checks
+│   │   │   └── guardrails.py      evidence checks: schema, quote, binding, unit, options, verbatim (D72)
 │   │   ├── services/extraction.py run procedure (snapshot → LLM → guardrails → short transaction)
 │   │   ├── export/docx_renderer.py
 │   │   ├── storage/               db.py, models.py (SQLAlchemy 2), repositories.py, audio_store.py (S3 / local)
 │   │   └── core/                  config.py (pydantic-settings), logging.py, errors.py
-│   ├── config/fields.yaml         fields, units, enums, ranges, aliases, structure keywords,
-│   │                              negation tokens, not-assessed phrases, valve group aliases
+│   ├── config/fields.yaml         fields mirroring the template rows: types, units, options,
+│   │                              field names, plausibility ranges (D72)
 │   ├── templates/cardiac_report.docx   placeholder copy of the reference form
 │   ├── alembic/
 │   ├── Dockerfile  .dockerignore
@@ -126,8 +126,8 @@ Errors use `{code, message_vi}` with proper HTTP status. Writes that change the 
 |---|---|
 | Whisper mishears Vietnamese/abbreviations | Glossary prompt; evidence per field; manual edit; evaluation on fixtures |
 | Whisper hallucinates on silence | `no_speech_prob` flag, excluded by default (F06) |
-| LLM binds a value to the wrong field or inverts negation | Field-binding, negation and verbatim guardrails; rejected values shown; conflicts; doctor review at finalize |
-| LLM non-determinism drops earlier values on re-run | Value retention with `not_reconfirmed` warning (D44) |
+| LLM binds a value to the wrong field or puts a statement in the wrong row | Evidence guardrails (quote, binding, unit, options, verbatim text); rejected values shown; uncertain values flagged; doctor review at finalize (D72) |
+| LLM non-determinism drops earlier values on re-run | Each utterance is extracted once and its result stored (D69) |
 | Report exported without reflecting the newest utterance | Utterance basis check at finalize (D45) |
 | Render free-tier sleep makes the first request slow | 60 s client timeout on health check; always-on instance for demos (D13) |
 | DOCX placeholders break layout | Placeholder copy + empty-render equality test |

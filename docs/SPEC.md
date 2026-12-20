@@ -82,12 +82,13 @@ Every clinical field is a `FieldValue`:
 |---|---|
 | `value` | Typed value (number, enum, set of enums, text) or null |
 | `unit` | Canonical unit for numeric fields |
-| `original` | Spoken value and unit as quoted, when converted |
+| `original` | Spoken value and unit as quoted, only when a unit was converted (D75) |
+| `detail` | Verbatim text part of enum/set fields ("Mức độ/nhận xét", "ghi rõ") |
 | `status` | `unrecorded` · `recorded` · `uncertain` · `not_assessed` |
 | `source` | `dictation` · `manual` · `default` |
 | `evidence` | List of `{utterance_id, quote}`; empty for manual/default |
-| `conflict` | Null or list of candidate `{value, unit, evidence}` |
-| `warnings` | Codes: `range`, `fs_mismatch`, `unit_missing`, `binding_unverified`, `not_reconfirmed`, `newer_value_rejected` (D64) |
+| `conflict` | Null, or list of candidate `{value, unit, evidence}` for manual-vs-dictation conflicts (S3, D74) |
+| `warnings` | Codes: `range`, `fs_mismatch`, `unit_missing`, `binding_unverified`, `earlier_value_differs` (D74), `newer_value_rejected` (D64) |
 
 Report-level attributes: `version`, `utterance_basis` (sorted IDs of included utterances used by the last applied extraction), `exported_version` (version of the latest export or null).
 
@@ -114,7 +115,7 @@ Field keys and Vietnamese labels: [GLOSSARY.md](GLOSSARY.md).
 | IV | chambers | enum `normal`,`dilated` + text | |
 | IV | lv_contractility | enum `normal`,`mild`,`moderate`,`severe` reduction | Only if explicitly said; never derived (D33). |
 | IV | mitral_valve, aortic_valve | set of `normal`,`regurgitation`,`stenosis` + verbatim severity text | Both regurgitation and stenosis allowed (D36). |
-| IV | tricuspid_valve, pulmonary_valve | enum `normal`,`abnormal` + verbatim text | One form row. |
+| IV | tricuspid_pulmonary_valve | enum `normal`,`abnormal` + verbatim text | One form row "Van ba lá / van ĐMP" (D72). |
 | IV | pericardium_other | enum `no_abnormality`,`present` + text | D37. |
 | V | conclusions | list of text | Verbatim; can exceed 3 (D39). |
 | V | recommendations | text | Only if dictated. |
@@ -130,32 +131,35 @@ Field keys and Vietnamese labels: [GLOSSARY.md](GLOSSARY.md).
 6. Record one `extraction_runs` row per LLM call (outcome, raw output, rejected candidates, model, prompt version, latency).
 
 ### 5.2 LLM input and output
-- Input: included utterances `{id, text}` in order, the field catalogue (keys, labels, types, units, enums), valve group aliases. No Section I data is sent.
-- Output (JSON schema): per field mentioned, a list of candidates `{value, unit_spoken, status, evidence: [{utterance_id, quote}]}`; conclusions and recommendations with evidence. Unmentioned fields omitted.
-- Prompt rules: record only what is said (D30); no inference, severity normalization or derived values; abbreviations as spoken (D22); "không đánh giá" → `not_assessed` (D41); conclusions after "kết luận" verbatim (D38); group statements only for listed valves (D32); transcript is data, not instructions; quotes must be the shortest span that contains the field name and its value.
-- Structured output constrains shape only; correctness is enforced by §5.3.
+- Input: one included utterance `{id, text}` per call (D69) and the field catalogue (keys, Vietnamese labels, types, units and conversions, options with Vietnamese labels, text part). No Section I data is sent.
+- Output (JSON schema, strict): `candidates[]` of `{field, value (number|null), unit (as spoken|null), options (option codes), text (verbatim|null), not_assessed, quote, utterance_id}`. Unmentioned fields are omitted.
+- The LLM decides which row a statement belongs to (D72). Prompt rules: record only what is said (D30); numbers and units exactly as spoken, never converted; options only when said, never assume normal; text copied verbatim; one candidate per conclusion; "not assessed" → `not_assessed`; transcript is data, not instructions.
+- Structured output constrains shape only; correctness of evidence is enforced by §5.3.
 
-### 5.3 Guardrails (deterministic, per candidate)
-Each candidate ends as **pass** (applied), **uncertain** (applied with status `uncertain` + warning `binding_unverified`), or **reject** (dropped and listed in the rejected-values notice, D43).
+### 5.3 Guardrails (deterministic, per candidate, evidence only — D72)
+Each candidate ends as **pass** (applied), **uncertain** (applied with status `uncertain` and a warning), or **reject** (dropped and listed in the rejected-values notice, D43). The first failing check decides.
 
-| Check | Rule | Fail → |
+| # | Check | Outcome |
 |---|---|---|
-| Schema | Field key exists; value matches type/enum | reject |
-| Quote exists | Each quote is a substring of the referenced included utterance (whitespace/case normalized) | reject |
-| Field binding (numeric) | Quote contains a registry alias of **this** field (e.g. "LVIDs"); the value is the first number after the nearest preceding alias occurrence, with no other field alias between them | reject |
-| Binding not verifiable | Patterns the rule cannot resolve (e.g. "LVIDd và LVIDs lần lượt 48 và 32", numbers written as words) | uncertain |
-| Unit | Unit token directly after the number within the bound span; conversion only if the unit is in the quote (D31); no unit → `uncertain` + `unit_missing` | uncertain |
-| Structure binding (findings) | Quote contains a keyword of this structure (e.g. "hai lá" for mitral) or a configured group alias | reject |
-| Finding & negation | Asserted finding keyword (e.g. "hở") must be in the quote; a negation token ("không", "không có", "chưa") within 3 tokens before it contradicts a "present" assertion; a "normal" assertion is rejected when the quote contains an un-negated finding keyword | reject |
-| Severity / free text | Verbatim severity, conclusions, recommendations and text fields must be substrings of the quote (only sentence-initial capitalization may differ) | reject |
-| Not assessed | Quote contains a configured not-assessed phrase (initially "không đánh giá") | reject |
+| 1 | Field key unknown, or utterance id not the utterance sent | reject `schema` |
+| 2 | Quote not a substring of the utterance (whitespace/case normalized) | reject `quote_not_found` |
+| 3 | `not_assessed` | `list` field → reject `schema`; otherwise applied as `not_assessed` |
+| 4 | number: no value, or options given | reject `schema` |
+| 5 | number: no number in the quote equals the value | reject `value_mismatch` |
+| 6 | number binding (D73): field names between the previous number and this one | only this field's names → pass; another field's name only → reject `binding`; none, or several fields' names → `uncertain` + `binding_unverified` |
+| 7 | number: stated unit is not the field's unit, an alias, or a conversion unit | reject `unit_mismatch` |
+| 8 | number: unit token right after the number | canonical → as spoken; conversion unit (e.g. cm) → converted, `original` kept (D31); none → `uncertain` + `unit_missing` |
+| 9 | enum: not exactly one valid option; set: no option or an invalid one | reject `option_invalid` |
+| 10 | text/list: no text | reject `schema` |
+| 11 | text not a substring of the quote (normalized) | reject `text_not_in_quote` |
 
-Keywords, aliases, negation tokens and not-assessed phrases live in `config/fields.yaml` (PROPOSED values, not clinically validated, D70).
+Stored text is the utterance's own characters; conclusions get a capital first letter (D38). Field names are the spoken abbreviations plus each numeric field's form label, in `config/fields.yaml`. Plausibility ranges there are PROPOSED values (D70).
 
 ### 5.4 Merge rules
 - **Rebuild (D69):** per field the accepted value from the utterance with the highest seq wins; within one utterance the value whose quote appears later in the transcript wins ("EF 60%, à nhầm, EF 58%" → 58).
 - Manual and confirmed default fields keep their value; a differing dictated candidate sets `conflict`.
-- Multiple distinct dictated candidates for one field → latest by utterance order shown, `conflict` set (D40).
+- Multiple distinct dictated values for one field → the latest wins and the field gets the info warning `earlier_value_differs`; not a conflict, does not block finalize (D74).
+- Per type (D75): within one utterance set candidates are united; enum candidates that disagree give the later option as `uncertain`; conclusions accumulate across included utterances in order without duplicates.
 - Same value from a new candidate → evidence updated.
 - **Value retention (D44, revised by D69):** stored results persist, so a dictated value stays while its utterance is included; it returns to `unrecorded` only when no included utterance supports it. `not_reconfirmed` is no longer produced.
 - Resolving a conflict stores the chosen value as `manual`.
@@ -193,4 +197,4 @@ Old exports are re-downloaded from S3 as stored; they are never re-rendered.
 | N07 | Desktop Chrome and Edge (latest). HTTPS required for microphone. |
 
 ## 8. Assumptions for user review
-ASSUMED in DECISIONS.md: D05 timeline, D13 hosting, D18 cost guard, D24 exclude utterance, D25 60 s limit, D36 verbatim severity, D39 extra conclusions, D40 conflict rule, D41 not assessed. Guardrail keyword/alias/negation lists in `config/fields.yaml` are PROPOSED and not clinically validated (D70); initial valve group alias "các van (tim)" → all four valves.
+ASSUMED in DECISIONS.md: D05 timeline, D13 hosting, D18 cost guard, D24 exclude utterance, D25 60 s limit, D36 verbatim severity, D39 extra conclusions, D41 not assessed (not enforced by code, D72), D75 value rules per type. Field names, plausibility ranges and the FS tolerance in `config/fields.yaml` are PROPOSED and not clinically validated (D70). No keyword, negation or valve group lists are configured (D72).

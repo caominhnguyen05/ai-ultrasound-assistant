@@ -60,14 +60,14 @@ Format: ID = slice + layer + number. "Depends on" lists only hard dependencies.
 ### S2 — Full report extraction (days 3–4)
 | ID | Layer | Task | Depends on | Verification |
 |---|---|---|---|---|
-| S2-AI1 | AI | Full `fields.yaml`: all fields of SPEC §4.1, units, enums, ranges, aliases, structure keywords, negation tokens, not-assessed phrases, valve group aliases | S1-AI2 | Registry test: every SPEC §4.1 field present with type and labels |
+| S2-AI1 | AI | Full `fields.yaml`: all fields of SPEC §4.1, units, options, ranges, field names; mirrors the template rows (D72) | S1-AI2 | Registry test: every SPEC §4.1 field present with type and labels |
 | S2-AI2 | AI | Prompt v2 and output schema for all fields, conclusions, recommendations | S2-AI1 | Unit tests with recorded responses; opt-in real call on a full fixture |
-| S2-AI3 | AI | Guardrails v2: unit conversion, structure binding, negation, verbatim text, not assessed, unverifiable → `uncertain` | S2-AI1, S1-AI3 | All guardrail cases in TESTING.md §4 pass |
+| S2-AI3 | AI | Guardrails v2, evidence only (D72, D73): quote, numbers, binding, unit conversion, valid options, verbatim text, not assessed, unverifiable → `uncertain` | S2-AI1, S1-AI3 | All guardrail cases in TESTING.md §4 pass |
 | S2-AI4 | AI | Evaluation script `scripts/eval`: WER, field precision/recall, unsupported values, rejected counts, latency | S2-AI2, S2-AI3, P07 | Produces a markdown report on the fixture set |
-| S2-BE1 | BE | Full report model (`FieldValue`, `ReportState`), merge v2 (conflicts D40, value retention D44, evidence update), validation warnings (range, FS mismatch, unit, binding, not reconfirmed) | S1-BE3, S2-AI1 | Unit tests for SPEC §5.4 and warnings |
-| S2-BE2 | BE | Wire prompt v2/guardrails v2 into extraction; audio presigned URL endpoint; no-speech flag excluded by default | S2-BE1, S2-AI2, S2-AI3 | API tests: full mock case produces expected state; silent utterance excluded |
+| S2-BE1 | BE | Full report model (`FieldValue`, `ReportState`), rebuild v2 per type (D74, D75), validation warnings (range, FS mismatch, unit, binding, earlier value differs) | S1-BE3, S2-AI1 | Unit tests for SPEC §5.4 and warnings |
+| S2-BE2 | BE | Wire prompt v2/guardrails v2 into extraction; session detail returns stored rejections (audio route done in PR #16; no-speech exclusion done in S1) | S2-BE1, S2-AI2, S2-AI3 | API tests: full mock case produces expected state; silent utterance excluded |
 | S2-UI1 | UI | Full report form Sections I–VI (read-only clinical fields), status chips, source icons, inline warnings and conflicts | S2-BE2 | Manual with mock full case; Vitest for status rendering |
-| S2-UI2 | UI | Evidence highlight and audio playback per utterance; rejected-values notice | S2-BE2, S2-UI1 | Manual: click field → utterance highlighted and plays |
+| S2-UI2 | UI | Rejected-values notice split into "Cần xem" and "Lịch sử" (evidence playback done in PR #16) | S2-BE2, S2-UI1 | Manual: click field → utterance highlighted and plays |
 | S2-QA1 | QA | Run 3 full fixtures by live dictation on production | all S2 | Results (fields correct/wrong/missing, rejected values) recorded |
 
 ### S3 — Doctor corrections (day 5)

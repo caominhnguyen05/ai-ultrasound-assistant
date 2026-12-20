@@ -45,18 +45,21 @@ Status: `NOT STARTED` | `IN PROGRESS` | `BLOCKED` | `DONE`. Mark `DONE` only aft
 | S2a-UI1 | UI | Keep partial report progress on failure outcomes | DONE (2026-12-20) |
 | S2a-QA1 | QA | Neon migration, deploy, five clips through the production API, user browser check | DONE (2026-12-20: migration, deploy and production API run done by me; Chrome check with repeated EF values done by the user, user-reported) |
 
-## S2 — Full report extraction
+## S2b — Full report form (plan: docs/plans/S2b-full-form.md, approved 2026-12-20; decisions D72–D75)
 | ID | Layer | Task | Status |
 |---|---|---|---|
-| S2-AI1 | AI | Full field registry | NOT STARTED |
-| S2-AI2 | AI | Prompt v2 + full output schema | NOT STARTED |
-| S2-AI3 | AI | Guardrails v2 | NOT STARTED |
-| S2-AI4 | AI | Evaluation script | NOT STARTED |
-| S2-BE1 | BE | Full report model + merge v2 + warnings | NOT STARTED |
-| S2-BE2 | BE | Wire v2 extraction + audio URL + no-speech | IN PROGRESS — audio route implemented; v2 extraction remains |
-| S2-UI1 | UI | Full report form (read-only) | IN PROGRESS — Sections I–VI, compact measurements and narrative layout implemented; full registry and fixture review remain |
-| S2-UI2 | UI | Evidence playback + rejected-values notice | IN PROGRESS — field-to-recording playback and transcript highlighting implemented; include in the full S2 fixture check |
-| S2-QA1 | QA | Full fixtures on production | NOT STARTED |
+| S2b-1 | Docs | Record D72–D75; align SPEC, GLOSSARY, TESTING, ARCHITECTURE, SAFETY | DONE (2026-12-20) |
+| S2-AI1 | AI | Field registry mirroring the template rows + `fields.json` export (S2b-2) | IN PROGRESS |
+| S2-BE1a | BE | Report model v2: typed values, detail, method default (S2b-3) | NOT STARTED |
+| S2-AI2 | AI | Extraction contract v2: candidate, output schema, prompt `extract_v2` (S2b-4) | NOT STARTED |
+| S2-AI3 | AI | Guardrails v2, evidence only (S2b-5) | NOT STARTED |
+| S2-BE1 | BE | Rebuild v2 per type + warnings (S2b-6) | NOT STARTED |
+| S2-BE2 | BE | Wire v2 extraction; session detail returns stored rejections (S2b-7; audio route done in PR #16, no-speech exclusion done in S1) | NOT STARTED |
+| S2-UI1 | UI | Report form renders every field type from the registry (S2b-8; Sections I–VI layout done in PR #16) | NOT STARTED |
+| S2-UI2 | UI | Rejected values "Cần xem / Lịch sử" (S2b-9; evidence playback done in PR #16) | NOT STARTED |
+| S2b-10 | AI | Real-provider check on FULL-01..03 | NOT STARTED |
+| S2-AI4 | AI | Evaluation script (S2b-11; report needs P07 audio) | NOT STARTED |
+| S2-QA1 | QA | FULL-01..03 dictated live on production (user) | NOT STARTED |
 
 ## S3 — Doctor corrections
 | ID | Layer | Task | Status |

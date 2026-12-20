@@ -48,10 +48,10 @@ Each row also has a manual-only notes field `<key>_note` ("Ghi chú / tham chi�
 | `lv_contractility` | Chức năng co bóp thất trái | Bình thường · Giảm nhẹ · Giảm vừa · Giảm nặng |
 | `mitral_valve` | Van hai lá | Bình thường · Hở · Hẹp + Mức độ/nhận xét |
 | `aortic_valve` | Van động mạch chủ | Bình thường · Hở · Hẹp + Mức độ/nhận xét |
-| `tricuspid_valve`, `pulmonary_valve` | Van ba lá / van ĐMP (one row on the form) | Bình thường · Bất thường + Mức độ/nhận xét |
+| `tricuspid_pulmonary_valve` | Van ba lá / van ĐMP (one row on the form, D72) | Bình thường · Bất thường + Mức độ/nhận xét |
 | `pericardium_other` | Màng ngoài tim / khác | Không ghi nhận bất thường · Có (text) |
 
-Valve group alias list (D32, PROPOSED, not clinically validated): "các van", "các van tim" → mitral, aortic, tricuspid, pulmonary.
+No valve group alias list: the LLM decides where a group statement such as "các van tim bình thường" belongs (D72).
 
 ## Section V–VI
 | Key | Vietnamese label |
