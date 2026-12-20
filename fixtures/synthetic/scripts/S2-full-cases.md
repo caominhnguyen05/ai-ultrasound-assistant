@@ -30,7 +30,7 @@ Expected:
 
 Expected:
 - Numbers: heart_rate 96, lvidd 61 (original "6,1 cm"), lvids 50, lvef 28 with `earlier_value_differs`, fs 18, la 48, ao 33 (uncertain, `unit_missing`), rv 29, pasp 55.
-- Fields: image_quality limited, lv_contractility severe, aortic_valve `[regurgitation, stenosis]`, pericardium_other not_assessed.
+- Fields: image_quality limited, lv_contractility severe, aortic_valve `[regurgitation, stenosis]`, pericardium_other stays unrecorded ("không đánh giá" is not recorded by dictation).
 - Recorded: chambers, mitral_valve, tricuspid_pulmonary_valve, recommendations; conclusions ≥ 2.
 
 **FULL-03 (normal)**

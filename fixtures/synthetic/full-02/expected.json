@@ -21,7 +21,6 @@
   "mitral_valve": [
     "regurgitation"
   ],
-  "pericardium_other": "not_assessed",
   "chambers": true,
   "tricuspid_pulmonary_valve": true,
   "recommendations": true,
