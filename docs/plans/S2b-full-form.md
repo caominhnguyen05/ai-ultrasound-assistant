@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-Status: PROPOSED (awaiting user approval).
+Status: APPROVED by the user 2026-12-20 (D73, D74 approved; execution: Native + final reviewer).
 
 **Goal:** Dictation fills every clinical row of the reference form (Sections II–V), not only LVIDd/LVIDs/EF. Each value is checked against the doctor's words, shown with its status, and rejected values are split into "Cần xem" and "Lịch sử".
 
