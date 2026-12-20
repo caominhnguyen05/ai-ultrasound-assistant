@@ -261,8 +261,9 @@ def _check(cand: Candidate, utterances: Mapping[str, str], registry: Registry) -
     if not quote or quote not in _norm(utterance):
         raise _Reject(RejectReason.quote_not_found)
     if cand.not_assessed:
-        # a "not assessed" candidate that also carries a value contradicts itself
-        if field.type == "list" or cand.value is not None or cand.options or cand.text:
+        # a number next to "not assessed" could replace a measurement: reject it. Extra options
+        # or text are dropped (user decision 2026-12-20).
+        if field.type == "list" or cand.value is not None:
             raise _Reject(RejectReason.schema)
         return AcceptedValue(
             field=field.key,

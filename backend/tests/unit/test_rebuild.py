@@ -280,3 +280,16 @@ def test_rebuild_leaves_default_method():
     item = opt("method", "transthoracic", "siêu âm tim qua thành ngực")
     f = rebuild(base_state(), [res("u1", 1, "Siêu âm tim qua thành ngực", [item])])
     assert f.fields["method"].source == "default"
+
+
+def test_rejection_in_the_same_utterance_flags_the_field():
+    # D64 extended (user decision 2026-12-20): "van ba lá hở vừa" rejected, "van ĐMP bình
+    # thường" accepted in the same utterance -> the row shows a warning, not a silent "normal"
+    text = "Van ba lá hở vừa, van động mạch phổi bình thường."
+    item = opt("tricuspid_pulmonary_valve", "normal", "van động mạch phổi bình thường")
+    bad = RejectedCandidate(
+        "tricuspid_pulmonary_valve", ["regurgitation"], "Van ba lá hở vừa", "u1",
+        RejectReason.option_invalid,
+    )  # fmt: skip
+    f = rebuild(base_state(), [res("u1", 1, text, [item], [bad])]).fields
+    assert f["tricuspid_pulmonary_valve"].warnings == ["newer_value_rejected"]

@@ -143,7 +143,7 @@ Each candidate ends as **pass** (applied), **uncertain** (applied with status `u
 |---|---|---|
 | 1 | Field key unknown, or utterance id not the utterance sent | reject `schema` |
 | 2 | Quote not a substring of the utterance (whitespace/case normalized) | reject `quote_not_found` |
-| 3 | `not_assessed` | `list` field → reject `schema`; otherwise applied as `not_assessed` |
+| 3 | `not_assessed` | `list` field, or a number given with it → reject `schema`; otherwise applied as `not_assessed` (extra options/text dropped) |
 | 4 | number: no value, or options given | reject `schema` |
 | 5 | number: no number in the quote equals the value | reject `value_mismatch` |
 | 6 | number binding (D73): field names between the previous number and this one | only this field's names → pass; another field's name only → reject `binding`; none, or several fields' names → `uncertain` + `binding_unverified` |
