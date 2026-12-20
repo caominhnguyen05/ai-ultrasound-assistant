@@ -39,6 +39,31 @@ def test_upload_returns_transcript(env):
     )
 
 
+def test_play_audio_supports_ranges_and_checks_session(env):
+    _, client, sid, _ = env
+    uid = upload(client, sid, content=b"fake-audio").json()["id"]
+    url = f"/api/sessions/{sid}/utterances/{uid}/audio"
+
+    response = client.get(url, headers={"Range": "bytes=0-3"})
+    assert response.status_code == 206
+    assert response.content == b"fake"
+    assert response.headers["content-type"] == "audio/webm"
+    assert response.headers["cache-control"] == "private, no-store"
+    other_session = client.post("/api/sessions", json=BODY).json()["id"]
+    assert client.get(f"/api/sessions/{other_session}/utterances/{uid}/audio").status_code == 404
+
+
+def test_play_audio_redirects_to_s3(env, monkeypatch):
+    app, client, sid, _ = env
+    uid = upload(client, sid).json()["id"]
+    monkeypatch.setattr(app.state.audio_store, "playback", lambda _: "https://example.test/audio")
+
+    response = client.get(f"/api/sessions/{sid}/utterances/{uid}/audio", follow_redirects=False)
+    assert response.status_code == 307
+    assert response.headers["location"] == "https://example.test/audio"
+    assert response.headers["cache-control"] == "private, no-store"
+
+
 def test_same_seq_twice_is_idempotent(env):
     app, client, sid, root = env
     first = upload(client, sid)

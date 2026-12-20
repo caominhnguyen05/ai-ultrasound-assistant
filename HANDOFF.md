@@ -1,5 +1,13 @@
 # Agent handoff
 
+## Report workspace and evidence playback (2026-12-20, D68)
+- Branch `feat/s2-report-evidence` is based on S2a commit `48a9f6c`. The read-only workspace has section links I–VI, compact measurement rows and full-width narrative fields. The report column is wider at desktop sizes. Displayed clinical fields come from the report state. The full S2 field registry, extraction and fixture gate are still pending.
+- Each evidence action opens the matching recording, marks the verbatim transcript span (with whitespace and case tolerated for matching), and starts playback. The history remains newest-first and holds the evidence in view when a recording is added. One player is mounted at a time.
+- The audio endpoint checks that the utterance belongs to the session. Local files support byte ranges. S3 playback uses a redirect to a five-minute presigned GET. The API schema and frontend types are regenerated.
+- Frontend uses shadcn/ui Table, Button and the existing workspace components. The shadcn.io audio player registry required authentication, so playback uses native audio controls with shadcn/ui actions. No package dependencies were added.
+- Offline verification: frontend `npm.cmd test -- --configLoader runner`, 79 passed; `npm.cmd run lint` and `npm.cmd run build` passed. Backend `python -m pytest -q -x` against an isolated local PostgreSQL database, 115 passed and 9 real-provider tests deselected; Ruff check and format check passed.
+- Headless Chrome on the production build passed at 320, 1024 and 1280 px. A keyboard action opened an older collapsed transcript and played the synthetic audio. The highlight stayed visible while a new recording from the browser's fake microphone was added. The browser used mocked API responses; live S3 playback was not exercised.
+
 ## Current state (2026-12-19)
 Slice **S0 (foundation) complete and merged to `main`** (PR #1): FastAPI backend (settings, error format, content-free logging, `/api/health` with DB check, Alembic baseline), Next.js frontend shell (banner, health indicator, shadcn/ui), deployed on Render (Docker) + Neon + Vercel, and a provider spike proving S3, Groq and OpenRouter work. Then **S1 (thin thread) was completed** (below): one dictation → transcript → three fields, on production.
 

@@ -1,3 +1,5 @@
+from unittest.mock import Mock
+
 import boto3
 import pytest
 from botocore.stub import Stubber
@@ -35,3 +37,16 @@ def test_s3_put_and_delete():
         store.put("k.webm", b"abc", "audio/webm")
         store.delete("k.webm")
         stub.assert_no_pending_responses()
+
+
+def test_s3_playback_signs_a_short_lived_get():
+    client = Mock()
+    client.generate_presigned_url.return_value = "https://example.test/presigned"
+    store = S3AudioStore("b", "ap-southeast-2", client=client)
+
+    assert store.playback("k.webm") == "https://example.test/presigned"
+    client.generate_presigned_url.assert_called_once_with(
+        "get_object",
+        Params={"Bucket": "b", "Key": "k.webm", "ResponseCacheControl": "private, no-store"},
+        ExpiresIn=300,
+    )

@@ -1,5 +1,5 @@
 const INTERACTIVE =
-  "input,textarea,select,button,a,[contenteditable=''],[contenteditable='true']," +
+  "input,textarea,select,button,a,audio,[contenteditable=''],[contenteditable='true']," +
   "[role='checkbox'],[role='combobox'],[role='button'],[role='textbox']";
 
 export type KeyLike = {

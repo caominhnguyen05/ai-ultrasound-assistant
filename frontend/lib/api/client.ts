@@ -63,6 +63,12 @@ export function getSession(id: string): Promise<SessionDetail> {
   return request<SessionDetail>(`/api/sessions/${id}`);
 }
 
+export function utteranceAudioUrl(sessionId: string, utteranceId: string): string | null {
+  const base = getApiBaseUrl();
+  if (base === null) return null;
+  return `${base}/api/sessions/${encodeURIComponent(sessionId)}/utterances/${encodeURIComponent(utteranceId)}/audio`;
+}
+
 export function uploadUtterance(
   sessionId: string,
   seq: number,

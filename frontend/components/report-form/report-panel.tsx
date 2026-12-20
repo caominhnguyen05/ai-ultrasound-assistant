@@ -1,45 +1,131 @@
-import { Loader2 } from "lucide-react";
+import { Loader2, Play } from "lucide-react";
+import type { ReactNode } from "react";
 
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import type { RejectedOut, ReportOut } from "@/lib/api/types";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import type { PlaybackSelection } from "@/components/utterances/utterance-list";
+import type { FieldValue, RejectedOut, ReportOut } from "@/lib/api/types";
+import { formatDate } from "@/lib/format";
 import {
-  FIELD_LABELS,
-  REJECT_REASON_VI,
-  STATUS_CHIP_VI,
-  WARNING_CHIP_VI,
-  fieldLabel,
+  ASSESSMENT_FIELDS, CONCLUSION_FIELDS, FUNCTION_FIELDS, MEASUREMENT_FIELDS, REJECT_REASON_VI,
+  REPORT_SECTIONS, STATUS_CHIP_VI, TECHNICAL_FIELDS, WARNING_CHIP_VI, fieldLabel,
 } from "@/lib/session/labels";
 
+type EvidenceProps = {
+  seqById: Record<string, number>;
+  onPlay: (selection: PlaybackSelection) => void;
+};
+
+function FieldDetails({
+  field, label, newerSeq, seqById, onPlay,
+}: EvidenceProps & { field: FieldValue; label: string; newerSeq?: number }) {
+  const needsCheck = field.warnings?.includes("newer_value_rejected");
+  return (
+    <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+      <Badge className="h-auto min-h-5 max-w-full whitespace-normal"
+        variant={field.status === "recorded" ? "secondary" : "outline"}>
+        {STATUS_CHIP_VI[field.status ?? "unrecorded"]}
+      </Badge>
+      {field.source === "manual" && <Badge variant="outline">Nhập tay</Badge>}
+      {field.source === "default" && <Badge variant="outline">Mặc định</Badge>}
+      {needsCheck && (
+        <div className="flex w-full flex-wrap items-center gap-2">
+          <Badge variant="destructive">{WARNING_CHIP_VI}</Badge>
+          <span className="text-sm text-destructive">
+            {newerSeq === undefined
+              ? "Có lượt nói mới hơn bị loại"
+              : `Lượt #${newerSeq} có giá trị khác bị loại`}
+          </span>
+        </div>
+      )}
+      {field.source === "dictation" && field.evidence?.map((e) => {
+        const seq = seqById[e.utterance_id];
+        if (seq === undefined) {
+          return <p key={`${e.utterance_id}-${e.quote}`} className="w-full text-sm">“{e.quote}”</p>;
+        }
+        return (
+          <Button
+            key={`${e.utterance_id}-${e.quote}`}
+            variant="ghost"
+            size="sm"
+            className="min-h-10 px-1.5 sm:px-2.5"
+            aria-label={`Nghe lượt #${seq}, ${label}, “${e.quote}”`}
+            onClick={() => onPlay({ utteranceId: e.utterance_id, quote: e.quote })}
+          >
+            <Play aria-hidden /> <span className="hidden sm:inline">Nghe lượt</span> #{seq}
+          </Button>
+        );
+      })}
+    </div>
+  );
+}
+
+function Section({ index, children }: { index: number; children: ReactNode }) {
+  const { id, title } = REPORT_SECTIONS[index];
+  return (
+    <section aria-labelledby={`report-${id}`} className="grid gap-3 border-t pt-4">
+      <h3 id={`report-${id}`} tabIndex={-1} className="scroll-mt-4 text-sm font-semibold">
+        {id}. {title}
+      </h3>
+      {children}
+    </section>
+  );
+}
+
+function displayValue(field: FieldValue) {
+  return field.value == null ? "—" : [field.value, field.unit].filter((part) => part != null).join(" ");
+}
+
 export function ReportPanel({
-  report,
-  rejected,
-  stale,
-  busy = false,
-  seqById,
-  onRetry,
-}: {
+  report, rejected, stale, busy = false, seqById, onRetry, onPlay,
+}: EvidenceProps & {
   report: ReportOut;
   rejected: RejectedOut[];
   stale: boolean;
   busy?: boolean;
-  seqById: Record<string, number>;
   onRetry: () => void;
 }) {
-  const fields = report.state.fields;
-  const newerRejectedSeq = (key: string): number | null => {
-    const seqs = rejected
-      .filter((r) => r.field === key)
-      .map((r) => seqById[r.utterance_id])
-      .filter((n): n is number => typeof n === "number");
-    return seqs.length > 0 ? Math.max(...seqs) : null;
-  };
+  const { fields, section_i: patient } = report.state;
+  const measurements = MEASUREMENT_FIELDS.filter(({ key }) => fields[key]);
+  const patientDetails = [
+    ["Họ và tên", patient.patient_name], ["Mã người bệnh", patient.patient_code],
+    ["Ngày sinh", patient.birth_date && formatDate(patient.birth_date)],
+    ["Giới tính", patient.sex], ["Địa chỉ", patient.address], ["Số điện thoại", patient.phone],
+    ["Chẩn đoán/Chỉ định", patient.indication], ["Bác sĩ chỉ định", patient.referring_doctor],
+  ];
+
+  function details(key: string, label: string, field: FieldValue) {
+    const newerSeq = rejected.reduce<number | undefined>((latest, item) => {
+      const seq = seqById[item.utterance_id];
+      return item.field === key && seq !== undefined ? Math.max(latest ?? seq, seq) : latest;
+    }, undefined);
+    return <FieldDetails {...{ field, label, newerSeq, seqById, onPlay }} />;
+  }
+
+  function textFields(group: { key: string; label: string }[]) {
+    const entries = group.filter(({ key }) => fields[key]);
+    if (!entries.length) return null;
+    return (
+      <dl className="divide-y">
+        {entries.map(({ key, label }) => (
+          <div key={key} className="grid gap-1 py-2 first:pt-0">
+            <dt className="text-sm font-medium">{label}</dt>
+            <dd className="whitespace-pre-wrap wrap-anywhere">{displayValue(fields[key])}</dd>
+            <dd>{details(key, label, fields[key])}</dd>
+          </div>
+        ))}
+      </dl>
+    );
+  }
+
+  const empty = <p className="text-sm text-muted-foreground">Chưa có dữ liệu.</p>;
   return (
     <div className="grid gap-4">
       {busy && (
         <div role="status" className="flex items-center gap-2 text-sm text-muted-foreground">
-          <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+          <Loader2 className="size-4 motion-safe:animate-spin" aria-hidden="true" />
           Đang cập nhật báo cáo…
         </div>
       )}
@@ -47,51 +133,69 @@ export function ReportPanel({
         <Alert variant="destructive">
           <AlertTitle>Báo cáo chưa cập nhật lượt nói mới nhất</AlertTitle>
           <AlertDescription>
-            <Button size="sm" variant="outline" onClick={onRetry}>
-              Thử lại
-            </Button>
+            <Button size="sm" variant="outline" onClick={onRetry}>Thử lại</Button>
           </AlertDescription>
         </Alert>
       )}
-      <ul
-        data-testid="report-fields"
-        aria-busy={busy}
-        className={`grid gap-3 transition-opacity ${busy ? "opacity-60" : ""}`}
-      >
-        {FIELD_LABELS.map(({ key, label }) => {
-          const f = fields[key];
-          const recorded = f?.status === "recorded" && f.value !== null && f.value !== undefined;
-          const needsCheck = recorded && (f.warnings ?? []).includes("newer_value_rejected");
-          const newerSeq = needsCheck ? newerRejectedSeq(key) : null;
-          return (
-            <li key={key} className="grid gap-1 rounded-md border p-3">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-sm font-medium">{label}</span>
-                <span className="flex items-center gap-1">
-                  {needsCheck && <Badge variant="destructive">{WARNING_CHIP_VI}</Badge>}
-                  <Badge variant={recorded ? "secondary" : "outline"}>
-                    {recorded ? STATUS_CHIP_VI.recorded : STATUS_CHIP_VI.unrecorded}
-                  </Badge>
-                </span>
+      <nav aria-label="Các mục báo cáo" className="flex flex-wrap gap-1">
+        {REPORT_SECTIONS.map(({ id, short }) => (
+          <a key={id} href={`#report-${id}`}
+            className={buttonVariants({ variant: "ghost", size: "sm", className: "min-h-10" })}>
+            {id}. {short}
+          </a>
+        ))}
+      </nav>
+      <div data-testid="report-fields" aria-busy={busy} className="grid min-w-0 gap-5">
+        <Section index={0}>
+          <dl className="grid gap-x-5 gap-y-2 text-sm sm:grid-cols-2">
+            {patientDetails.map(([label, value]) => (
+              <div key={label} className="min-w-0">
+                <dt className="text-muted-foreground">{label}</dt>
+                <dd className="wrap-anywhere">{value || "—"}</dd>
               </div>
-              <p className="text-lg">{recorded ? `${f.value} ${f.unit ?? ""}`.trim() : "—"}</p>
-              {needsCheck && (
-                <p className="text-sm text-destructive">
-                  {newerSeq !== null
-                    ? `Lượt #${newerSeq} có giá trị khác bị loại`
-                    : "Có lượt nói mới hơn bị loại"}
-                </p>
-              )}
-              {recorded &&
-                (f.evidence ?? []).map((e) => (
-                  <p key={`${e.utterance_id}-${e.quote}`} className="text-sm text-muted-foreground">
-                    “{e.quote}” — Lượt nói #{seqById[e.utterance_id] ?? "?"}
-                  </p>
+            ))}
+          </dl>
+        </Section>
+        <Section index={1}>{textFields(TECHNICAL_FIELDS) ?? empty}</Section>
+        <Section index={2}>
+          {measurements.length > 0 && (
+            <Table className="table-fixed" aria-labelledby="report-III">
+              <TableHeader>
+                <TableRow>
+                  <TableHead className="w-[45%] whitespace-normal">Thông số</TableHead>
+                  <TableHead className="w-[22%] text-right whitespace-normal">Kết quả</TableHead>
+                  <TableHead className="whitespace-normal">Trạng thái / Nguồn</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {measurements.map(({ key, label, short }) => (
+                  <TableRow key={key}>
+                    <TableCell className="align-top whitespace-normal wrap-anywhere">
+                      {short && <span className="block font-semibold">{short}</span>}
+                      <span className={short ? "text-muted-foreground" : "font-medium"}>{label}</span>
+                    </TableCell>
+                    <TableCell className="text-right align-top font-medium tabular-nums whitespace-normal wrap-anywhere">
+                      {displayValue(fields[key])}
+                    </TableCell>
+                    <TableCell className="align-top whitespace-normal wrap-anywhere">
+                      {details(key, label, fields[key])}
+                    </TableCell>
+                  </TableRow>
                 ))}
-            </li>
-          );
-        })}
-      </ul>
+              </TableBody>
+            </Table>
+          )}
+          {textFields(FUNCTION_FIELDS) ?? (measurements.length === 0 ? empty : null)}
+        </Section>
+        <Section index={3}>{textFields(ASSESSMENT_FIELDS) ?? empty}</Section>
+        <Section index={4}>{textFields(CONCLUSION_FIELDS) ?? empty}</Section>
+        <Section index={5}>
+          <dl className="grid gap-2 text-sm sm:grid-cols-2">
+            <div><dt>Bác sĩ thực hiện</dt><dd className="text-muted-foreground">—</dd></div>
+            <div><dt>Bác sĩ đọc kết quả</dt><dd className="text-muted-foreground">—</dd></div>
+          </dl>
+        </Section>
+      </div>
       {rejected.length > 0 && (
         <Alert>
           <AlertTitle>Giá trị bị loại</AlertTitle>

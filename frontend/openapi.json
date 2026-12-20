@@ -119,6 +119,52 @@
         }
       }
     },
+    "/api/sessions/{session_id}/utterances/{utterance_id}/audio": {
+      "get": {
+        "summary": "Play Utterance",
+        "operationId": "play_utterance_api_sessions__session_id__utterances__utterance_id__audio_get",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Session Id"
+            }
+          },
+          {
+            "name": "utterance_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Utterance Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Recording from local storage"
+          },
+          "307": {
+            "description": "S3 URL"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/sessions/{session_id}/utterances": {
       "post": {
         "summary": "Upload Utterance",

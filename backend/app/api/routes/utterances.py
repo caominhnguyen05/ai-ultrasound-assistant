@@ -3,6 +3,7 @@ import uuid
 from typing import Annotated
 
 from fastapi import APIRouter, File, Form, Response, UploadFile
+from fastapi.responses import FileResponse, RedirectResponse
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 
@@ -30,6 +31,34 @@ def _existing(db: Db, session_id: uuid.UUID, seq: int) -> UtteranceRow | None:
     return db.scalar(
         select(UtteranceRow).where(UtteranceRow.session_id == session_id, UtteranceRow.seq == seq)
     )
+
+
+@router.get(
+    "/sessions/{session_id}/utterances/{utterance_id}/audio",
+    response_class=Response,
+    responses={
+        200: {"description": "Recording from local storage"},
+        307: {"description": "S3 URL"},
+    },
+)
+def play_utterance(
+    session_id: uuid.UUID, utterance_id: uuid.UUID, db: Db, store: AudioStoreDep
+) -> Response:
+    row = db.scalar(
+        select(UtteranceRow).where(
+            UtteranceRow.session_id == session_id, UtteranceRow.id == utterance_id
+        )
+    )
+    if row is None or row.asr_status == "pending" or row.error_code == "storage_failed":
+        raise AppError("audio_not_found", "Không tìm thấy bản ghi âm.", 404)
+    try:
+        source = store.playback(row.audio_key)
+    except FileNotFoundError:
+        raise AppError("audio_not_found", "Không tìm thấy bản ghi âm.", 404) from None
+    headers = {"Cache-Control": "private, no-store"}
+    if isinstance(source, str):
+        return RedirectResponse(source, headers=headers)
+    return FileResponse(source, media_type=row.mime, headers=headers)
 
 
 @router.post("/sessions/{session_id}/utterances", status_code=201, response_model=UtteranceOut)
