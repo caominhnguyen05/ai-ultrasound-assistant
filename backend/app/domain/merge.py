@@ -157,8 +157,9 @@ def _flag_newer_rejections(
     rejected: Sequence[RejectedCandidate],
     seq_by_utterance: Mapping[str, int],
 ) -> None:
-    """D64: a dictated field whose evidence is older than a rejected candidate for the same
-    field gets the warning `newer_value_rejected`; otherwise the warning is removed."""
+    """D64: a dictated field whose evidence is not newer than a rejected candidate for the same
+    field (same or later utterance) gets the warning `newer_value_rejected`; otherwise the
+    warning is removed."""
     newest_rejected: dict[str, int] = {}
     for item in rejected:
         seq = seq_by_utterance.get(item.utterance_id)
@@ -170,7 +171,8 @@ def _flag_newer_rejections(
         field.warnings = [w for w in field.warnings if w != NEWER_REJECTED]
         evidence_seqs = [seq_by_utterance.get(e.utterance_id) for e in field.evidence]
         known = [s for s in evidence_seqs if s is not None]
-        if known and newest_rejected.get(key, 0) > max(known):
+        # extended 2026-12-20: a rejection in the same utterance as the evidence also counts
+        if known and newest_rejected.get(key, 0) >= max(known):
             field.warnings.append(NEWER_REJECTED)
 
 

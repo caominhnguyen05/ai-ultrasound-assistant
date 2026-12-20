@@ -293,6 +293,12 @@ def test_nearest_name_of_another_field_rejects_when_names_are_not_listed_togethe
 def test_not_assessed_with_a_value_is_schema():
     text = "Nhịp tim 70 lần/phút"
     assert reason(c("heart_rate", 70, text, not_assessed=True), text) == RejectReason.schema
-    text = "Van hai lá hở nhẹ"
-    cand = c("mitral_valve", None, text, options=["regurgitation"], not_assessed=True)
-    assert reason(cand, text) == RejectReason.schema
+
+
+def test_not_assessed_with_extra_option_keeps_not_assessed():
+    # user decision 2026-12-20: options/text next to not_assessed are dropped, not rejected
+    text = "Màng ngoài tim không đánh giá."
+    cand = c("pericardium_other", None, text, options=["no_abnormality"], text="không đánh giá",
+             not_assessed=True)  # fmt: skip
+    item = run([cand], text).accepted[0]
+    assert (item.value, item.status, item.detail) == (None, "not_assessed", None)
