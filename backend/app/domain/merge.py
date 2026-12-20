@@ -183,8 +183,12 @@ def rebuild_report(
             if registry.get(item.field) is not None:
                 rank = (result.seq, _position(result, item))
                 ranked.setdefault(item.field, []).append((rank, item))
-    for items in ranked.values():
+    for key, items in ranked.items():
         items.sort(key=lambda x: x[0])
+        # User rule 2026-12-20: "not assessed" never replaces a value the report already has.
+        # It applies only when the field has no recorded or uncertain value in any included result.
+        if any(item.status != "not_assessed" for _, item in items):
+            ranked[key] = [(r, item) for r, item in items if item.status != "not_assessed"]
     for key in list(dict.fromkeys([*out.fields, *ranked])):
         existing = out.fields.get(key)
         if existing is not None and existing.source in ("manual", "default"):

@@ -293,3 +293,57 @@ def test_rejection_in_the_same_utterance_flags_the_field():
     )  # fmt: skip
     f = rebuild(base_state(), [res("u1", 1, text, [item], [bad])]).fields
     assert f["tricuspid_pulmonary_valve"].warnings == ["newer_value_rejected"]
+
+
+def _na(field, quote, uid):
+    return AcceptedValue(field, None, None, quote, uid, status="not_assessed")
+
+
+def test_not_assessed_never_replaces_a_dictated_value():
+    # user rule 2026-12-20: if the report already has a value, "not assessed" does nothing
+    results = [
+        res("u3", 3, "LVIDd 46,5 mm", [acc("lvidd", 46.5, "LVIDd 46,5 mm", "u3")]),
+        res("u5", 5, "không có chỉ số nào", [_na("lvidd", "không có chỉ số nào", "u5")]),
+    ]
+    f = rebuild(base_state(), results).fields["lvidd"]
+    assert (f.value, f.status, f.warnings) == (46.5, "recorded", [])
+    assert [e.utterance_id for e in f.evidence] == ["u3"]
+
+
+def test_not_assessed_does_not_replace_an_uncertain_value_or_an_option():
+    results = [
+        res("u1", 1, "LVIDd 48", [AcceptedValue("lvidd", 48, "mm", "LVIDd 48", "u1",
+                                                status="uncertain", warnings=("unit_missing",))]),
+        res("u2", 2, "Màng ngoài tim bình thường",
+            [opt("pericardium_other", "no_abnormality", "bình thường")]),
+        res("u3", 3, "không đánh giá", [_na("lvidd", "không đánh giá", "u3"),
+                                        _na("pericardium_other", "không đánh giá", "u3")]),
+    ]  # fmt: skip
+    f = rebuild(base_state(), results).fields
+    assert (f["lvidd"].status, f["lvidd"].value) == ("uncertain", 48)
+    assert (f["pericardium_other"].status, f["pericardium_other"].value) == (
+        "recorded",
+        "no_abnormality",
+    )
+
+
+def test_not_assessed_still_applies_when_the_field_has_no_value():
+    results = [
+        res(
+            "u1",
+            1,
+            "Màng ngoài tim không đánh giá",
+            [_na("pericardium_other", "không đánh giá", "u1")],
+        )
+    ]
+    f = rebuild(base_state(), results).fields["pericardium_other"]
+    assert (f.status, f.value, f.source) == ("not_assessed", None, "dictation")
+
+
+def test_value_after_not_assessed_wins():
+    results = [
+        res("u1", 1, "không đánh giá", [_na("lvidd", "không đánh giá", "u1")]),
+        res("u2", 2, "LVIDd 50 mm", [acc("lvidd", 50, "LVIDd 50 mm", "u2")]),
+    ]
+    f = rebuild(base_state(), results).fields["lvidd"]
+    assert (f.status, f.value, f.warnings) == ("recorded", 50, [])

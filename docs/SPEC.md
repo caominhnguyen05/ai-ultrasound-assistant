@@ -159,6 +159,7 @@ Stored text is the utterance's own characters; conclusions get a capital first l
 - **Rebuild (D69):** per field the accepted value from the utterance with the highest seq wins; within one utterance the value whose quote appears later in the transcript wins ("EF 60%, à nhầm, EF 58%" → 58).
 - Manual and confirmed default fields keep their value; a differing dictated candidate sets `conflict`.
 - Multiple distinct dictated values for one field → the latest wins and the field gets the info warning `earlier_value_differs`; not a conflict, does not block finalize (D74).
+- `not_assessed` never replaces a value the report already has: it applies only when the field has no recorded or uncertain value in any included result (user rule 2026-12-20). A later value replaces an earlier `not_assessed`.
 - Per type (D75): within one utterance set candidates are united; enum candidates that disagree give the later option as `uncertain`; conclusions accumulate across included utterances in order without duplicates.
 - Same value from a new candidate → evidence updated.
 - **Value retention (D44, revised by D69):** stored results persist, so a dictated value stays while its utterance is included; it returns to `unrecorded` only when no included utterance supports it. `not_reconfirmed` is no longer produced.
