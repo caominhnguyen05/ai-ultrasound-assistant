@@ -42,12 +42,6 @@ BROWSER_CHECK = [
 ]
 
 
-@pytest.mark.xfail(
-    reason="Known gap (2026-12-19): with all utterances in one call the LLM omits EF 32 from "
-    "utterance 5 in 3/3 runs, with prompt extract_v1 and with a stronger 'every utterance' "
-    "variant. Fix by extracting per utterance (S1-fixes plan, F3 fallback).",
-    strict=False,
-)
 @pytest.mark.parametrize("run", [1, 2, 3])
 def test_every_utterance_with_a_measurement_yields_accepted_values(run):
     from app.ai.guardrails import apply_guardrails
@@ -59,9 +53,12 @@ def test_every_utterance_with_a_measurement_yields_accepted_values(run):
         UtteranceInput(id=f"u{i + 1}", seq=i + 1, text=text)
         for i, (text, _) in enumerate(BROWSER_CHECK)
     ]
-    out = ex.extract(inputs, registry)
-    result = apply_guardrails(out.candidates, {u.id: u.text for u in inputs}, registry)
-    got = {(a.utterance_id, a.field, int(a.value)) for a in result.accepted}
+    # D65: one call per utterance, guardrails on that utterance only (as the service does).
+    got = set()
+    for u in inputs:
+        out = ex.extract([u], registry)
+        result = apply_guardrails(out.candidates, {u.id: u.text}, registry)
+        got |= {(a.utterance_id, a.field, int(a.value)) for a in result.accepted}
     missing = [
         (f"u{i + 1}", field, value)
         for i, (_, expected) in enumerate(BROWSER_CHECK)
