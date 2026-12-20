@@ -3,6 +3,7 @@ from collections.abc import Mapping, Sequence
 
 from app.ai.guardrails import AcceptedValue, RejectedCandidate
 from app.domain.report import Evidence, FieldValue, ReportState
+from app.domain.utterance_result import UtteranceResult
 
 _NUMBER = re.compile(r"\d+(?:[.,]\d+)?")
 
@@ -69,3 +70,43 @@ def merge_accepted(
         )
     _flag_newer_rejections(result, rejected, seq_by_utterance)
     return result
+
+
+def _norm(text: str) -> str:
+    return " ".join(text.casefold().split())
+
+
+def _position(result: UtteranceResult, quote: str) -> int:
+    return max(_norm(result.text).find(_norm(quote)), 0)
+
+
+def rebuild_report(state: ReportState, results: Sequence[UtteranceResult]) -> ReportState:
+    """D65: rebuild dictated fields from the stored results of the included utterances.
+    Per field the accepted value with the highest (seq, quote position) wins. Dictated fields
+    with no supporting result return to unrecorded. Manual and default fields are untouched."""
+    out = state.model_copy(deep=True)
+    winners: dict[str, tuple[tuple[int, int], AcceptedValue]] = {}
+    for result in results:
+        for item in result.accepted:
+            rank = (result.seq, _position(result, item.quote))
+            current = winners.get(item.field)
+            if current is None or rank >= current[0]:
+                winners[item.field] = (rank, item)
+    for key, existing in list(out.fields.items()):
+        if existing.source in ("manual", "default"):
+            continue
+        if key in winners:
+            item = winners[key][1]
+            out.fields[key] = FieldValue(
+                value=item.value,
+                unit=item.unit,
+                original=_spoken_number(item.quote, item.value),
+                status="recorded",
+                source="dictation",
+                evidence=[Evidence(utterance_id=item.utterance_id, quote=item.quote)],
+            )
+        elif existing.source == "dictation":
+            out.fields[key] = FieldValue()
+    seqs = {r.utterance_id: r.seq for r in results}
+    _flag_newer_rejections(out, [x for r in results for x in r.rejected], seqs)
+    return out

@@ -1,0 +1,34 @@
+"""Guardrail-checked extraction result of one utterance (D65), stored as JSON on the utterance."""
+
+from dataclasses import asdict, dataclass
+
+from app.ai.guardrails import AcceptedValue, RejectedCandidate, RejectReason
+
+
+@dataclass(frozen=True)
+class UtteranceResult:
+    utterance_id: str
+    seq: int
+    text: str
+    accepted: list[AcceptedValue]
+    rejected: list[RejectedCandidate]
+
+
+def result_to_json(accepted: list[AcceptedValue], rejected: list[RejectedCandidate]) -> dict:
+    return {
+        "accepted": [asdict(a) for a in accepted],
+        "rejected": [{**asdict(r), "reason": r.reason.value} for r in rejected],
+    }
+
+
+def result_from_json(data: dict, *, utterance_id: str, seq: int, text: str) -> UtteranceResult:
+    return UtteranceResult(
+        utterance_id=utterance_id,
+        seq=seq,
+        text=text,
+        accepted=[AcceptedValue(**a) for a in data.get("accepted", [])],
+        rejected=[
+            RejectedCandidate(**{**r, "reason": RejectReason(r["reason"])})
+            for r in data.get("rejected", [])
+        ],
+    )
