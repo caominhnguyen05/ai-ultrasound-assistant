@@ -1,0 +1,29 @@
+{
+  "heart_rate": 96,
+  "lvidd": 61,
+  "lvids": 50,
+  "lvef": 28,
+  "fs": 18,
+  "la": 48,
+  "ao": 33,
+  "rv": 29,
+  "pasp": 55,
+  "modalities": [
+    "2D",
+    "Doppler"
+  ],
+  "image_quality": "limited",
+  "lv_contractility": "severe",
+  "aortic_valve": [
+    "regurgitation",
+    "stenosis"
+  ],
+  "mitral_valve": [
+    "regurgitation"
+  ],
+  "pericardium_other": "not_assessed",
+  "chambers": true,
+  "tricuspid_pulmonary_valve": true,
+  "recommendations": true,
+  "conclusions": true
+}

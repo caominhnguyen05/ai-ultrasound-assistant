@@ -46,6 +46,8 @@ def _matches(expected: object, f: FieldValue) -> bool:
         return len(f.value) == expected  # conclusions: expected count
     if isinstance(expected, int | float):
         return isinstance(f.value, int | float) and float(f.value) == float(expected)
+    if isinstance(expected, list) and isinstance(f.value, list):
+        return sorted(f.value) == sorted(expected)  # option sets are unordered
     return f.value == expected
 
 
