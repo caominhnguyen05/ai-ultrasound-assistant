@@ -39,7 +39,7 @@ fields:
     section: II
     type: number
     unit: lần/phút
-    unit_aliases: [lần/phút]
+    unit_aliases: [lần/phút, lần trên 1 phút, lần trên phút, lần một phút, lần / phút, nhịp/phút]
     range: [30, 220]
 
   # Section III — measurements
