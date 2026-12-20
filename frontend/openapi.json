@@ -21,6 +21,56 @@
         }
       }
     },
+    "/api/sessions/{session_id}/report": {
+      "patch": {
+        "summary": "Patch Report",
+        "operationId": "patch_report_api_sessions__session_id__report_patch",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Session Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReportPatch"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/sessions": {
       "get": {
         "summary": "List Sessions",
@@ -215,6 +265,116 @@
         }
       }
     },
+    "/api/sessions/{session_id}/utterances/{utterance_id}": {
+      "patch": {
+        "summary": "Set Inclusion",
+        "operationId": "set_inclusion_api_sessions__session_id__utterances__utterance_id__patch",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Session Id"
+            }
+          },
+          {
+            "name": "utterance_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Utterance Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InclusionRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionDetail"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/sessions/{session_id}/utterances/{utterance_id}/retry": {
+      "post": {
+        "summary": "Retry Asr",
+        "operationId": "retry_asr_api_sessions__session_id__utterances__utterance_id__retry_post",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Session Id"
+            }
+          },
+          {
+            "name": "utterance_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Utterance Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UtteranceOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/sessions/{session_id}/extract": {
       "post": {
         "summary": "Extract",
@@ -258,6 +418,129 @@
   },
   "components": {
     "schemas": {
+      "Alternative": {
+        "properties": {
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          },
+          "unit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit"
+          },
+          "original": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Original"
+          },
+          "detail": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Detail"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "unrecorded",
+              "recorded",
+              "uncertain",
+              "not_assessed"
+            ],
+            "title": "Status",
+            "default": "unrecorded"
+          },
+          "source": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "dictation",
+                  "manual",
+                  "default"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source"
+          },
+          "evidence": {
+            "items": {
+              "$ref": "#/components/schemas/Evidence"
+            },
+            "type": "array",
+            "title": "Evidence"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Warnings"
+          }
+        },
+        "type": "object",
+        "title": "Alternative"
+      },
+      "BlankChange": {
+        "properties": {
+          "op": {
+            "type": "string",
+            "enum": [
+              "clear",
+              "not_assessed"
+            ],
+            "title": "Op"
+          },
+          "field": {
+            "type": "string",
+            "title": "Field"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "op",
+          "field"
+        ],
+        "title": "BlankChange"
+      },
       "Body_upload_utterance_api_sessions__session_id__utterances_post": {
         "properties": {
           "seq": {
@@ -418,16 +701,40 @@
             "type": "array",
             "title": "Evidence"
           },
-          "conflict": {
-            "type": "null",
-            "title": "Conflict"
-          },
           "warnings": {
             "items": {
               "type": "string"
             },
             "type": "array",
             "title": "Warnings"
+          },
+          "conflict": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/Alternative"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Conflict"
+          },
+          "reviewed": {
+            "items": {
+              "$ref": "#/components/schemas/Evidence"
+            },
+            "type": "array",
+            "title": "Reviewed"
+          },
+          "reviewed_rejections": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Reviewed Rejections"
           }
         },
         "type": "object",
@@ -445,6 +752,26 @@
         },
         "type": "object",
         "title": "HTTPValidationError"
+      },
+      "InclusionRequest": {
+        "properties": {
+          "expected_version": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Expected Version"
+          },
+          "included": {
+            "type": "boolean",
+            "title": "Included"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "expected_version",
+          "included"
+        ],
+        "title": "InclusionRequest"
       },
       "NewSessionRequest": {
         "properties": {
@@ -629,6 +956,43 @@
         ],
         "title": "ReportOut"
       },
+      "ReportPatch": {
+        "properties": {
+          "expected_version": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Expected Version"
+          },
+          "changes": {
+            "items": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/TextChange"
+                },
+                {
+                  "$ref": "#/components/schemas/SetChange"
+                },
+                {
+                  "$ref": "#/components/schemas/BlankChange"
+                },
+                {
+                  "$ref": "#/components/schemas/Resolution"
+                }
+              ]
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Changes"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "expected_version",
+          "changes"
+        ],
+        "title": "ReportPatch"
+      },
       "ReportState": {
         "properties": {
           "section_i": {
@@ -645,6 +1009,13 @@
             },
             "type": "object",
             "title": "Fields"
+          },
+          "notes": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Notes"
           }
         },
         "type": "object",
@@ -654,6 +1025,35 @@
           "fields"
         ],
         "title": "ReportState"
+      },
+      "Resolution": {
+        "properties": {
+          "op": {
+            "type": "string",
+            "const": "resolve",
+            "title": "Op"
+          },
+          "field": {
+            "type": "string",
+            "title": "Field"
+          },
+          "choice": {
+            "type": "string",
+            "enum": [
+              "keep_manual",
+              "use_dictation"
+            ],
+            "title": "Choice"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "op",
+          "field",
+          "choice"
+        ],
+        "title": "Resolution"
       },
       "SectionI": {
         "properties": {
@@ -818,6 +1218,101 @@
           "exam_date"
         ],
         "title": "SessionSummary"
+      },
+      "SetChange": {
+        "properties": {
+          "op": {
+            "type": "string",
+            "const": "set",
+            "title": "Op"
+          },
+          "field": {
+            "type": "string",
+            "title": "Field"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ],
+            "title": "Value"
+          },
+          "unit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit"
+          },
+          "detail": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Detail"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "op",
+          "field",
+          "value"
+        ],
+        "title": "SetChange"
+      },
+      "TextChange": {
+        "properties": {
+          "op": {
+            "type": "string",
+            "enum": [
+              "patient",
+              "note"
+            ],
+            "title": "Op"
+          },
+          "field": {
+            "type": "string",
+            "title": "Field"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "op",
+          "field",
+          "value"
+        ],
+        "title": "TextChange"
       },
       "UtteranceOut": {
         "properties": {

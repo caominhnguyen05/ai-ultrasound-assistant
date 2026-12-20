@@ -6,7 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.orm import sessionmaker
 
 from app.ai.factory import build_asr, build_extractor
-from app.api.routes import extraction, health, sessions, utterances
+from app.api.routes import extraction, health, reports, sessions, utterances
 from app.core.config import Settings, get_settings
 from app.core.errors import register_error_handlers
 from app.core.logging import configure_logging, install_request_logging
@@ -45,6 +45,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     )
     register_error_handlers(app)
     app.include_router(health.router, prefix="/api")
+    app.include_router(reports.router, prefix="/api")
     app.include_router(sessions.router, prefix="/api")
     app.include_router(utterances.router, prefix="/api")
     app.include_router(extraction.router, prefix="/api")

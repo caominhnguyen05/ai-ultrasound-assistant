@@ -6,7 +6,7 @@ from dataclasses import dataclass
 
 from app.ai.guardrails import AcceptedValue, RejectedCandidate
 from app.domain.fields import FieldDef, Registry
-from app.domain.report import Evidence, FieldValue, ReportState
+from app.domain.report import Alternative, Evidence, FieldValue, ReportState
 from app.domain.utterance_result import UtteranceResult
 
 _NUMBER = re.compile(r"\d+(?:[.,]\d+)?")
@@ -130,17 +130,23 @@ def _numeric(field: FieldValue | None) -> float | None:
     return float(field.value) if isinstance(field.value, int | float) else None
 
 
-def _add_value_warnings(state: ReportState, registry: Registry) -> None:
+def refresh_value_warnings(state: ReportState, registry: Registry) -> None:
     for key, field in state.fields.items():
+        field.warnings = [w for w in field.warnings if w not in (RANGE, FS_MISMATCH)]
         definition = registry.get(key)
         value = _numeric(field)
-        if field.source != "dictation" or definition is None or value is None:
+        if field.source not in ("dictation", "manual") or definition is None or value is None:
             continue
         if definition.range and not definition.range[0] <= value <= definition.range[1]:
             field.warnings.append(RANGE)  # D34: warning only
     fs, lvidd, lvids = (state.fields.get(k) for k in ("fs", "lvidd", "lvids"))
     fs_value, d, s = _numeric(fs), _numeric(lvidd), _numeric(lvids)
-    if fs is not None and fs.source == "dictation" and None not in (fs_value, d, s) and d:
+    if (
+        fs is not None
+        and fs.source in ("dictation", "manual")
+        and None not in (fs_value, d, s)
+        and d
+    ):
         computed = (d - s) / d * 100  # type: ignore[operator]
         if abs(fs_value - computed) > FS_TOLERANCE_PCT:  # type: ignore[operator]
             fs.warnings.append(FS_MISMATCH)  # D33: informational, FS is never derived
@@ -168,11 +174,24 @@ def _flag_newer_rejections(
             field.warnings.append(NEWER_REJECTED)
 
 
+def _differs(definition: FieldDef, current: FieldValue, proposed: FieldValue) -> bool:
+    def normalized(item: FieldValue):
+        value = item.value
+        if isinstance(value, list):
+            parts = [_norm(s) for s in value]
+            value = sorted(parts) if definition.type == "set" else parts
+        elif isinstance(value, str):
+            value = _norm(value)
+        return value, item.status, item.unit, _norm(item.detail or "")
+
+    return normalized(current) != normalized(proposed)
+
+
 def rebuild_report(
     state: ReportState, results: Sequence[UtteranceResult], registry: Registry
 ) -> ReportState:
     """D69: rebuild dictated fields from the stored results of the included utterances, with
-    the per-type rules of D74/D75. Manual and default fields are untouched; dictated fields
+    the per-type rules of D74/D75. Manual and default values stay protected. Dictated fields
     with no supporting result return to unrecorded."""
     out = state.model_copy(deep=True)
     ranked: dict[str, list[tuple[Rank, AcceptedValue]]] = {}
@@ -185,18 +204,27 @@ def rebuild_report(
         items.sort(key=lambda x: x[0])
     for key in list(dict.fromkeys([*out.fields, *ranked])):
         existing = out.fields.get(key)
-        if existing is not None and existing.source in ("manual", "default"):
-            continue
         definition = registry.get(key)
+        suggested = None
         if key in ranked and definition is not None:
-            out.fields[key] = (
+            suggested = (
                 _list(ranked[key])
                 if definition.type == "list"
                 else _single(definition, ranked[key])
             )
+        if existing is not None and existing.source in ("manual", "default"):
+            existing.conflict = None
+            if suggested and definition:
+                reviewed = {e.utterance_id for e in existing.reviewed}
+                if any(e.utterance_id not in reviewed for e in suggested.evidence) and _differs(
+                    definition, existing, suggested
+                ):
+                    existing.conflict = [Alternative.model_validate(suggested.model_dump())]
+        elif suggested:
+            out.fields[key] = suggested
         elif existing is not None and existing.source == "dictation":
             out.fields[key] = FieldValue()
-    _add_value_warnings(out, registry)
+    refresh_value_warnings(out, registry)
     seqs = {r.utterance_id: r.seq for r in results}
     _flag_newer_rejections(out, [x for r in results for x in r.rejected], seqs)
     return out
