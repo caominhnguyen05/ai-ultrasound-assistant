@@ -27,13 +27,14 @@ const seqs = { u1: 1 };
 const noop = vi.fn();
 
 it("shows unrecorded fields as a dash with the chip", () => {
-  render(<ReportPanel report={empty} rejected={[]} stale={false} seqById={seqs} onRetry={noop} />);
+  render(<ReportPanel report={empty} rejected={[]} stale={false} seqById={seqs} onRetry={noop} onPlay={noop} />);
   expect(screen.getAllByText("Chưa ghi nhận")).toHaveLength(3);
   expect(screen.getByText("Đường kính thất trái cuối tâm trương")).toBeInTheDocument();
   expect(screen.getByText("Phân suất tống máu thất trái")).toBeInTheDocument();
 });
 
-it("shows a recorded value with unit, chip and evidence", () => {
+it("shows a measurement row and opens the matching evidence", () => {
+  const onPlay = vi.fn();
   const r = report({
     lvidd: field({
       value: 48,
@@ -45,11 +46,14 @@ it("shows a recorded value with unit, chip and evidence", () => {
     lvids: field(),
     lvef: field(),
   });
-  render(<ReportPanel report={r} rejected={[]} stale={false} seqById={seqs} onRetry={noop} />);
+  render(<ReportPanel report={r} rejected={[]} stale={false} seqById={seqs} onRetry={noop} onPlay={onPlay} />);
   expect(screen.getByText("48 mm")).toBeInTheDocument();
   expect(screen.getByText("Đã ghi nhận")).toBeInTheDocument();
-  expect(screen.getByText(/“LVIDd 48 mm”/)).toBeInTheDocument();
-  expect(screen.getByText(/Lượt nói #1/)).toBeInTheDocument();
+  expect(screen.getByRole("table", { name: /Các thông số siêu âm tim/ })).toBeInTheDocument();
+  expect(screen.getByRole("link", { name: "III. Thông số" })).toHaveAttribute("href", "#report-III");
+  expect(screen.getByRole("heading", { name: "VI. Xác nhận" })).toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", { name: /Nghe lượt #1.*LVIDd 48 mm/ }));
+  expect(onPlay).toHaveBeenCalledWith({ utteranceId: "u1", quote: "LVIDd 48 mm" });
 });
 
 it("lists rejected values with a Vietnamese reason", () => {
@@ -62,6 +66,7 @@ it("lists rejected values with a Vietnamese reason", () => {
       stale={false}
       seqById={seqs}
       onRetry={noop}
+      onPlay={noop}
     />,
   );
   expect(screen.getByText("Giá trị bị loại")).toBeInTheDocument();
@@ -70,7 +75,7 @@ it("lists rejected values with a Vietnamese reason", () => {
 
 it("shows the stale banner and retries", () => {
   const onRetry = vi.fn();
-  render(<ReportPanel report={empty} rejected={[]} stale seqById={seqs} onRetry={onRetry} />);
+  render(<ReportPanel report={empty} rejected={[]} stale seqById={seqs} onRetry={onRetry} onPlay={noop} />);
   expect(screen.getByText("Báo cáo chưa cập nhật lượt nói mới nhất")).toBeInTheDocument();
   fireEvent.click(screen.getByRole("button", { name: "Thử lại" }));
   expect(onRetry).toHaveBeenCalledTimes(1);
@@ -78,7 +83,7 @@ it("shows the stale banner and retries", () => {
 
 it("shows an updating status and marks the fields busy while the report refreshes", () => {
   render(
-    <ReportPanel report={empty} rejected={[]} stale={false} busy seqById={seqs} onRetry={noop} />,
+    <ReportPanel report={empty} rejected={[]} stale={false} busy seqById={seqs} onRetry={noop} onPlay={noop} />,
   );
   expect(screen.getByRole("status")).toHaveTextContent("Đang cập nhật báo cáo…");
   expect(screen.getByTestId("report-fields")).toHaveAttribute("aria-busy", "true");
@@ -86,7 +91,7 @@ it("shows an updating status and marks the fields busy while the report refreshe
 });
 
 it("shows no updating status when idle", () => {
-  render(<ReportPanel report={empty} rejected={[]} stale={false} seqById={seqs} onRetry={noop} />);
+  render(<ReportPanel report={empty} rejected={[]} stale={false} seqById={seqs} onRetry={noop} onPlay={noop} />);
   expect(screen.queryByRole("status")).toBeNull();
   expect(screen.getByTestId("report-fields")).toHaveAttribute("aria-busy", "false");
 });
@@ -113,6 +118,7 @@ it("flags a field whose newer value was rejected", () => {
       stale={false}
       seqById={{ u1: 1, u2: 2 }}
       onRetry={noop}
+      onPlay={noop}
     />,
   );
   expect(screen.getByText("Cần kiểm tra")).toBeInTheDocument();
@@ -130,6 +136,7 @@ it("shows which utterance each rejected value came from", () => {
       stale={false}
       seqById={{ u1: 1, u2: 2 }}
       onRetry={noop}
+      onPlay={noop}
     />,
   );
   expect(screen.getByText(/Lượt #2 — .*: 30/)).toBeInTheDocument();

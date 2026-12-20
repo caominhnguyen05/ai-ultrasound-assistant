@@ -5,11 +5,15 @@ import boto3
 
 from app.core.config import Settings
 
+AUDIO_URL_TTL_SECONDS = 300
+
 
 class AudioStore(Protocol):
     def put(self, key: str, data: bytes, content_type: str) -> None: ...
 
     def delete(self, key: str) -> None: ...
+
+    def playback(self, key: str) -> Path | str: ...
 
 
 class LocalAudioStore:
@@ -30,6 +34,12 @@ class LocalAudioStore:
     def delete(self, key: str) -> None:
         self._path(key).unlink(missing_ok=True)
 
+    def playback(self, key: str) -> Path:
+        path = self._path(key)
+        if not path.is_file():
+            raise FileNotFoundError
+        return path
+
 
 class S3AudioStore:
     def __init__(self, bucket: str, region: str, client=None) -> None:
@@ -41,6 +51,17 @@ class S3AudioStore:
 
     def delete(self, key: str) -> None:
         self._client.delete_object(Bucket=self._bucket, Key=key)
+
+    def playback(self, key: str) -> str:
+        return self._client.generate_presigned_url(
+            "get_object",
+            Params={
+                "Bucket": self._bucket,
+                "Key": key,
+                "ResponseCacheControl": "private, no-store",
+            },
+            ExpiresIn=AUDIO_URL_TTL_SECONDS,
+        )
 
 
 def build_audio_store(settings: Settings) -> AudioStore:

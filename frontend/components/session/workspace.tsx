@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 
 import { ReportPanel } from "@/components/report-form/report-panel";
 import { RecorderPanel } from "@/components/recorder/recorder-panel";
-import { UtteranceList } from "@/components/utterances/utterance-list";
+import { UtteranceList, type PlaybackSelection } from "@/components/utterances/utterance-list";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -69,15 +69,19 @@ export function Workspace({ sessionId }: { sessionId: string }) {
     );
   }
 
-  return <ReadyWorkspace session={load.session} />;
+  return <ReadyWorkspace key={load.session.id} session={load.session} />;
 }
 
 function ReadyWorkspace({ session }: { session: SessionDetail }) {
   const flow = useDictationFlow(session);
-  const { section_i, exam_date } = session.report.state;
+  const [playback, setPlayback] = useState<(PlaybackSelection & { request: number }) | null>(null);
+  const { section_i, exam_date } = flow.report.state;
   const seqById = Object.fromEntries(
     flow.rows.flatMap((r) => (r.utterance ? [[r.utterance.id, r.seq] as const] : [])),
   );
+  function playEvidence(selection: PlaybackSelection) {
+    setPlayback((current) => ({ ...selection, request: (current?.request ?? 0) + 1 }));
+  }
   return (
     <div className="mx-auto flex w-full max-w-7xl flex-col gap-4 px-4 py-6">
       <header className="flex flex-wrap items-baseline gap-x-6 gap-y-1">
@@ -87,14 +91,15 @@ function ReadyWorkspace({ session }: { session: SessionDetail }) {
           Ngày thực hiện: {formatDate(exam_date)}
         </span>
       </header>
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
         <Card className="min-w-0 self-start gap-0">
           <RecorderPanel onRecorded={flow.onRecorded} stage={flow.stage} />
           <CardContent>
-            <UtteranceList rows={flow.rows} onRetryUpload={flow.retryUpload} />
+            <UtteranceList rows={flow.rows} sessionId={session.id} playback={playback}
+              onPlay={playEvidence} onRetryUpload={flow.retryUpload} />
           </CardContent>
         </Card>
-        <Card>
+        <Card className="min-w-0">
           <CardHeader>
             <CardTitle>Báo cáo</CardTitle>
           </CardHeader>
@@ -105,6 +110,7 @@ function ReadyWorkspace({ session }: { session: SessionDetail }) {
               stale={flow.reportStale}
               busy={flow.stage !== "idle"}
               seqById={seqById}
+              onPlay={playEvidence}
               onRetry={flow.retryExtraction}
             />
           </CardContent>

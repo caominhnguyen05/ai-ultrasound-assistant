@@ -45,9 +45,9 @@ Status: `NOT STARTED` | `IN PROGRESS` | `BLOCKED` | `DONE`. Mark `DONE` only aft
 | S2-AI3 | AI | Guardrails v2 | NOT STARTED |
 | S2-AI4 | AI | Evaluation script | NOT STARTED |
 | S2-BE1 | BE | Full report model + merge v2 + warnings | NOT STARTED |
-| S2-BE2 | BE | Wire v2 extraction + audio URL + no-speech | NOT STARTED |
-| S2-UI1 | UI | Full report form (read-only) | NOT STARTED |
-| S2-UI2 | UI | Evidence playback + rejected-values notice | NOT STARTED |
+| S2-BE2 | BE | Wire v2 extraction + audio URL + no-speech | IN PROGRESS — audio route implemented; v2 extraction remains |
+| S2-UI1 | UI | Full report form (read-only) | IN PROGRESS — Sections I–VI, compact measurements and narrative layout implemented; full registry and fixture review remain |
+| S2-UI2 | UI | Evidence playback + rejected-values notice | IN PROGRESS — field-to-recording playback and transcript highlighting implemented; include in the full S2 fixture check |
 | S2-QA1 | QA | Full fixtures on production | NOT STARTED |
 
 ## S3 — Doctor corrections

@@ -19,9 +19,10 @@ const u = (over: Partial<UtteranceOut>): UtteranceOut =>
     ...over,
   }) as UtteranceOut;
 const row = (seq: number, utterance: UtteranceOut): UtteranceRow => ({ seq, state: "done", utterance });
+const props = { sessionId: "s1", playback: null, onPlay: vi.fn() };
 
 it("shows the transcript and status", () => {
-  render(<UtteranceList rows={[row(1, u({}))]} onRetryUpload={vi.fn()} />);
+  render(<UtteranceList {...props} rows={[row(1, u({}))]} onRetryUpload={vi.fn()} />);
   expect(screen.getByText("LVIDd 48 mm")).toBeInTheDocument();
   expect(screen.getByText("#1")).toBeInTheDocument();
   expect(screen.getByText("Đã nhận dạng")).toBeInTheDocument();
@@ -29,13 +30,13 @@ it("shows the transcript and status", () => {
 
 it("keeps each transcript independently collapsible when new recordings arrive", () => {
   const first = row(1, u({ duration_ms: 12300 }));
-  const { rerender } = render(<UtteranceList rows={[first]} onRetryUpload={vi.fn()} />);
+  const { rerender } = render(<UtteranceList {...props} rows={[first]} onRetryUpload={vi.fn()} />);
   expect(screen.getByText("00:12")).toBeVisible();
   const button = screen.getByRole("button", { name: "Thu gọn bản chép lời lượt #1" });
   fireEvent.click(button);
   expect(button).toHaveAttribute("aria-expanded", "false");
   const next = row(2, u({ seq: 2, id: "u2", asr_text: "EF 62%" }));
-  rerender(<UtteranceList rows={[first, next]} onRetryUpload={vi.fn()} />);
+  rerender(<UtteranceList {...props} rows={[first, next]} onRetryUpload={vi.fn()} />);
   expect(screen.getByText("LVIDd 48 mm")).not.toBeVisible();
   expect(screen.getByText("EF 62%")).toBeVisible();
   fireEvent.click(screen.getByRole("button", { name: "Mở bản chép lời lượt #1" }));
@@ -44,7 +45,7 @@ it("keeps each transcript independently collapsible when new recordings arrive",
 
 it("keeps a silence warning visible while its transcript is folded or expanded", () => {
   const silent = row(1, u({ no_speech_flag: true, included: false }));
-  render(<UtteranceList rows={[silent]} onRetryUpload={vi.fn()} />);
+  render(<UtteranceList {...props} rows={[silent]} onRetryUpload={vi.fn()} />);
   expect(screen.getByText("LVIDd 48 mm")).not.toBeVisible();
   expect(screen.getByText("Không đưa vào báo cáo")).toBeVisible();
   fireEvent.click(screen.getByRole("button", { name: "Mở bản chép lời lượt #1" }));
@@ -55,6 +56,7 @@ it("keeps a silence warning visible while its transcript is folded or expanded",
 it("shows the ASR failure without a retry button", () => {
   render(
     <UtteranceList
+      {...props}
       rows={[row(1, u({ asr_status: "failed", asr_text: null, error_code: "asr_failed" }))]}
       onRetryUpload={vi.fn()}
     />,
@@ -66,7 +68,7 @@ it("shows the ASR failure without a retry button", () => {
 
 it("flags probably-silent utterances", () => {
   render(
-    <UtteranceList
+    <UtteranceList {...props}
       rows={[row(1, u({ asr_text: "", no_speech_flag: true, included: false }))]}
       onRetryUpload={vi.fn()}
     />,
@@ -76,20 +78,20 @@ it("flags probably-silent utterances", () => {
 
 it("offers a retry for a failed upload", () => {
   const onRetry = vi.fn();
-  render(<UtteranceList rows={[{ seq: 4, state: "upload_failed" }]} onRetryUpload={onRetry} />);
+  render(<UtteranceList {...props} rows={[{ seq: 4, state: "upload_failed" }]} onRetryUpload={onRetry} />);
   expect(screen.getByText("Không tải lên được lượt ghi âm này.")).toBeInTheDocument();
   fireEvent.click(screen.getByRole("button", { name: "Thử lại" }));
   expect(onRetry).toHaveBeenCalledWith(4);
 });
 
 it("shows an empty state", () => {
-  render(<UtteranceList rows={[]} onRetryUpload={vi.fn()} />);
+  render(<UtteranceList {...props} rows={[]} onRetryUpload={vi.fn()} />);
   expect(screen.getByText("Chưa có lượt ghi âm.")).toBeInTheDocument();
 });
 
 it("is a scrollable container so long sessions stay reachable", () => {
   const rows = Array.from({ length: 8 }, (_, i) => row(i + 1, u({ id: `u${i}`, seq: i + 1 })));
-  render(<UtteranceList rows={rows} onRetryUpload={vi.fn()} />);
+  render(<UtteranceList {...props} rows={rows} onRetryUpload={vi.fn()} />);
   const box = screen.getByTestId("utterance-scroll");
   expect(box.className).toContain("overflow-y-auto");
   expect(box.className).toContain("max-h-");
@@ -97,14 +99,14 @@ it("is a scrollable container so long sessions stay reachable", () => {
 
 it("lists the newest utterance first", () => {
   const rows = [1, 2, 3].map((n) => row(n, u({ id: `u${n}`, seq: n, asr_text: `text ${n}` })));
-  render(<UtteranceList rows={rows} onRetryUpload={vi.fn()} />);
+  render(<UtteranceList {...props} rows={rows} onRetryUpload={vi.fn()} />);
   const labels = screen.getAllByText(/^#\d$/).map((el) => el.textContent);
   expect(labels).toEqual(["#3", "#2", "#1"]);
 });
 
 it("marks only the newest utterance with the Mới nhất tag", () => {
   const rows = [1, 2, 3].map((n) => row(n, u({ id: `u${n}`, seq: n })));
-  render(<UtteranceList rows={rows} onRetryUpload={vi.fn()} />);
+  render(<UtteranceList {...props} rows={rows} onRetryUpload={vi.fn()} />);
   const tags = screen.getAllByText("Mới nhất");
   expect(tags).toHaveLength(1);
   expect(tags[0].closest("li")).toHaveTextContent("#3");
@@ -112,12 +114,31 @@ it("marks only the newest utterance with the Mới nhất tag", () => {
 
 it("scrolls back to the top when a row is added", () => {
   const rows = [row(1, u({}))];
-  const { rerender } = render(<UtteranceList rows={rows} onRetryUpload={vi.fn()} />);
+  const { rerender } = render(<UtteranceList {...props} rows={rows} onRetryUpload={vi.fn()} />);
   const box = screen.getByTestId("utterance-scroll");
   Object.defineProperty(box, "scrollHeight", { configurable: true, value: 900 });
   box.scrollTop = 500;
   rerender(
-    <UtteranceList rows={[...rows, row(2, u({ id: "u2", seq: 2 }))]} onRetryUpload={vi.fn()} />,
+    <UtteranceList {...props} rows={[...rows, row(2, u({ id: "u2", seq: 2 }))]} onRetryUpload={vi.fn()} />,
   );
   expect(box.scrollTop).toBe(0);
+});
+
+it("opens a collapsed transcript and keeps the selected quote in view after a new recording", () => {
+  const first = row(1, u({ asr_text: "Đo được LVIDd   48 mm trong lần này." }));
+  const next = row(2, u({ id: "u2", seq: 2 }));
+  const onRetryUpload = vi.fn();
+  const { rerender } = render(<UtteranceList {...props} rows={[first]} onRetryUpload={onRetryUpload} />);
+  fireEvent.click(screen.getByRole("button", { name: "Thu gọn bản chép lời lượt #1" }));
+  const playback = { utteranceId: "u1", quote: "lvidd 48 mm", request: 1 };
+  rerender(<UtteranceList {...props} rows={[first]} playback={playback} onRetryUpload={onRetryUpload} />);
+  const highlight = screen.getByText(/LVIDd\s+48 mm/);
+  expect(highlight.tagName).toBe("MARK");
+  expect(highlight).toHaveFocus();
+  expect(highlight).toBeVisible();
+  const box = screen.getByTestId("utterance-scroll");
+  box.scrollTop = 150;
+  rerender(<UtteranceList {...props} rows={[first, next]} playback={playback} onRetryUpload={onRetryUpload} />);
+  expect(box.scrollTop).toBe(150);
+  expect(highlight).toHaveFocus();
 });

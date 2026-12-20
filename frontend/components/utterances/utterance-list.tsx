@@ -1,12 +1,25 @@
 "use client";
 
-import { AudioLines, ChevronDown, CircleCheck, MicOff } from "lucide-react";
+import { AudioLines, ChevronDown, CircleCheck, MicOff, Play } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { utteranceAudioUrl } from "@/lib/api/client";
 import { formatElapsed } from "@/lib/format";
 import type { UtteranceRow } from "@/lib/session/use-dictation-flow";
+
+import { RecordingPlayer } from "./recording-player";
+
+export type PlaybackSelection = { utteranceId: string; quote?: string };
+type ActivePlayback = PlaybackSelection & { request: number };
+
+function transcriptMatch(text: string, quote: string) {
+  const tokens = quote.trim().split(/\s+/).filter(Boolean);
+  if (!tokens.length) return null;
+  const pattern = tokens.map((token) => token.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("\\s+");
+  return new RegExp(pattern, "iu").exec(text);
+}
 
 function Status({ row, onRetryUpload }: { row: UtteranceRow; onRetryUpload: (seq: number) => void }) {
   const u = row.utterance;
@@ -52,17 +65,37 @@ function Status({ row, onRetryUpload }: { row: UtteranceRow; onRetryUpload: (seq
 function RecordingRow({
   row,
   newest,
+  sessionId,
+  playback,
+  onPlay,
   onRetryUpload,
 }: {
   row: UtteranceRow;
   newest: boolean;
+  sessionId: string;
+  playback: ActivePlayback | null;
+  onPlay: (selection: PlaybackSelection) => void;
   onRetryUpload: (seq: number) => void;
 }) {
   const id = useId();
-  const [expanded, setExpanded] = useState<boolean>();
+  const rowRef = useRef<HTMLLIElement>(null);
+  const [disclosure, setDisclosure] = useState<{ open: boolean; request?: number }>();
   const u = row.utterance;
   const transcript = u?.asr_status === "done" && u.asr_text?.trim() ? u.asr_text : null;
-  const open = expanded ?? !u?.no_speech_flag;
+  const canPlay = u && u.asr_status !== "pending" && u.error_code !== "storage_failed";
+  const open = disclosure?.request === playback?.request && disclosure
+    ? disclosure.open : Boolean(playback?.quote) || !u?.no_speech_flag;
+  const match = transcript && playback?.quote ? transcriptMatch(transcript, playback.quote) : null;
+  const src = playback ? utteranceAudioUrl(sessionId, playback.utteranceId) : null;
+
+  useEffect(() => {
+    if (!playback) return;
+    const row = rowRef.current;
+    const target = row?.querySelector<HTMLElement>("mark") ?? row;
+    target?.focus({ preventScroll: true });
+    target?.scrollIntoView?.({ block: "nearest" });
+  }, [playback]);
+
   const title = (
     <>
       <AudioLines aria-hidden className="size-4.5" />
@@ -75,7 +108,8 @@ function RecordingRow({
   );
 
   return (
-    <li className="min-w-0 border-b py-2 last:border-0 last:pb-0">
+    <li ref={rowRef} tabIndex={-1}
+      className={`min-w-0 border-b py-2 last:border-0 last:pb-0 ${playback ? "rounded-md bg-muted/60" : ""}`}>
       {transcript ? (
         <Button
           variant="ghost"
@@ -84,7 +118,7 @@ function RecordingRow({
           aria-controls={id}
           aria-describedby={u?.duration_ms != null ? `${id}-duration` : undefined}
           aria-label={`${open ? "Thu gọn" : "Mở"} bản chép lời lượt #${row.seq}`}
-          onClick={() => setExpanded(!open)}
+          onClick={() => setDisclosure({ open: !open, request: playback?.request })}
         >
           {title}
           <ChevronDown
@@ -98,10 +132,34 @@ function RecordingRow({
       <div className="grid gap-2 px-2 pb-2">
         {transcript && (
           <p id={id} hidden={!open} className="text-sm leading-relaxed whitespace-pre-wrap wrap-anywhere">
-            {transcript}
+            {match ? (
+              <>
+                {transcript.slice(0, match.index)}
+                <mark tabIndex={-1} className="rounded-sm bg-amber-200 text-amber-950 dark:bg-amber-800 dark:text-amber-50">
+                  {match[0]}
+                </mark>
+                {transcript.slice(match.index + match[0].length)}
+              </>
+            ) : transcript}
           </p>
         )}
+        {open && playback?.quote && !match && (
+          <blockquote className="border-l-2 border-border pl-2 text-sm wrap-anywhere">
+            “{playback.quote}”
+          </blockquote>
+        )}
         <Status row={row} onRetryUpload={onRetryUpload} />
+        {playback && (src ? (
+          <RecordingPlayer key={playback.request} src={src} seq={row.seq} />
+        ) : (
+          <p role="status" className="text-sm text-destructive">Không phát được bản ghi âm.</p>
+        ))}
+        {!playback && canPlay && (
+          <Button variant="ghost" size="sm" className="min-h-10 justify-self-start"
+            onClick={() => onPlay({ utteranceId: u.id })}>
+            <Play aria-hidden /> Nghe lượt #{row.seq}
+          </Button>
+        )}
       </div>
     </li>
   );
@@ -109,20 +167,26 @@ function RecordingRow({
 
 export function UtteranceList({
   rows,
+  sessionId,
+  playback,
+  onPlay,
   onRetryUpload,
 }: {
   rows: UtteranceRow[];
+  sessionId: string;
+  playback: ActivePlayback | null;
+  onPlay: (selection: PlaybackSelection) => void;
   onRetryUpload: (seq: number) => void;
 }) {
   const boxRef = useRef<HTMLDivElement>(null);
   const count = rows.length;
   const newest = Math.max(0, ...rows.map((r) => r.seq));
 
-  // Newest first: keep the top of the list in view when a row is added.
+  // Let scroll anchoring hold the current evidence in place when newer rows are prepended.
   useEffect(() => {
     const box = boxRef.current;
-    if (box) box.scrollTop = 0;
-  }, [count]);
+    if (box && !playback) box.scrollTop = 0;
+  }, [count, playback]);
 
   return (
     <section className="border-t pt-4">
@@ -142,6 +206,9 @@ export function UtteranceList({
                   key={row.seq}
                   row={row}
                   newest={row.seq === newest}
+                  sessionId={sessionId}
+                  playback={playback && playback.utteranceId === row.utterance?.id ? playback : null}
+                  onPlay={onPlay}
                   onRetryUpload={onRetryUpload}
                 />
               ))}

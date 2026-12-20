@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from "@testing-library/react";
-import { beforeEach, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 const getSession = vi.fn();
 vi.mock("@/lib/api/client", async () => {
@@ -26,11 +26,15 @@ const detail = {
 };
 
 beforeEach(() => getSession.mockReset());
+afterEach(() => {
+  vi.restoreAllMocks();
+  vi.unstubAllEnvs();
+});
 
 it("shows name, code and exam date once loaded", async () => {
   getSession.mockResolvedValue(detail);
   render(<Workspace sessionId="s1" />);
-  expect(await screen.findByText("Nguyễn Văn Thử")).toBeInTheDocument();
+  expect(await screen.findByRole("heading", { name: "Nguyễn Văn Thử" })).toBeInTheDocument();
   expect(screen.getByText(/Mã: BN001/)).toBeInTheDocument();
   expect(screen.getByText(/Ngày thực hiện: 19\/12\/2026/)).toBeInTheDocument();
   expect(screen.getByText("Ghi âm")).toBeInTheDocument();
@@ -43,6 +47,46 @@ it("shows the error message and retries", async () => {
   render(<Workspace sessionId="s1" />);
   expect(await screen.findByText("Không tìm thấy phiên.")).toBeInTheDocument();
   fireEvent.click(screen.getByRole("button", { name: "Thử lại" }));
-  expect(await screen.findByText("Nguyễn Văn Thử")).toBeInTheDocument();
+  expect(await screen.findByRole("heading", { name: "Nguyễn Văn Thử" })).toBeInTheDocument();
   expect(getSession).toHaveBeenCalledTimes(2);
+});
+
+it("plays the selected evidence once and uses the matching recording URL", async () => {
+  vi.stubEnv("NEXT_PUBLIC_API_BASE_URL", "https://api.example.test");
+  const play = vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue(undefined);
+  const pause = vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(() => {});
+  getSession.mockResolvedValue({
+    ...detail,
+    utterances: [1, 2].map((seq) => ({
+      id: `u${seq}`, seq, asr_status: "done", included: true,
+      asr_text: seq === 1 ? "Đo LVIDd 48 mm." : "EF 62%.",
+    })),
+    report: {
+      ...detail.report,
+      state: {
+        ...detail.report.state,
+        fields: { lvidd: {
+          value: 48, unit: "mm", status: "recorded", source: "dictation",
+          evidence: [{ utterance_id: "u1", quote: "LVIDd 48 mm" }],
+        } },
+      },
+    },
+  });
+  const { container, unmount } = render(<Workspace sessionId="s1" />);
+  fireEvent.click(await screen.findByRole("button", { name: /Nghe lượt #1, .*LVIDd 48 mm/ }));
+  expect(play).toHaveBeenCalledTimes(1);
+  expect(container.querySelector("audio")).toHaveAttribute(
+    "src", "https://api.example.test/api/sessions/s1/utterances/u1/audio",
+  );
+  expect(screen.getByText("LVIDd 48 mm")).toHaveFocus();
+
+  fireEvent.click(screen.getByRole("button", { name: "Nghe lượt #2" }));
+  expect(pause).toHaveBeenCalledTimes(1);
+  expect(play).toHaveBeenCalledTimes(2);
+  expect(container.querySelectorAll("audio")).toHaveLength(1);
+  expect(container.querySelector("audio")).toHaveAttribute(
+    "src", "https://api.example.test/api/sessions/s1/utterances/u2/audio",
+  );
+  unmount();
+  expect(pause).toHaveBeenCalledTimes(2);
 });
