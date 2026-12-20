@@ -110,23 +110,37 @@ def _alias_spans(quote: str, registry: Registry) -> list[tuple[int, int, str]]:
     return spans
 
 
+_LISTED_GAP = re.compile(r"[\s,;/&-]*(?:và)?[\s,;/&-]*")
+
+
+def _listed_together(text: str, names: list[tuple[int, int, str]]) -> bool:
+    """Names separated only by punctuation or "và" ("LVIDd và LVIDs lần lượt 48 và 32")."""
+    ordered = sorted(names)
+    return all(
+        _LISTED_GAP.fullmatch(text[prev[1] : nxt[0]])
+        for prev, nxt in zip(ordered, ordered[1:], strict=False)
+    )
+
+
 def _binding(
-    quote: str, field: str, value: float, registry: Registry
+    text: str, span: tuple[int, int], field: str, value: float, registry: Registry
 ) -> tuple[Literal["ok", "unverifiable", "wrong"], list[re.Match]]:
-    """D73: classify the numbers in the quote equal to `value` by the field names spoken
-    between the previous number (or the quote start) and that number."""
-    aliases = _alias_spans(quote, registry)
-    numbers = list(_NUMBER.finditer(quote))
+    """D73: classify the numbers equal to `value` inside the quote's span of the (normalized)
+    utterance by the field names spoken between the previous number and that number. The whole
+    utterance is used, so a short quote cannot hide the name spoken before the number."""
+    aliases = _alias_spans(text, registry)
+    numbers = list(_NUMBER.finditer(text))
     ok: list[re.Match] = []
     unverifiable: list[re.Match] = []
     for i, num in enumerate(numbers):
-        if _number(num.group()) != value:
+        if not (span[0] <= num.start() < span[1]) or _number(num.group()) != value:
             continue
         lower = numbers[i - 1].end() if i > 0 else 0
-        group = {key for start, end, key in aliases if start >= lower and end <= num.start()}
-        if group == {field}:
+        group = [a for a in aliases if a[0] >= lower and a[1] <= num.start()]
+        keys = {key for _, _, key in group}
+        if keys == {field}:
             ok.append(num)
-        elif not group or field in group:
+        elif not group or (field in keys and _listed_together(text, group)):
             unverifiable.append(num)
     if ok:
         return "ok", ok
@@ -156,26 +170,28 @@ def _spoken_unit(quote: str, num: re.Match, field: FieldDef) -> tuple[str, float
 
 
 def _check_number(
-    cand: Candidate, quote: str, field: FieldDef, registry: Registry
+    cand: Candidate, quote: str, utterance: str, field: FieldDef, registry: Registry
 ) -> AcceptedValue:
     if cand.value is None or cand.options:
         raise _Reject(RejectReason.schema)
     if not any(_number(n.group()) == cand.value for n in _NUMBER.finditer(quote)):
         raise _Reject(RejectReason.value_mismatch)
-    kind, bound = _binding(quote, field.key, cand.value, registry)
+    text = _norm(utterance)
+    start = text.find(quote)
+    kind, bound = _binding(text, (start, start + len(quote)), field.key, cand.value, registry)
     if kind == "wrong":
         raise _Reject(RejectReason.binding)
     if cand.unit is not None and cand.unit.casefold() not in _unit_names(field):
         raise _Reject(RejectReason.unit_mismatch)
     warnings = [BINDING_UNVERIFIED] if kind == "unverifiable" else []
     value, original = cand.value, None
-    spoken = next((u for u in (_spoken_unit(quote, n, field) for n in bound) if u), None)
+    spoken = next((u for u in (_spoken_unit(text, n, field) for n in bound) if u), None)
     if spoken is None:
         warnings.append(UNIT_MISSING)  # D31: no conversion without a spoken unit
     else:
         unit, factor = spoken
         if factor != 1.0:
-            number = next(n.group() for n in bound if _spoken_unit(quote, n, field) == spoken)
+            number = next(n.group() for n in bound if _spoken_unit(text, n, field) == spoken)
             value, original = round(cand.value * factor, 3), f"{number} {unit}"
     return AcceptedValue(
         field=field.key,
@@ -245,7 +261,8 @@ def _check(cand: Candidate, utterances: Mapping[str, str], registry: Registry) -
     if not quote or quote not in _norm(utterance):
         raise _Reject(RejectReason.quote_not_found)
     if cand.not_assessed:
-        if field.type == "list":
+        # a "not assessed" candidate that also carries a value contradicts itself
+        if field.type == "list" or cand.value is not None or cand.options or cand.text:
             raise _Reject(RejectReason.schema)
         return AcceptedValue(
             field=field.key,
@@ -256,7 +273,7 @@ def _check(cand: Candidate, utterances: Mapping[str, str], registry: Registry) -
             status="not_assessed",
         )
     if field.type == "number":
-        return _check_number(cand, quote, field, registry)
+        return _check_number(cand, quote, utterance, field, registry)
     if field.type in ("enum", "set"):
         return _check_choice(cand, quote, utterance, field)
     return _check_text(cand, quote, utterance, field)
