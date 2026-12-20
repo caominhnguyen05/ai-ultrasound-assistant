@@ -44,8 +44,17 @@ def _norm(text: str) -> str:
     return " ".join(text.casefold().split())
 
 
-def _position(result: UtteranceResult, quote: str) -> int:
-    return max(_norm(result.text).find(_norm(quote)), 0)
+def _position(result: UtteranceResult, item: AcceptedValue) -> int:
+    """Where the value was spoken: the quote's last occurrence in the utterance plus the offset
+    of the last number in the quote equal to the value (a quote may span several values)."""
+    quote = _norm(item.quote)
+    start = max(_norm(result.text).rfind(quote), 0)
+    offsets = [
+        m.start()
+        for m in _NUMBER.finditer(quote)
+        if float(m.group().replace(",", ".")) == item.value
+    ]
+    return start + (offsets[-1] if offsets else 0)
 
 
 def rebuild_report(state: ReportState, results: Sequence[UtteranceResult]) -> ReportState:
@@ -56,7 +65,7 @@ def rebuild_report(state: ReportState, results: Sequence[UtteranceResult]) -> Re
     winners: dict[str, tuple[tuple[int, int], AcceptedValue]] = {}
     for result in results:
         for item in result.accepted:
-            rank = (result.seq, _position(result, item.quote))
+            rank = (result.seq, _position(result, item))
             current = winners.get(item.field)
             if current is None or rank >= current[0]:
                 winners[item.field] = (rank, item)

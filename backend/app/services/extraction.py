@@ -115,12 +115,13 @@ def run_extraction(
         report = db.get(ReportRow, session_id)
         assert report is not None
         base_version = report.version
-        todo = [
-            (r.id, r.seq, r.asr_text or "")
-            for r in _included(db, session_id)
-            if r.extract_status != "done"
-        ]
-    if not todo:
+        included = _included(db, session_id)
+        todo = [(r.id, r.seq, r.asr_text or "") for r in included if r.extract_status != "done"]
+        done_ids = sorted(r.id for r in included if r.extract_status == "done")
+        in_sync = done_ids == sorted(report.utterance_basis or [])
+    # Nothing to send and the basis already matches the included results: nothing to do.
+    # If an included utterance left the set, the rebuild below runs with no LLM call.
+    if not todo and in_sync:
         logger.info("extraction session=%s outcome=noop", session_id)
         with factory() as db:
             return _response(db, session_id, "noop")
