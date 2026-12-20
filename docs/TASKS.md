@@ -37,6 +37,14 @@ Status: `NOT STARTED` | `IN PROGRESS` | `BLOCKED` | `DONE`. Mark `DONE` only aft
 | S1-UI4 | UI | Recorder with ElevenLabs UI LiveWaveform, scrolling ruler and collapsible transcripts (D65–D67) | DONE (2026-12-19, synthetic browser check and 77 frontend tests) |
 | S1-QA1 | QA | Thin thread on production (gate) | DONE (2026-12-19; production API runs with the five clips passed after D62; user reports the manual browser checks complete: real microphone in Chrome and Edge, cold start; user-reported, figures not recorded; known gaps carried to S2, see HANDOFF) |
 
+## S2a — Per-utterance extraction (plan: docs/plans/S2a-per-utterance-extraction.md)
+| ID | Layer | Task | Status |
+|---|---|---|---|
+| S2a-BE1 | BE | Migration 0003: `extract_status`, `extract_result` on utterances | DONE (2026-12-20) |
+| S2a-BE2 | BE | Report rebuild from per-utterance results + per-utterance extraction service (D65) | DONE (2026-12-20) |
+| S2a-UI1 | UI | Keep partial report progress on failure outcomes | DONE (2026-12-20) |
+| S2a-QA1 | QA | Neon migration, deploy, five clips through the production API, user browser check | NOT STARTED (needs user: Neon migration before merge) |
+
 ## S2 — Full report extraction
 | ID | Layer | Task | Status |
 |---|---|---|---|
