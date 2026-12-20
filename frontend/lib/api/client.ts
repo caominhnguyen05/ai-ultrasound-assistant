@@ -3,6 +3,9 @@ import { getApiBaseUrl } from "@/lib/config";
 import type {
   ExtractResponse,
   NewSessionRequest,
+  ReportPatch,
+  ReportOut,
+  InclusionRequest,
   SessionDetail,
   UtteranceOut,
 } from "./types";
@@ -85,4 +88,24 @@ export function uploadUtterance(
 
 export function runExtraction(sessionId: string): Promise<ExtractResponse> {
   return request<ExtractResponse>(`/api/sessions/${sessionId}/extract`, { method: "POST" });
+}
+
+function patch<T>(path: string, body: ReportPatch | InclusionRequest) {
+  return request<T>(path, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+}
+
+export function patchReport(id: string, body: ReportPatch) {
+  return patch<ReportOut>(`/api/sessions/${id}/report`, body);
+}
+
+export function setInclusion(id: string, uid: string, body: InclusionRequest) {
+  return patch<SessionDetail>(`/api/sessions/${id}/utterances/${uid}`, body);
+}
+
+export function retryAsr(id: string, uid: string) {
+  return request<UtteranceOut>(`/api/sessions/${id}/utterances/${uid}/retry`, { method: "POST" });
 }

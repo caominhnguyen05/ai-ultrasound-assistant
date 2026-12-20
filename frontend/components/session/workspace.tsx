@@ -20,6 +20,10 @@ type Load =
   | { kind: "ready"; session: SessionDetail };
 
 export function Workspace({ sessionId }: { sessionId: string }) {
+  return <SessionWorkspace key={sessionId} sessionId={sessionId} />;
+}
+
+function SessionWorkspace({ sessionId }: { sessionId: string }) {
   const [load, setLoad] = useState<Load>({ kind: "loading" });
 
   const [attempt, setAttempt] = useState(0);
@@ -28,7 +32,9 @@ export function Workspace({ sessionId }: { sessionId: string }) {
     let cancelled = false;
     getSession(sessionId).then(
       (session) => {
-        if (!cancelled) setLoad({ kind: "ready", session });
+        if (cancelled) return;
+        if (session.id !== sessionId) setLoad({ kind: "error", message: "Phiên không khớp." });
+        else setLoad({ kind: "ready", session });
       },
       (error) => {
         if (cancelled) return;
@@ -92,19 +98,25 @@ function ReadyWorkspace({ session }: { session: SessionDetail }) {
         </span>
       </header>
       <div className="grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
-        <Card className="min-w-0 self-start gap-0">
+        <Card className="min-w-0 self-start gap-0 lg:sticky lg:top-3">
           <RecorderPanel onRecorded={flow.onRecorded} stage={flow.stage} />
           <CardContent>
             <UtteranceList rows={flow.rows} sessionId={session.id} playback={playback}
-              onPlay={playEvidence} onRetryUpload={flow.retryUpload} />
+              onPlay={playEvidence} onRetryUpload={flow.retryUpload}
+              actions={{ toggle: flow.changeInclusion, retry: flow.retryRecognition, busy: flow.action }} />
+            {flow.actionError && <p role="alert" className="text-sm text-destructive">{flow.actionError}</p>}
           </CardContent>
         </Card>
-        <Card className="min-w-0">
-          <CardHeader>
-            <CardTitle>Báo cáo</CardTitle>
+        <Card className="min-w-0 overflow-visible pt-0">
+          <CardHeader className="sticky top-0 z-10 border-b bg-card py-3">
+            <div className="flex items-center justify-between gap-2">
+              <CardTitle>Báo cáo</CardTitle>
+              <span role="status" className="text-sm text-muted-foreground">{flow.edits.status}</span>
+            </div>
           </CardHeader>
           <CardContent>
             <ReportPanel
+              edits={flow.edits}
               report={flow.report}
               rejected={flow.rejected}
               stale={flow.reportStale}

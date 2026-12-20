@@ -1,6 +1,9 @@
 import { Loader2, Play } from "lucide-react";
 import { useState, type ReactNode } from "react";
 
+import { FieldActions, FieldEditor, PatientEditor } from "./field-editor";
+import { FieldConflict } from "./field-conflict";
+import type { ReportEdits } from "@/lib/session/use-report-edits";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -21,8 +24,8 @@ type EvidenceProps = {
 };
 
 function FieldDetails({
-  field, label, newerSeq, seqById, onPlay,
-}: EvidenceProps & { field: FieldValue; label: string; newerSeq?: number }) {
+  field, label, newerSeq, seqById, onPlay, children,
+}: EvidenceProps & { field: FieldValue; label: string; newerSeq?: number; children?: ReactNode }) {
   const needsCheck = field.warnings?.includes("newer_value_rejected");
   return (
     <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
@@ -47,14 +50,15 @@ function FieldDetails({
           </span>
         </div>
       )}
-      {field.source === "dictation" && field.evidence?.map((e) => {
+      {children}
+      {(field.source === "manual" ? field.reviewed : field.evidence)?.map((e, index) => {
         const seq = seqById[e.utterance_id];
         if (seq === undefined) {
-          return <p key={`${e.utterance_id}-${e.quote}`} className="w-full text-sm">“{e.quote}”</p>;
+          return <p key={`${e.utterance_id}-${index}`} className="w-full text-sm">“{e.quote}”</p>;
         }
         return (
           <Button
-            key={`${e.utterance_id}-${e.quote}`}
+            key={`${e.utterance_id}-${index}`}
             variant="ghost"
             size="sm"
             className="min-h-10 px-1.5 sm:px-2.5"
@@ -72,8 +76,8 @@ function FieldDetails({
 function Section({ index, children }: { index: number; children: ReactNode }) {
   const { id, title } = REPORT_SECTIONS[index];
   return (
-    <section aria-labelledby={`report-${id}`} className="grid gap-3 border-t pt-4">
-      <h3 id={`report-${id}`} tabIndex={-1} className="scroll-mt-4 text-sm font-semibold">
+    <section aria-labelledby={`report-${id}`} className="grid min-w-0 grid-cols-1 gap-3 border-t pt-4">
+      <h3 id={`report-${id}`} tabIndex={-1} className="scroll-mt-16 text-sm font-semibold">
         {id}. {title}
       </h3>
       {children}
@@ -160,16 +164,23 @@ function displayValue(key: string, field: FieldValue) {
 }
 
 export function ReportPanel({
-  report, rejected, stale, busy = false, seqById, onRetry, onPlay,
+  report, rejected, stale, busy = false, seqById, onRetry, onPlay, edits,
 }: EvidenceProps & {
   report: ReportOut;
+  edits?: ReportEdits;
   rejected: RejectedOut[];
   stale: boolean;
   busy?: boolean;
   onRetry: () => void;
 }) {
   const { fields, section_i: patient } = report.state;
-  const measurements = MEASUREMENT_FIELDS.filter(({ key }) => fields[key]);
+  const measurements = MEASUREMENT_FIELDS.filter(({ key }) => edits || fields[key]);
+  const current = (key: string): FieldValue => fields[key] ?? { status: "unrecorded" };
+  function editor(key: string) {
+    const meta = fieldMeta(key);
+    return edits && meta ? <FieldEditor meta={meta} field={current(key)} edits={edits} />
+      : displayValue(key, current(key));
+  }
   const patientDetails = [
     ["Họ và tên", patient.patient_name], ["Mã người bệnh", patient.patient_code],
     ["Ngày sinh", patient.birth_date && formatDate(patient.birth_date)],
@@ -182,19 +193,27 @@ export function ReportPanel({
       const seq = seqById[item.utterance_id];
       return item.field === key && seq !== undefined ? Math.max(latest ?? seq, seq) : latest;
     }, undefined);
-    return <FieldDetails {...{ field, label, newerSeq, seqById, onPlay }} />;
+    const meta = fieldMeta(key);
+    return (
+      <div className="min-w-0">
+        <FieldDetails {...{ field, label, newerSeq, seqById, onPlay }}>
+          {edits && meta && <FieldActions meta={meta} edits={edits} note={report.state.notes?.[key + "_note"]} />}
+        </FieldDetails>
+        {edits && meta && <FieldConflict {...{ field, meta, edits, seqById, onPlay }} />}
+      </div>
+    );
   }
 
   function textFields(group: { key: string; label: string }[]) {
-    const entries = group.filter(({ key }) => fields[key]);
+    const entries = group.filter(({ key }) => edits || fields[key]);
     if (!entries.length) return null;
     return (
       <dl className="divide-y">
         {entries.map(({ key, label }) => (
-          <div key={key} className="grid gap-1 py-2 first:pt-0">
+          <div key={key} className="grid min-w-0 grid-cols-1 gap-1 py-2 first:pt-0">
             <dt className="text-sm font-medium">{label}</dt>
-            <dd className="whitespace-pre-wrap wrap-anywhere">{displayValue(key, fields[key])}</dd>
-            <dd>{details(key, label, fields[key])}</dd>
+            <dd className="whitespace-pre-wrap wrap-anywhere">{editor(key)}</dd>
+            <dd>{details(key, label, current(key))}</dd>
           </div>
         ))}
       </dl>
@@ -203,7 +222,7 @@ export function ReportPanel({
 
   const empty = <p className="text-sm text-muted-foreground">Chưa có dữ liệu.</p>;
   return (
-    <div className="grid gap-4">
+    <div className="grid min-w-0 grid-cols-1 gap-4">
       {busy && (
         <div role="status" className="flex items-center gap-2 text-sm text-muted-foreground">
           <Loader2 className="size-4 motion-safe:animate-spin" aria-hidden="true" />
@@ -226,16 +245,16 @@ export function ReportPanel({
           </a>
         ))}
       </nav>
-      <div data-testid="report-fields" aria-busy={busy} className="grid min-w-0 gap-5">
+      <div data-testid="report-fields" aria-busy={busy} className="grid min-w-0 grid-cols-1 gap-5">
         <Section index={0}>
-          <dl className="grid gap-x-5 gap-y-2 text-sm sm:grid-cols-2">
+          {edits ? <PatientEditor patient={patient} edits={edits} /> : <dl className="grid gap-x-5 gap-y-2 text-sm sm:grid-cols-2">
             {patientDetails.map(([label, value]) => (
               <div key={label} className="min-w-0">
                 <dt className="text-muted-foreground">{label}</dt>
                 <dd className="wrap-anywhere">{value || "—"}</dd>
               </div>
             ))}
-          </dl>
+          </dl>}
         </Section>
         <Section index={1}>{textFields(TECHNICAL_FIELDS) ?? empty}</Section>
         <Section index={2}>
@@ -243,8 +262,8 @@ export function ReportPanel({
             <Table className="table-fixed" aria-labelledby="report-III">
               <TableHeader>
                 <TableRow>
-                  <TableHead className="w-[45%] whitespace-normal">Thông số</TableHead>
-                  <TableHead className="w-[22%] text-right whitespace-normal">Kết quả</TableHead>
+                  <TableHead className="w-[36%] whitespace-normal">Thông số</TableHead>
+                  <TableHead className="w-[25%] text-right whitespace-normal">Kết quả</TableHead>
                   <TableHead className="whitespace-normal">Trạng thái / Nguồn</TableHead>
                 </TableRow>
               </TableHeader>
@@ -256,15 +275,15 @@ export function ReportPanel({
                       <span className={short ? "text-muted-foreground" : "font-medium"}>{label}</span>
                     </TableCell>
                     <TableCell className="text-right align-top font-medium tabular-nums whitespace-normal wrap-anywhere">
-                      {displayValue(key, fields[key])}
-                      {fields[key].original && (
+                      {editor(key)}
+                      {current(key).original && (
                         <span className="block text-xs font-normal text-muted-foreground">
-                          (đọc: {fields[key].original})
+                          (đọc: {current(key).original})
                         </span>
                       )}
                     </TableCell>
                     <TableCell className="align-top whitespace-normal wrap-anywhere">
-                      {details(key, label, fields[key])}
+                      {details(key, label, current(key))}
                     </TableCell>
                   </TableRow>
                 ))}

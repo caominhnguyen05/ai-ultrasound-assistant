@@ -28,7 +28,8 @@ it("rejected conclusion always stays in review", () => {
 });
 
 it("manual value supersedes a rejection; unknown seq stays in review", () => {
-  const manual: FieldValue = { ...dictated("u5"), source: "manual", evidence: [] };
+  const manual: FieldValue = { ...dictated("u5"), source: "manual", evidence: [], reviewed_rejections: ["u3"] };
   expect(splitRejected([rej("lvef", "u3")], { lvef: manual }, seqs).history).toHaveLength(1);
+  expect(splitRejected([rej("lvef", "u5")], { lvef: manual }, seqs).review).toHaveLength(1);
   expect(splitRejected([rej("lvef", "u9")], { lvef: dictated("u5") }, seqs).review).toHaveLength(1);
 });
