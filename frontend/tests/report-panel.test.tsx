@@ -69,7 +69,7 @@ it("lists rejected values with a Vietnamese reason", () => {
       onPlay={noop}
     />,
   );
-  expect(screen.getByText("Giá trị bị loại")).toBeInTheDocument();
+  expect(screen.getByText("Cần xem (1)")).toBeInTheDocument();
   expect(screen.getByText(/Giá trị không gắn đúng chỉ số/)).toBeInTheDocument();
 });
 
@@ -190,4 +190,45 @@ it("shows warning chips", () => {
   expect(screen.getByText("Không nghe thấy đơn vị")).toBeInTheDocument();
   expect(screen.getByText("Lượt trước có giá trị khác")).toBeInTheDocument();
   expect(screen.getByText("Cần xác nhận")).toBeInTheDocument();
+});
+
+it("Cần xem lists review items with Nghe lượt", () => {
+  const onPlay = vi.fn();
+  render(
+    <ReportPanel
+      report={report({ mitral_valve: field() })}
+      rejected={[
+        { field: "mitral_valve", value: ["regurgitation"], quote: "hở vừa", utterance_id: "u1", reason: "text_not_in_quote" },
+      ]}
+      stale={false}
+      seqById={seqs}
+      onRetry={noop}
+      onPlay={onPlay}
+    />,
+  );
+  expect(screen.getByText("Cần xem (1)")).toBeInTheDocument();
+  expect(screen.getByText(/Lượt #1 — Van hai lá: Hở — Nội dung không có trong lời nói/)).toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", { name: /Nghe lượt #1, Van hai lá/ }));
+  expect(onPlay).toHaveBeenCalledWith({ utteranceId: "u1", quote: "hở vừa" });
+});
+
+it("Lịch sử is collapsed until Xem tất cả", () => {
+  render(
+    <ReportPanel
+      report={report({ lvef: rec({ value: 58, unit: "%", evidence: [{ utterance_id: "u2", quote: "EF 58%" }] }) })}
+      rejected={[{ field: "lvef", value: 60, quote: "EF 60", utterance_id: "u1", reason: "unit_mismatch" }]}
+      stale={false}
+      seqById={{ u1: 1, u2: 2 }}
+      onRetry={noop}
+      onPlay={noop}
+    />,
+  );
+  expect(screen.queryByText(/Cần xem/)).toBeNull();
+  expect(screen.getByText("Lịch sử")).toBeInTheDocument();
+  expect(screen.queryByText(/Lượt #1 — /)).toBeNull();
+  const toggle = screen.getByRole("button", { name: "Xem tất cả (1)" });
+  expect(toggle).toHaveAttribute("aria-expanded", "false");
+  fireEvent.click(toggle);
+  expect(screen.getByText(/Lượt #1 — Phân suất tống máu thất trái: 60 — Sai đơn vị/)).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "Ẩn" })).toHaveAttribute("aria-expanded", "true");
 });

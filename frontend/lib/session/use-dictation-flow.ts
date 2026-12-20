@@ -32,7 +32,7 @@ export function useDictationFlow(initial: SessionDetail) {
     initial.utterances.map((u) => ({ seq: u.seq, state: "done" as const, utterance: u })),
   );
   const [report, setReport] = useState<ReportOut>(initial.report);
-  const [rejected, setRejected] = useState<RejectedOut[]>([]);
+  const [rejected, setRejected] = useState<RejectedOut[]>(initial.rejected ?? []);
   const [pending, setPending] = useState(0);
   const [reportStale, setReportStale] = useState(() => initiallyStale(initial));
   const seqRef = useRef(Math.max(0, ...initial.utterances.map((u) => u.seq)));

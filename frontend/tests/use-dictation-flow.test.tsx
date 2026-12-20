@@ -156,3 +156,10 @@ it("continues numbering after the existing utterances", async () => {
   await waitFor(() => expect(uploadUtterance).toHaveBeenCalled());
   expect(uploadUtterance.mock.calls[0][1]).toBe(8);
 });
+
+it("rejected values load from the session detail", () => {
+  const stored = [{ field: "lvef", value: 60, quote: "EF 60", utterance_id: "u1", reason: "binding" }];
+  const withRejected = { ...initial, rejected: stored } as unknown as SessionDetail;
+  const { result } = renderHook(() => useDictationFlow(withRejected));
+  expect(result.current.rejected).toEqual(stored);
+});
