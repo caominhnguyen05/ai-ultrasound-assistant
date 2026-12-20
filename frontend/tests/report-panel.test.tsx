@@ -142,3 +142,52 @@ it("shows which utterance each rejected value came from", () => {
   expect(screen.getByText(/Lượt #2 — .*: 30/)).toBeInTheDocument();
   expect(screen.getByText(/Lượt #1 — .*: 62/)).toBeInTheDocument();
 });
+
+const rec = (over: Record<string, unknown>) =>
+  field({ status: "recorded", source: "dictation", evidence: [{ utterance_id: "u1", quote: "q" }], ...over });
+const show = (fields: Record<string, unknown>) =>
+  render(<ReportPanel report={report(fields)} rejected={[]} stale={false} seqById={seqs} onRetry={noop} onPlay={noop} />);
+
+it("renders set options with detail", () => {
+  show({ mitral_valve: rec({ value: ["regurgitation"], detail: "nhẹ" }) });
+  expect(screen.getByText("Hở — nhẹ")).toBeInTheDocument();
+  expect(screen.getByText("Van hai lá")).toBeInTheDocument();
+});
+
+it("renders enum option label", () => {
+  show({ image_quality: rec({ value: "fair" }) });
+  expect(screen.getByText("Trung bình")).toBeInTheDocument();
+});
+
+it("renders one row for Van ba lá / van ĐMP", () => {
+  show({ tricuspid_pulmonary_valve: rec({ value: "abnormal", detail: "hở vừa" }) });
+  expect(screen.getByText("Van ba lá / van ĐMP")).toBeInTheDocument();
+  expect(screen.getByText("Bất thường — hở vừa")).toBeInTheDocument();
+});
+
+it("renders conclusions as numbered lines", () => {
+  show({ conclusions: rec({ value: ["Giãn nhẹ thất trái", "Hở van hai lá nhẹ"] }) });
+  expect(screen.getByText(/1\. Giãn nhẹ thất trái\s+2\. Hở van hai lá nhẹ/)).toBeInTheDocument();
+});
+
+it("shows Không đánh giá for not_assessed", () => {
+  show({ pericardium_other: rec({ status: "not_assessed", value: null }) });
+  expect(screen.getByText("Không đánh giá")).toBeInTheDocument();
+});
+
+it("shows converted original", () => {
+  show({ lvidd: rec({ value: 48, unit: "mm", original: "4,8 cm" }) });
+  expect(screen.getByText("48 mm")).toBeInTheDocument();
+  expect(screen.getByText("(đọc: 4,8 cm)")).toBeInTheDocument();
+});
+
+it("shows warning chips", () => {
+  show({
+    lvef: rec({ value: 3, unit: "%", warnings: ["range"] }),
+    lvidd: rec({ value: 48, unit: "mm", status: "uncertain", warnings: ["unit_missing", "earlier_value_differs"] }),
+  });
+  expect(screen.getByText("Ngoài khoảng thường gặp")).toBeInTheDocument();
+  expect(screen.getByText("Không nghe thấy đơn vị")).toBeInTheDocument();
+  expect(screen.getByText("Lượt trước có giá trị khác")).toBeInTheDocument();
+  expect(screen.getByText("Cần xác nhận")).toBeInTheDocument();
+});

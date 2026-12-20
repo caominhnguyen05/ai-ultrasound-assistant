@@ -1,4 +1,6 @@
-import type { RejectReason } from "@/lib/api/types";
+import type { FieldValue, RejectReason } from "@/lib/api/types";
+
+import fieldsJson from "./fields.json";
 
 export const REPORT_SECTIONS = [
   { id: "I", short: "Người bệnh", title: "Thông tin người bệnh" },
@@ -9,45 +11,60 @@ export const REPORT_SECTIONS = [
   { id: "VI", short: "Xác nhận", title: "Xác nhận" },
 ];
 
-/** Display order and Vietnamese labels from docs/GLOSSARY.md. */
-export const TECHNICAL_FIELDS = [
-  { key: "method", label: "Phương pháp" },
-  { key: "modalities", label: "Kiểu khảo sát" },
-  { key: "image_quality", label: "Chất lượng hình ảnh" },
-  { key: "heart_rate", label: "Nhịp tim" },
-];
+export type FieldMeta = {
+  key: string;
+  label_vi: string;
+  section: "II" | "III" | "IV" | "V";
+  type: "number" | "enum" | "set" | "text" | "list";
+  unit: string | null;
+  short: string | null;
+  options: { code: string; label_vi: string }[];
+  detail_label: string | null;
+};
 
-export const MEASUREMENT_FIELDS = [
-  { key: "lvidd", label: "Đường kính thất trái cuối tâm trương", short: "LVIDd" },
-  { key: "lvids", label: "Đường kính thất trái cuối tâm thu", short: "LVIDs" },
-  { key: "lvef", label: "Phân suất tống máu thất trái", short: "LVEF" },
-  { key: "fs", label: "Phân suất co ngắn sợi cơ", short: "FS" },
-  { key: "la", label: "Đường kính nhĩ trái", short: "LA" },
-  { key: "ao", label: "Đường kính gốc động mạch chủ", short: "Ao" },
-  { key: "rv", label: "Đường kính thất phải", short: "RV" },
-  { key: "av_peak_velocity", label: "Vận tốc tối đa qua van động mạch chủ" },
-  { key: "pasp", label: "Áp lực động mạch phổi ước tính", short: "PASP" },
-];
+/** Field order, labels and options exported from backend/config/fields.yaml (D72). */
+export const FIELDS = fieldsJson as FieldMeta[];
 
-export const FUNCTION_FIELDS = [
-  { key: "lv_regional_function", label: "Vận động vùng / chức năng thất trái" },
-  { key: "lv_diastolic_function", label: "Chức năng tâm trương thất trái" },
-];
+type FieldEntry = { key: string; label: string; short?: string };
+const entries = (pick: (f: FieldMeta) => boolean): FieldEntry[] =>
+  FIELDS.filter(pick).map((f) => ({ key: f.key, label: f.label_vi, ...(f.short ? { short: f.short } : {}) }));
 
-export const ASSESSMENT_FIELDS = [
-  { key: "chambers", label: "Buồng tim" },
-  { key: "lv_contractility", label: "Chức năng co bóp thất trái" },
-  { key: "mitral_valve", label: "Van hai lá" },
-  { key: "aortic_valve", label: "Van động mạch chủ" },
-  { key: "tricuspid_valve", label: "Van ba lá" },
-  { key: "pulmonary_valve", label: "Van ĐMP" },
-  { key: "pericardium_other", label: "Màng ngoài tim / khác" },
-];
+export const TECHNICAL_FIELDS = entries((f) => f.section === "II");
+export const MEASUREMENT_FIELDS = entries((f) => f.section === "III" && f.type === "number");
+export const FUNCTION_FIELDS = entries((f) => f.section === "III" && f.type !== "number");
+export const ASSESSMENT_FIELDS = entries((f) => f.section === "IV");
+export const CONCLUSION_FIELDS = entries((f) => f.section === "V");
 
-export const CONCLUSION_FIELDS = [
-  { key: "conclusions", label: "Kết luận" },
-  { key: "recommendations", label: "Đề nghị / khuyến nghị" },
-];
+export function fieldMeta(key: string): FieldMeta | undefined {
+  return FIELDS.find((f) => f.key === key);
+}
+
+export function optionLabel(key: string, code: string): string {
+  return fieldMeta(key)?.options.find((o) => o.code === code)?.label_vi ?? code;
+}
+
+type Displayable = Pick<FieldValue, "value" | "unit" | "detail">;
+
+/** The field's value as shown on the form (Vietnamese option labels, verbatim text). */
+export function formatFieldValue(field: Displayable, meta: FieldMeta | undefined): string {
+  const { value } = field;
+  if (value == null || (Array.isArray(value) && value.length === 0)) return "—";
+  const withDetail = (text: string) => (field.detail ? `${text} — ${field.detail}` : text);
+  if (meta?.type === "list" && Array.isArray(value)) {
+    return value.map((item, i) => `${i + 1}. ${item}`).join("\n");
+  }
+  if (Array.isArray(value)) return withDetail(value.map((code) => optionLabel(meta?.key ?? "", code)).join(", "));
+  if (meta?.type === "enum") return withDetail(optionLabel(meta.key, String(value)));
+  return [value, field.unit].filter((part) => part != null).join(" ");
+}
+
+export const WARNING_VI: Record<string, string> = {
+  range: "Ngoài khoảng thường gặp",
+  fs_mismatch: "FS khác giá trị tính từ LVIDd/LVIDs",
+  unit_missing: "Không nghe thấy đơn vị",
+  binding_unverified: "Chưa chắc thuộc chỉ số này",
+  earlier_value_differs: "Lượt trước có giá trị khác",
+};
 
 export const STATUS_CHIP_VI = {
   unrecorded: "Chưa ghi nhận",
@@ -70,8 +87,5 @@ export const REJECT_REASON_VI: Record<RejectReason, string> = {
 };
 
 export function fieldLabel(key: string): string {
-  return [
-    ...TECHNICAL_FIELDS, ...MEASUREMENT_FIELDS, ...FUNCTION_FIELDS,
-    ...ASSESSMENT_FIELDS, ...CONCLUSION_FIELDS,
-  ].find((f) => f.key === key)?.label ?? key;
+  return fieldMeta(key)?.label_vi ?? key;
 }
