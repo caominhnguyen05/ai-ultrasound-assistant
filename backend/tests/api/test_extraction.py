@@ -5,7 +5,7 @@ import pytest
 from sqlalchemy import text
 
 from app.ai.asr.mock import MockASR
-from app.ai.extract.base import Candidate
+from app.ai.extract.base import Candidate, ExtractionOutput
 from app.ai.extract.mock import MockExtractor
 from app.storage.audio_store import LocalAudioStore
 
@@ -121,7 +121,13 @@ def test_no_included_utterances_is_noop(env):
     assert app.state.extractor.received == [] and runs(app) == []
 
 
-def test_stale_run_is_discarded(env):
+def statuses(app):
+    with app.state.engine.connect() as conn:
+        rows = conn.execute(text("SELECT seq, extract_status FROM utterances ORDER BY seq"))
+        return [tuple(r) for r in rows]
+
+
+def test_utterance_excluded_during_call_is_not_used(env):
     app, client, sid = env
     upload(client, sid)
 
@@ -131,8 +137,9 @@ def test_stale_run_is_discarded(env):
 
     app.state.extractor = MockExtractor(on_call=exclude)
     body = extract(client, sid)
-    assert body["outcome"] == "discarded_stale" and body["report"]["version"] == 1
-    assert [r[0] for r in runs(app)] == ["discarded_stale"]
+    assert body["outcome"] == "noop" and body["report"]["version"] == 1
+    assert body["report"]["state"]["fields"]["lvidd"]["status"] == "unrecorded"
+    assert statuses(app) == [(1, "done")]
 
 
 def test_llm_called_without_open_connection(env):
@@ -195,3 +202,121 @@ def test_newer_rejected_value_keeps_old_value_with_warning(env):
     lvids = body["report"]["state"]["fields"]["lvids"]
     assert lvids["value"] == 32 and lvids["warnings"] == ["newer_value_rejected"]
     assert [(r["field"], r["reason"]) for r in body["rejected"]] == [("lvids", "binding")]
+
+
+def test_each_utterance_extracted_alone(env):
+    app, client, sid = env
+    first = upload(client, sid, 1)
+    extract(client, sid)
+    app.state.asr = MockASR(["LVIDd 50 mm"])
+    second = upload(client, sid, 2)
+    body = extract(client, sid)
+    sent = [[u.id for u in call] for call in app.state.extractor.received]
+    assert sent == [[first["id"]], [second["id"]]]
+    assert body["report"]["version"] == 3
+    assert body["report"]["state"]["fields"]["lvidd"]["value"] == 50
+    assert body["report"]["state"]["fields"]["lvef"]["value"] == 62
+
+
+def test_second_extract_without_new_utterance_is_noop(env):
+    app, client, sid = env
+    upload(client, sid)
+    extract(client, sid)
+    body = extract(client, sid)
+    assert body["outcome"] == "noop" and body["report"]["version"] == 2
+    assert len(app.state.extractor.received) == 1
+
+
+def test_failed_utterance_retried_alone_and_others_kept(env):
+    app, client, sid = env
+    first = upload(client, sid, 1)
+    extract(client, sid)
+    app.state.asr = MockASR(["LVIDd 50 mm"])
+    second = upload(client, sid, 2)
+    app.state.extractor = MockExtractor(fail_kind="provider")
+    body = extract(client, sid)
+    assert body["outcome"] == "failed_provider"
+    assert body["report"]["utterance_basis"] == [first["id"]]
+    assert body["report"]["state"]["fields"]["lvidd"]["value"] == 48
+    assert statuses(app) == [(1, "done"), (2, "failed")]
+    app.state.extractor = MockExtractor()
+    body = extract(client, sid)
+    assert body["outcome"] == "applied"
+    assert [[u.id for u in call] for call in app.state.extractor.received] == [[second["id"]]]
+    assert set(body["report"]["utterance_basis"]) == {first["id"], second["id"]}
+    assert body["report"]["state"]["fields"]["lvidd"]["value"] == 50
+
+
+def test_later_value_in_same_utterance_wins(env):
+    app, client, sid = env
+    app.state.asr = MockASR(["EF 60%, à nhầm, EF 58%"])
+    uid = upload(client, sid)["id"]
+    app.state.extractor = MockExtractor(
+        scripted=[
+            Candidate(field="lvef", value=58, unit="%", quote="EF 58%", utterance_id=uid),
+            Candidate(field="lvef", value=60, unit="%", quote="EF 60%", utterance_id=uid),
+        ]
+    )
+    body = extract(client, sid)
+    assert body["report"]["state"]["fields"]["lvef"]["value"] == 58
+
+
+class _FixedExtractor:
+    """Returns the same candidates for every call, whatever utterance it receives."""
+
+    model_name = "fixed"
+
+    def __init__(self, candidates):
+        self._candidates = candidates
+
+    def extract(self, utterances, registry):
+        return ExtractionOutput(candidates=list(self._candidates), latency_ms=1, model="fixed")
+
+
+def test_candidate_for_other_utterance_is_rejected(env):
+    app, client, sid = env
+    first = upload(client, sid, 1)
+    extract(client, sid)
+    app.state.asr = MockASR(["LVIDs 30 mm"])
+    upload(client, sid, 2)
+    app.state.extractor = _FixedExtractor(
+        [
+            Candidate(
+                field="lvidd", value=48, unit="mm", quote="LVIDd 48 mm", utterance_id=first["id"]
+            )
+        ]
+    )
+    body = extract(client, sid)
+    assert ("lvidd", "schema") in [(r["field"], r["reason"]) for r in body["rejected"]]
+    lvidd = body["report"]["state"]["fields"]["lvidd"]
+    assert lvidd["evidence"][0]["utterance_id"] == first["id"]
+    assert body["report"]["state"]["fields"]["lvids"]["value"] == 32
+
+
+def test_utterance_without_values_is_marked_done(env):
+    app, client, sid = env
+    app.state.asr = MockASR(["Tôi tên là A, hôm nay trời đẹp"])
+    uid = upload(client, sid)["id"]
+    body = extract(client, sid)
+    assert body["outcome"] == "applied" and body["report"]["utterance_basis"] == [uid]
+    assert all(f["status"] == "unrecorded" for f in body["report"]["state"]["fields"].values())
+    assert statuses(app) == [(1, "done")]
+
+
+def test_rejected_lists_all_included_utterances(env):
+    app, client, sid = env
+    app.state.asr = MockASR(["LVIDd 48 mm, LVIDs 32 mm"])
+    first = upload(client, sid, 1)
+    app.state.extractor = MockExtractor(
+        scripted=[
+            Candidate(
+                field="lvids", value=48, unit="mm", quote="LVIDd 48 mm", utterance_id=first["id"]
+            )
+        ]
+    )
+    extract(client, sid)
+    app.state.asr = MockASR(["EF 62%"])
+    upload(client, sid, 2)
+    app.state.extractor = MockExtractor()
+    body = extract(client, sid)
+    assert [(r["field"], r["utterance_id"]) for r in body["rejected"]] == [("lvids", first["id"])]

@@ -40,38 +40,6 @@ def _flag_newer_rejections(
             field.warnings.append(NEWER_REJECTED)
 
 
-def merge_accepted(
-    state: ReportState,
-    accepted: list[AcceptedValue],
-    seq_by_utterance: Mapping[str, int],
-    rejected: Sequence[RejectedCandidate] = (),
-) -> ReportState:
-    """Set dictated values. Per field the value from the highest-seq utterance wins.
-    Manual fields are never touched; unmentioned fields stay as they are."""
-    result = state.model_copy(deep=True)
-    winners: dict[str, AcceptedValue] = {}
-    for item in accepted:
-        current = winners.get(item.field)
-        if current is None or seq_by_utterance.get(item.utterance_id, 0) >= seq_by_utterance.get(
-            current.utterance_id, 0
-        ):
-            winners[item.field] = item
-    for key, item in winners.items():
-        existing = result.fields.get(key)
-        if existing is not None and existing.source == "manual":
-            continue
-        result.fields[key] = FieldValue(
-            value=item.value,
-            unit=item.unit,
-            original=_spoken_number(item.quote, item.value),
-            status="recorded",
-            source="dictation",
-            evidence=[Evidence(utterance_id=item.utterance_id, quote=item.quote)],
-        )
-    _flag_newer_rejections(result, rejected, seq_by_utterance)
-    return result
-
-
 def _norm(text: str) -> str:
     return " ".join(text.casefold().split())
 
