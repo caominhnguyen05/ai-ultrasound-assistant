@@ -196,3 +196,12 @@ def test_openrouter_parses_v2_candidate():
         ["fair"],
         False,
     )
+
+
+def test_prompt_routes_conclusions_and_allows_one_enum_candidate_per_statement():
+    from app.ai.extract.openrouter import _system_message
+
+    system = _system_message(REG)
+    assert 'Everything said after "kết luận" is conclusions' in system  # D38
+    assert "one candidate per statement" in system
+    assert "at most one candidate per [enum]" not in system
