@@ -152,7 +152,7 @@ def run_extraction(
             for r in current
         ]
         old_state = ReportState.model_validate(report.state)
-        new_state = rebuild_report(old_state, results)
+        new_state = rebuild_report(old_state, results, registry)
         basis = sorted(r.id for r in current)
         changed = new_state != old_state or basis != sorted(report.utterance_basis or [])
         if changed:
