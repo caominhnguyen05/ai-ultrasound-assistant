@@ -58,7 +58,11 @@ def test_every_utterance_with_a_measurement_yields_accepted_values(run):
     for u in inputs:
         out = ex.extract([u], registry)
         result = apply_guardrails(out.candidates, {u.id: u.text}, registry)
-        got |= {(a.utterance_id, a.field, int(a.value)) for a in result.accepted}
+        got |= {
+            (a.utterance_id, a.field, int(a.value))
+            for a in result.accepted
+            if isinstance(a.value, (int, float))
+        }
     missing = [
         (f"u{i + 1}", field, value)
         for i, (_, expected) in enumerate(BROWSER_CHECK)

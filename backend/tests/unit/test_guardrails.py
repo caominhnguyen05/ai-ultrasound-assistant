@@ -1,3 +1,5 @@
+import pytest
+
 from app.ai.extract.base import Candidate
 from app.ai.guardrails import RejectReason, apply_guardrails
 from app.domain.fields import load_registry
@@ -279,3 +281,18 @@ def test_nearest_name_of_another_field_rejects_when_names_are_not_listed_togethe
 def test_not_assessed_is_not_a_candidate_property():
     # user decision 2026-12-20: the LLM only returns what the doctor said
     assert "not_assessed" not in Candidate.model_fields
+
+
+@pytest.mark.parametrize(
+    "spoken", ["lần trên 1 phút", "lần trên phút", "lần một phút", "lần / phút", "nhịp/phút"]
+)
+def test_heart_rate_whisper_unit_variants_recorded(spoken):
+    quote = f"nhịp tim 78 {spoken}"
+    for unit in ("lần/phút", spoken):
+        item = run([c("heart_rate", 78, quote, unit=unit)], quote).accepted[0]
+        assert (item.value, item.unit, item.status, item.warnings) == (
+            78,
+            "lần/phút",
+            "recorded",
+            (),
+        )
