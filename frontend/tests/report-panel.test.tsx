@@ -69,7 +69,7 @@ it("lists rejected values with a Vietnamese reason", () => {
       onPlay={noop}
     />,
   );
-  expect(screen.getByText("Giá trị bị loại")).toBeInTheDocument();
+  expect(screen.getByText("Cần xem (1)")).toBeInTheDocument();
   expect(screen.getByText(/Giá trị không gắn đúng chỉ số/)).toBeInTheDocument();
 });
 
@@ -141,4 +141,94 @@ it("shows which utterance each rejected value came from", () => {
   );
   expect(screen.getByText(/Lượt #2 — .*: 30/)).toBeInTheDocument();
   expect(screen.getByText(/Lượt #1 — .*: 62/)).toBeInTheDocument();
+});
+
+const rec = (over: Record<string, unknown>) =>
+  field({ status: "recorded", source: "dictation", evidence: [{ utterance_id: "u1", quote: "q" }], ...over });
+const show = (fields: Record<string, unknown>) =>
+  render(<ReportPanel report={report(fields)} rejected={[]} stale={false} seqById={seqs} onRetry={noop} onPlay={noop} />);
+
+it("renders set options with detail", () => {
+  show({ mitral_valve: rec({ value: ["regurgitation"], detail: "nhẹ" }) });
+  expect(screen.getByText("Hở — nhẹ")).toBeInTheDocument();
+  expect(screen.getByText("Van hai lá")).toBeInTheDocument();
+});
+
+it("renders enum option label", () => {
+  show({ image_quality: rec({ value: "fair" }) });
+  expect(screen.getByText("Trung bình")).toBeInTheDocument();
+});
+
+it("renders one row for Van ba lá / van ĐMP", () => {
+  show({ tricuspid_pulmonary_valve: rec({ value: "abnormal", detail: "hở vừa" }) });
+  expect(screen.getByText("Van ba lá / van ĐMP")).toBeInTheDocument();
+  expect(screen.getByText("Bất thường — hở vừa")).toBeInTheDocument();
+});
+
+it("renders conclusions as numbered lines", () => {
+  show({ conclusions: rec({ value: ["Giãn nhẹ thất trái", "Hở van hai lá nhẹ"] }) });
+  expect(screen.getByText(/1\. Giãn nhẹ thất trái\s+2\. Hở van hai lá nhẹ/)).toBeInTheDocument();
+});
+
+it("shows Không đánh giá for not_assessed", () => {
+  show({ pericardium_other: rec({ status: "not_assessed", value: null }) });
+  expect(screen.getByText("Không đánh giá")).toBeInTheDocument();
+});
+
+it("shows converted original", () => {
+  show({ lvidd: rec({ value: 48, unit: "mm", original: "4,8 cm" }) });
+  expect(screen.getByText("48 mm")).toBeInTheDocument();
+  expect(screen.getByText("(đọc: 4,8 cm)")).toBeInTheDocument();
+});
+
+it("shows warning chips", () => {
+  show({
+    lvef: rec({ value: 3, unit: "%", warnings: ["range"] }),
+    lvidd: rec({ value: 48, unit: "mm", status: "uncertain", warnings: ["unit_missing", "earlier_value_differs"] }),
+  });
+  expect(screen.getByText("Ngoài khoảng thường gặp")).toBeInTheDocument();
+  expect(screen.getByText("Không nghe thấy đơn vị")).toBeInTheDocument();
+  expect(screen.getByText("Lượt trước có giá trị khác")).toBeInTheDocument();
+  expect(screen.getByText("Cần xác nhận")).toBeInTheDocument();
+});
+
+it("Cần xem lists review items with Nghe lượt", () => {
+  const onPlay = vi.fn();
+  render(
+    <ReportPanel
+      report={report({ mitral_valve: field() })}
+      rejected={[
+        { field: "mitral_valve", value: ["regurgitation"], quote: "hở vừa", utterance_id: "u1", reason: "text_not_in_quote" },
+      ]}
+      stale={false}
+      seqById={seqs}
+      onRetry={noop}
+      onPlay={onPlay}
+    />,
+  );
+  expect(screen.getByText("Cần xem (1)")).toBeInTheDocument();
+  expect(screen.getByText(/Lượt #1 — Van hai lá: Hở — Nội dung không có trong lời nói/)).toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", { name: /Nghe lượt #1, Van hai lá/ }));
+  expect(onPlay).toHaveBeenCalledWith({ utteranceId: "u1", quote: "hở vừa" });
+});
+
+it("Lịch sử is collapsed until Xem tất cả", () => {
+  render(
+    <ReportPanel
+      report={report({ lvef: rec({ value: 58, unit: "%", evidence: [{ utterance_id: "u2", quote: "EF 58%" }] }) })}
+      rejected={[{ field: "lvef", value: 60, quote: "EF 60", utterance_id: "u1", reason: "unit_mismatch" }]}
+      stale={false}
+      seqById={{ u1: 1, u2: 2 }}
+      onRetry={noop}
+      onPlay={noop}
+    />,
+  );
+  expect(screen.queryByText(/Cần xem/)).toBeNull();
+  expect(screen.getByText("Lịch sử")).toBeInTheDocument();
+  expect(screen.queryByText(/Lượt #1 — /)).toBeNull();
+  const toggle = screen.getByRole("button", { name: "Xem tất cả (1)" });
+  expect(toggle).toHaveAttribute("aria-expanded", "false");
+  fireEvent.click(toggle);
+  expect(screen.getByText(/Lượt #1 — Phân suất tống máu thất trái: 60 — Sai đơn vị/)).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "Ẩn" })).toHaveAttribute("aria-expanded", "true");
 });

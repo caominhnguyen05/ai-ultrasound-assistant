@@ -61,11 +61,11 @@ def test_extract_fills_three_fields(env):
         (32, "mm"),
         (62, "%"),
     ]
-    for f in fields.values():
+    for f in (fields[k] for k in ("lvidd", "lvids", "lvef")):
         assert f["status"] == "recorded" and f["source"] == "dictation"
         assert f["evidence"][0]["utterance_id"] == utt["id"]
         assert f["evidence"][0]["quote"] in SENTENCE
-    assert [tuple(r) for r in runs(app)] == [("applied", 1, 2, "extract_v1")]
+    assert [tuple(r) for r in runs(app)] == [("applied", 1, 2, "extract_v2")]
 
 
 def test_later_utterance_overrides_value(env):
@@ -108,8 +108,12 @@ def test_provider_or_schema_error_leaves_report_unchanged(env, kind, outcome):
     app.state.extractor = MockExtractor(fail_kind=kind)
     body = extract(client, sid)
     assert body["outcome"] == outcome and body["report"]["version"] == 1
-    assert all(f["status"] == "unrecorded" for f in body["report"]["state"]["fields"].values())
-    assert [tuple(r) for r in runs(app)] == [(outcome, 1, None, "extract_v1")]
+    assert all(
+        f["status"] == "unrecorded"
+        for f in body["report"]["state"]["fields"].values()
+        if f["source"] != "default"
+    )
+    assert [tuple(r) for r in runs(app)] == [(outcome, 1, None, "extract_v2")]
 
 
 def test_no_included_utterances_is_noop(env):
@@ -186,7 +190,7 @@ def test_newer_rejected_value_keeps_old_value_with_warning(env):
         ]
     )
     extract(client, sid)
-    app.state.asr = MockASR(["LVIDx 30 mm"])
+    app.state.asr = MockASR(["LVIDd 30 mm"])
     second = upload(client, sid, 2)
     app.state.extractor = MockExtractor(
         scripted=[
@@ -194,7 +198,7 @@ def test_newer_rejected_value_keeps_old_value_with_warning(env):
                 field="lvids", value=32, unit="mm", quote="LVIDs 32 mm", utterance_id=first["id"]
             ),
             Candidate(
-                field="lvids", value=30, unit="mm", quote="LVIDx 30 mm", utterance_id=second["id"]
+                field="lvids", value=30, unit="mm", quote="LVIDd 30 mm", utterance_id=second["id"]
             ),
         ]
     )
@@ -299,7 +303,11 @@ def test_utterance_without_values_is_marked_done(env):
     uid = upload(client, sid)["id"]
     body = extract(client, sid)
     assert body["outcome"] == "applied" and body["report"]["utterance_basis"] == [uid]
-    assert all(f["status"] == "unrecorded" for f in body["report"]["state"]["fields"].values())
+    assert all(
+        f["status"] == "unrecorded"
+        for f in body["report"]["state"]["fields"].values()
+        if f["source"] != "default"
+    )
     assert statuses(app) == [(1, "done")]
 
 
@@ -332,3 +340,66 @@ def test_extract_rebuilds_when_a_done_utterance_left_the_included_set(env):
     assert body["outcome"] == "applied" and body["report"]["utterance_basis"] == []
     assert body["report"]["state"]["fields"]["lvidd"]["status"] == "unrecorded"
     assert len(app.state.extractor.received) == 1
+
+
+FULL = [
+    "Chất lượng hình ảnh trung bình. Nhịp tim 78 lần/phút.",
+    "LVIDd 5,2 cm, EF 52%.",
+    "Van hai lá hở nhẹ.",
+    "Kết luận: giãn nhẹ thất trái.",
+]
+
+
+def test_full_mock_case_fills_all_sections(env):
+    app, client, sid = env
+    app.state.asr = MockASR(FULL)
+    ids = [upload(client, sid, seq)["id"] for seq in range(1, 5)]
+
+    def cand(i, field, quote, **kw):
+        return Candidate(field=field, quote=quote, utterance_id=ids[i], **kw)
+
+    app.state.extractor = MockExtractor(
+        scripted=[
+            cand(0, "image_quality", "Chất lượng hình ảnh trung bình", options=["fair"]),
+            cand(0, "heart_rate", "Nhịp tim 78 lần/phút", value=78, unit="lần/phút"),
+            cand(1, "lvidd", "LVIDd 5,2 cm", value=5.2, unit="cm"),
+            cand(1, "lvef", "EF 52%", value=52, unit="%"),
+            cand(2, "mitral_valve", "Van hai lá hở nhẹ", options=["regurgitation"], text="nhẹ"),
+            cand(3, "conclusions", "giãn nhẹ thất trái", text="giãn nhẹ thất trái"),
+        ]
+    )
+    body = extract(client, sid)
+    assert body["outcome"] == "applied" and body["rejected"] == []
+    fields = client.get(f"/api/sessions/{sid}").json()["report"]["state"]["fields"]
+    assert fields["image_quality"]["value"] == "fair"
+    assert (fields["heart_rate"]["value"], fields["heart_rate"]["status"]) == (78, "recorded")
+    lvidd = fields["lvidd"]
+    assert (lvidd["value"], lvidd["unit"], lvidd["original"]) == (52, "mm", "5,2 cm")
+    assert (fields["mitral_valve"]["value"], fields["mitral_valve"]["detail"]) == (
+        ["regurgitation"],
+        "nhẹ",
+    )
+    assert fields["conclusions"]["value"] == ["Giãn nhẹ thất trái"]
+    assert (fields["method"]["value"], fields["method"]["source"]) == ("transthoracic", "default")
+    assert fields["recommendations"]["status"] == "unrecorded"
+
+
+def test_session_detail_lists_stored_rejections(env):
+    app, client, sid = env
+    utt = upload(client, sid)
+    app.state.extractor = MockExtractor(
+        scripted=[
+            Candidate(
+                field="lvids", value=48, unit="mm", quote="LVIDd 48 mm", utterance_id=utt["id"]
+            )
+        ]
+    )
+    extract(client, sid)
+    detail = client.get(f"/api/sessions/{sid}").json()
+    assert [(r["field"], r["value"], r["reason"]) for r in detail["rejected"]] == [
+        ("lvids", 48, "binding")
+    ]
+    with app.state.engine.begin() as conn:
+        conn.execute(text("UPDATE utterances SET included = false"))
+    extract(client, sid)
+    assert client.get(f"/api/sessions/{sid}").json()["rejected"] == []

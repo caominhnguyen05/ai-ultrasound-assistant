@@ -67,3 +67,104 @@ def test_every_utterance_with_a_measurement_yields_accepted_values(run):
     ]
     print(f"\nrun {run}: missing={missing}")
     assert not missing
+
+
+# Full synthetic cases (fixtures/synthetic/scripts/S2-full-cases.md). Numbers are asserted;
+# other listed fields must not stay unrecorded; everything else is printed for the record.
+FULL_CASES = {
+    "FULL-01": (
+        [
+            "Siêu âm tim qua thành ngực, khảo sát 2D, M-mode và Doppler, chất lượng hình ảnh "
+            "trung bình. Nhịp tim 78 lần/phút.",
+            "LVIDd 52 mm, LVIDs 38 mm, EF 52%, FS 27%.",
+            "LA 41 mm, Ao 30 mm, RV 24 mm.",
+            "Vận tốc tối đa qua van động mạch chủ 1,4 m/s. PASP 35 mmHg.",
+            "Giảm vận động nhẹ vùng thành dưới. Chức năng tâm trương thất trái rối loạn độ 1.",
+            "Buồng tim giãn nhẹ thất trái. Chức năng co bóp thất trái giảm nhẹ.",
+            "Van hai lá hở nhẹ. Van động mạch chủ bình thường. Van ba lá hở nhẹ. Màng ngoài tim "
+            "không tràn dịch.",
+            "Kết luận: giãn nhẹ thất trái, giảm nhẹ chức năng tâm thu thất trái. Hở van hai lá "
+            "nhẹ.",
+            "Đề nghị theo dõi siêu âm tim sau sáu tháng.",
+        ],
+        {"heart_rate": 78, "lvidd": 52, "lvids": 38, "lvef": 52, "fs": 27, "la": 41, "ao": 30,
+         "rv": 24, "av_peak_velocity": 1.4, "pasp": 35},
+        {"modalities": ["2D", "M-mode", "Doppler"], "image_quality": "fair",
+         "lv_contractility": "mild", "aortic_valve": ["normal"]},
+        ["lv_regional_function", "lv_diastolic_function", "chambers", "mitral_valve",
+         "tricuspid_pulmonary_valve", "pericardium_other", "recommendations", "conclusions"],
+    ),
+    "FULL-02": (
+        [
+            "Khảo sát 2D và Doppler, chất lượng hình ảnh hạn chế. Nhịp tim 96 lần/phút.",
+            "LVIDd 6,1 cm, LVIDs 5,0 cm, EF 30%.",
+            "EF 32%, à nhầm, EF 28%. FS 18%.",
+            "LA 48 mm, Ao 33, RV 29 mm.",
+            "Áp lực động mạch phổi ước tính 55 mmHg.",
+            "Buồng tim giãn thất trái và nhĩ trái. Chức năng co bóp thất trái giảm nặng.",
+            "Van hai lá hở vừa. Van động mạch chủ hở nhẹ và hẹp nhẹ. Van ba lá hở vừa. Màng ngoài "
+            "tim không đánh giá.",
+            "Kết luận: bệnh cơ tim giãn, giảm nặng chức năng tâm thu thất trái. Hở van hai lá "
+            "vừa. Tăng áp động mạch phổi.",
+            "Đề nghị khám chuyên khoa tim mạch.",
+        ],
+        {"heart_rate": 96, "lvidd": 61, "lvids": 50, "lvef": 28, "fs": 18, "la": 48, "ao": 33,
+         "rv": 29, "pasp": 55},
+        {"image_quality": "limited", "lv_contractility": "severe",
+         "aortic_valve": ["regurgitation", "stenosis"]},
+        ["chambers", "mitral_valve", "tricuspid_pulmonary_valve", "pericardium_other",
+         "recommendations", "conclusions"],
+    ),
+    "FULL-03": (
+        [
+            "Siêu âm tim qua thành ngực, 2D, M-mode, Doppler. Chất lượng hình ảnh tốt. Nhịp tim "
+            "70 lần/phút.",
+            "LVIDd 46 mm, LVIDs 29 mm, EF 65%, FS 37%. LA 32 mm, Ao 28 mm, RV 22 mm.",
+            "Không rối loạn vận động vùng. Chức năng tâm trương thất trái bình thường.",
+            "Buồng tim kích thước bình thường. Chức năng co bóp thất trái bình thường. Các van "
+            "tim bình thường. Màng ngoài tim không ghi nhận bất thường.",
+            "Kết luận: hình ảnh siêu âm tim trong giới hạn bình thường.",
+        ],
+        {"heart_rate": 70, "lvidd": 46, "lvids": 29, "lvef": 65, "fs": 37, "la": 32, "ao": 28,
+         "rv": 22},
+        {"image_quality": "good", "chambers": "normal", "lv_contractility": "normal",
+         "pericardium_other": "no_abnormality"},
+        ["lv_regional_function", "lv_diastolic_function", "conclusions"],
+    ),
+}  # fmt: skip
+
+
+@pytest.mark.parametrize("case", list(FULL_CASES))
+def test_full_cases_per_utterance(case):
+    from datetime import date
+
+    from app.ai.guardrails import apply_guardrails
+    from app.domain.merge import rebuild_report
+    from app.domain.report import SectionI, new_report_state
+    from app.domain.utterance_result import UtteranceResult
+
+    texts, numbers, choices, recorded = FULL_CASES[case]
+    s = Settings(_env_file=".env")
+    ex = OpenRouterExtractor(s.openrouter_api_key or "", s.openrouter_model, timeout_s=90)
+    registry = load_registry()
+    results, rejected = [], []
+    for i, text in enumerate(texts):
+        u = UtteranceInput(id=f"u{i + 1}", seq=i + 1, text=text)
+        out = ex.extract([u], registry)
+        checked = apply_guardrails(out.candidates, {u.id: u.text}, registry)
+        results.append(UtteranceResult(u.id, u.seq, text, checked.accepted, checked.rejected))
+        rejected += checked.rejected
+    state = new_report_state(SectionI(patient_name="A", patient_code="1"), date.today(), registry)
+    fields = rebuild_report(state, results, registry).fields
+    print(f"\n{case}")
+    for key, f in fields.items():
+        if f.status != "unrecorded":
+            extra = f" detail={f.detail!r}" if f.detail else ""
+            print(f"  {key}: {f.value!r} {f.unit or ''} [{f.status}] {f.warnings}{extra}")
+    for r in rejected:
+        print(f"  REJECTED {r.field} {r.value!r} {r.reason.value} quote={r.quote!r}")
+    missing = [k for k in [*numbers, *choices, *recorded] if fields[k].status == "unrecorded"]
+    wrong = {k: fields[k].value for k, v in numbers.items() if fields[k].value != v}
+    wrong |= {k: fields[k].value for k, v in choices.items() if fields[k].value != v}
+    print(f"  missing={missing} wrong={wrong}")
+    assert not missing and not wrong

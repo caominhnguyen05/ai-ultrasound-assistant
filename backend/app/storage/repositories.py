@@ -4,10 +4,11 @@ from datetime import UTC, date, datetime, timedelta, timezone
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.api.schemas import ReportOut, SessionDetail, SessionSummary, UtteranceOut
+from app.api.schemas import RejectedOut, ReportOut, SessionDetail, SessionSummary, UtteranceOut
 from app.core.errors import AppError
 from app.domain.fields import Registry
 from app.domain.report import ReportState, SectionI, new_report_state
+from app.domain.utterance_result import result_from_json
 from app.storage.models import ReportRow, SessionRow, UtteranceRow
 
 VN_TZ = timezone(timedelta(hours=7))
@@ -79,7 +80,42 @@ def load_detail(db: Session, session_id: uuid.UUID) -> SessionDetail:
         created_at=session.created_at,
         utterances=[utterance_out(u) for u in utterances],
         report=report_out(report),
+        rejected=stored_rejections(db, session_id),
     )
+
+
+def stored_rejections(db: Session, session_id: uuid.UUID) -> list[RejectedOut]:
+    """Guardrail rejections stored on the included utterances of the report basis, in seq
+    order (D43, D69)."""
+    report = db.get(ReportRow, session_id)
+    basis = set(report.utterance_basis or []) if report else set()
+    rows = db.scalars(
+        select(UtteranceRow)
+        .where(
+            UtteranceRow.session_id == session_id,
+            UtteranceRow.included.is_(True),
+            UtteranceRow.extract_status == "done",
+        )
+        .order_by(UtteranceRow.seq)
+    ).all()
+    out: list[RejectedOut] = []
+    for row in rows:
+        if row.id not in basis or not row.extract_result:
+            continue
+        stored = result_from_json(
+            row.extract_result, utterance_id=str(row.id), seq=row.seq, text=row.asr_text or ""
+        )
+        out += [
+            RejectedOut(
+                field=r.field,
+                value=r.value,
+                quote=r.quote,
+                utterance_id=r.utterance_id,
+                reason=r.reason,
+            )
+            for r in stored.rejected
+        ]
+    return out
 
 
 def list_sessions(db: Session) -> list[SessionSummary]:

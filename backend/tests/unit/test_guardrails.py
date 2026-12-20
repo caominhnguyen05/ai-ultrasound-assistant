@@ -6,9 +6,29 @@ REG = load_registry()
 T = "LVIDd 48 mm, LVIDs 32 mm, EF 62%"
 
 
-def c(field, value, quote, unit=None, uid="u1"):
-    unit = unit or ("%" if field == "lvef" else "mm")
-    return Candidate(field=field, value=value, unit=unit, quote=quote, utterance_id=uid)
+NUMBER_FIELDS = {f.key for f in REG.all() if f.type == "number"}
+
+
+def c(field, value, quote, unit=None, uid="u1", options=(), text=None, not_assessed=False):
+    if unit is None and field in NUMBER_FIELDS:
+        unit = REG.get(field).unit
+    return Candidate(
+        field=field,
+        value=value,
+        unit=unit,
+        options=list(options),
+        text=text,
+        not_assessed=not_assessed,
+        quote=quote,
+        utterance_id=uid,
+    )
+
+
+def uncertain(cand, text=T):
+    res = run([cand], text)
+    assert not res.rejected and len(res.accepted) == 1
+    assert res.accepted[0].status == "uncertain"
+    return res.accepted[0]
 
 
 def run(cands, text=T):
@@ -54,14 +74,140 @@ def test_whisper_uppercase_with_commas():
     assert [a.field for a in res.accepted] == ["lvidd", "lvids"]
 
 
-def test_rejects_missing_unit():
-    assert reason(c("lvidd", 48, "LVIDd 48"), "LVIDd 48, LVIDs 32") == RejectReason.unit_missing
+def test_missing_unit_is_uncertain():
+    item = uncertain(c("lvidd", 48, "LVIDd 48"), "LVIDd 48, LVIDs 32")
+    assert (item.value, item.unit, item.warnings) == (48, "mm", ("unit_missing",))
 
 
-def test_rejects_other_unit():
-    assert reason(c("lvidd", 4.8, "LVIDd 4,8 cm", unit="cm"), "LVIDd 4,8 cm") == (
-        RejectReason.unit_mismatch
+def test_wrong_unit_rejected():
+    assert reason(c("lvef", 62, "EF 62%", unit="mm")) == RejectReason.unit_mismatch
+
+
+def test_cm_converted_to_mm_keeps_original():
+    item = run([c("lvidd", 4.8, "LVIDd 4,8 cm", unit="cm")], "LVIDd 4,8 cm").accepted[0]
+    assert (item.value, item.unit, item.original, item.status) == (48.0, "mm", "4,8 cm", "recorded")
+
+
+def test_unit_glued_to_number():
+    item = run([c("lvidd", 4.8, "LVIDd 4,8cm", unit="cm")], "LVIDd 4,8cm").accepted[0]
+    assert (item.value, item.unit, item.original) == (48.0, "mm", "4,8 cm")
+
+
+def test_unit_given_as_spoken_word_accepted():
+    text = "EF 62 phần trăm"
+    item = run([c("lvef", 62, text, unit="phần trăm")], text).accepted[0]
+    assert (item.value, item.unit, item.status, item.original) == (62, "%", "recorded", None)
+
+
+def test_respectively_list_is_uncertain():
+    text = "LVIDd và LVIDs lần lượt 48 và 32 mm"
+    res = run([c("lvidd", 48, text), c("lvids", 32, text)], text)
+    assert not res.rejected
+    assert [(a.status, a.warnings[0]) for a in res.accepted] == [
+        ("uncertain", "binding_unverified"),
+        ("uncertain", "binding_unverified"),
+    ]
+
+
+def test_number_without_field_name_is_uncertain():
+    text = "Chỉ số Ế là 55%."
+    item = uncertain(c("lvef", 55, "Chỉ số Ế là 55%"), text)
+    assert (item.value, item.warnings) == (55, ("binding_unverified",))
+
+
+def test_form_label_binds_number():
+    text = "Nhịp tim 78 lần/phút."
+    item = run([c("heart_rate", 78, "Nhịp tim 78 lần/phút")], text).accepted[0]
+    assert (item.value, item.unit, item.status) == (78, "lần/phút", "recorded")
+
+
+def test_number_field_with_options_is_schema():
+    assert reason(c("lvef", 62, "EF 62%", options=["normal"])) == RejectReason.schema
+    assert reason(c("lvef", None, "EF 62%")) == RejectReason.schema
+
+
+QUALITY = "Chất lượng hình ảnh trung bình."
+
+
+def test_enum_option_accepted():
+    item = run([c("image_quality", None, "chất lượng hình ảnh trung bình", options=["fair"])],
+               QUALITY).accepted[0]  # fmt: skip
+    assert (item.value, item.status, item.unit) == ("fair", "recorded", None)
+
+
+def test_option_from_other_field_rejected():
+    cand = c("image_quality", None, "chất lượng hình ảnh trung bình", options=["regurgitation"])
+    assert reason(cand, QUALITY) == RejectReason.option_invalid
+
+
+def test_enum_needs_exactly_one_option():
+    quote = "chất lượng hình ảnh trung bình"
+    assert reason(c("image_quality", None, quote, options=["good", "fair"]), QUALITY) == (
+        RejectReason.option_invalid
     )
+    assert reason(c("image_quality", None, quote), QUALITY) == RejectReason.option_invalid
+
+
+def test_set_options_deduplicated():
+    text = "Van hai lá hở và hẹp, hở nhẹ."
+    cand = c("mitral_valve", None, text, options=["regurgitation", "stenosis", "regurgitation"])
+    assert run([cand], text).accepted[0].value == ["regurgitation", "stenosis"]
+
+
+def test_empty_set_rejected():
+    text = "Van hai lá hở nhẹ."
+    assert reason(c("mitral_valve", None, text), text) == RejectReason.option_invalid
+
+
+def test_detail_taken_verbatim_from_utterance():
+    text = "Van hai lá  Hở NHẸ."
+    cand = c("mitral_valve", None, "van hai lá hở nhẹ", options=["regurgitation"], text="hở nhẹ")
+    item = run([cand], text).accepted[0]
+    assert (item.value, item.detail) == (["regurgitation"], "Hở NHẸ")
+
+
+def test_text_ignored_without_detail_label():
+    text = "Chức năng co bóp thất trái giảm nhẹ."
+    cand = c("lv_contractility", None, text, options=["mild"], text="giảm nhẹ")
+    item = run([cand], text).accepted[0]
+    assert (item.value, item.detail) == ("mild", None)
+
+
+def test_text_not_in_quote_rejected():
+    text = "Van hai lá hở nhẹ."
+    cand = c("mitral_valve", None, "van hai lá hở nhẹ", options=["regurgitation"], text="hở vừa")
+    assert reason(cand, text) == RejectReason.text_not_in_quote
+
+
+def test_text_field_stored_verbatim():
+    text = "Giảm vận động nhẹ vùng thành dưới."
+    cand = c("lv_regional_function", None, text, text="giảm vận động nhẹ vùng thành dưới")
+    assert run([cand], text).accepted[0].value == "Giảm vận động nhẹ vùng thành dưới"
+
+
+def test_conclusion_capitalized_first_letter():
+    text = "kết luận: giãn nhẹ thất trái"
+    cand = c("conclusions", None, text, text="giãn nhẹ thất trái")
+    assert run([cand], text).accepted[0].value == "Giãn nhẹ thất trái"
+
+
+def test_text_field_without_text_rejected():
+    text = "Giảm vận động nhẹ vùng thành dưới."
+    assert reason(c("lv_regional_function", None, text), text) == RejectReason.schema
+    assert reason(c("conclusions", None, text, text="  "), text) == RejectReason.schema
+
+
+def test_not_assessed_accepted():
+    text = "Van ĐMP không đánh giá."
+    cand = c("tricuspid_pulmonary_valve", None, "van ĐMP không đánh giá", not_assessed=True)
+    item = run([cand], text).accepted[0]
+    assert (item.value, item.status) == (None, "not_assessed")
+
+
+def test_not_assessed_conclusion_rejected():
+    text = "Kết luận không đánh giá."
+    cand = c("conclusions", None, text, not_assessed=True)
+    assert reason(cand, text) == RejectReason.schema
 
 
 def test_accepts_decimal_comma():
@@ -115,11 +261,44 @@ def test_stuck_number_still_bound_to_the_nearest_name():
     assert reason(c("lvids", 48, "LVIDD48mm, LVIDS32mm"), STUCK) == RejectReason.binding
 
 
-def test_rejects_name_inside_a_longer_word():
-    assert reason(c("lvef", 62, "EFX62%"), "EFX62%") == RejectReason.binding
-    assert reason(c("lvef", 62, "SEF 62%"), "SEF 62%") == RejectReason.binding
+def test_name_inside_a_longer_word_is_not_a_name():
+    # D73: with no field name before the number the value is applied as uncertain
+    assert uncertain(c("lvef", 62, "EFX62%"), "EFX62%").warnings == ("binding_unverified",)
+    assert uncertain(c("lvef", 62, "SEF 62%"), "SEF 62%").warnings == ("binding_unverified",)
 
 
-def test_rejects_misheard_names():
-    assert reason(c("lvids", 32, "LVIDX 32mm"), "LVIDD 48mm, LVIDX 32mm") == RejectReason.binding
-    assert reason(c("lvef", 62, "AF 62%"), "LVIDD 48mm, AF 62%") == RejectReason.binding
+def test_misheard_names_are_uncertain():
+    text = "LVIDD 48mm, LVIDX 32mm"
+    assert uncertain(c("lvids", 32, "LVIDX 32mm"), text).warnings == ("binding_unverified",)
+    text = "LVIDD 48mm, AF 62%"
+    assert uncertain(c("lvef", 62, "AF 62%"), text).warnings == ("binding_unverified",)
+
+
+def test_misheard_name_after_another_field_name_is_rejected():
+    # the nearest name before 32 is LVIDd, so 32 cannot be LVIDs
+    text = "LVIDD 48mm, LVIDD 32mm"
+    assert reason(c("lvids", 32, "LVIDD 32mm"), text) == RejectReason.binding
+
+
+def test_binding_uses_the_utterance_not_only_the_quote():
+    # review finding: a short quote must not hide the name spoken before the number
+    assert reason(c("lvids", 48, "48 mm"), "LVIDd 48 mm, LVIDs 32 mm") == RejectReason.binding
+
+
+def test_nearest_name_of_another_field_rejects_when_names_are_not_listed_together():
+    text = "FS chưa đo, EF 55%"
+    assert reason(c("fs", 55, text), text) == RejectReason.binding
+
+
+def test_not_assessed_with_a_value_is_schema():
+    text = "Nhịp tim 70 lần/phút"
+    assert reason(c("heart_rate", 70, text, not_assessed=True), text) == RejectReason.schema
+
+
+def test_not_assessed_with_extra_option_keeps_not_assessed():
+    # user decision 2026-12-20: options/text next to not_assessed are dropped, not rejected
+    text = "Màng ngoài tim không đánh giá."
+    cand = c("pericardium_other", None, text, options=["no_abnormality"], text="không đánh giá",
+             not_assessed=True)  # fmt: skip
+    item = run([cand], text).accepted[0]
+    assert (item.value, item.status, item.detail) == (None, "not_assessed", None)

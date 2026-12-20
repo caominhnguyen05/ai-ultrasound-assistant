@@ -13,13 +13,13 @@ Frontend (in `frontend/`):
 - Lint: `npm run lint`
 - Build and type-check: `npm run build`
 
-Status after S2a (2026-12-20): backend 115 passed, 9 deselected (real-provider tests, run with `RUN_REAL=1 pytest -m real -s`); frontend 77 passed (one pre-existing flaky test, `use-recorder.test.tsx` "shares one microphone stream…", fails in about 1 of 3 full runs; passes alone). If every Vitest file fails with "failed to find the current suite" after a Next build/dev run, delete `frontend/.next` and `frontend/node_modules/.vite` and rerun.
+Status after S2b (2026-12-20, branch `s2b-full-form`): backend 174 passed, 12 deselected (real-provider tests, run with `RUN_REAL=1 PYTHONUTF8=1 pytest -m real -s`); frontend 97 passed (the pre-existing flaky `use-recorder.test.tsx` "shares one microphone stream…" test may still fail about 1 in 3 full runs; passes alone). On Windows run Vitest from a `C:\` (uppercase drive) working directory, e.g. PowerShell `Set-Location C:\...\frontend; npx vitest run`: from Git Bash's `c:/` path every file fails with "failed to find the current suite" (Vitest loaded twice by drive-letter case). Otherwise delete `frontend/.next` and `frontend/node_modules/.vite` and rerun. Evaluation script: `python -m scripts.eval ../fixtures/synthetic --out ../docs/eval/<date>-s2.md` (needs the P07 audio fixtures).
 
 ## 2. Test layers
 | Layer | Tool | Scope |
 |---|---|---|
 | Domain unit | pytest | Field registry, report model, merge, validation, finalize preconditions |
-| Guardrails unit | pytest | Schema, quote, field binding, unit, negation, verbatim and not-assessed checks on hand-written LLM outputs |
+| Guardrails unit | pytest | Schema, quote, field binding, unit, option, verbatim and not-assessed checks on hand-written LLM outputs (D72, D73) |
 | API | pytest + httpx | Endpoints with mock providers and local audio store |
 | Export golden | pytest | Empty render equals original form text; filled render matches expected text; checkbox rendering |
 | Frontend unit | Vitest | Recorder state machine, upload queue, form status rendering |
@@ -31,24 +31,26 @@ Layout: `fixtures/synthetic/<case_id>/` with `utterances/NN.webm`, `transcript.t
 
 Target set:
 - 10 complete cases covering every field at least once across the set.
-- 10 hard cases: cm vs mm; missing unit; LVIDd vs LVIDs; 48 vs 84; negation ("không tràn dịch", "không hở"); valve with both regurgitation and stenosis; "các van bình thường"; "không đánh giá được van ĐMP"; same field dictated twice with different values; more than three conclusions; silence-only utterance; background noise.
+- 10 hard cases: cm vs mm; missing unit; LVIDd vs LVIDs; 48 vs 84; negated findings ("không tràn dịch", "không hở"); valve with both regurgitation and stenosis; "các van bình thường"; "không đánh giá được van ĐMP"; same field dictated twice with different values; more than three conclusions; silence-only utterance; background noise.
 
 ## 4. Required automated cases
 - Value only from evidence: hand-crafted LLM output with an invented value, a quote not in the transcript, or a wrong utterance id → rejected and listed.
 - Wrong field binding: "LVIDd 48 mm, LVIDs 32 mm" with candidate `lvids = 48` → rejected; `lvids = 32` → pass.
-- Negation inversion: "không hở van hai lá" with candidate mitral `regurgitation` → rejected; "van hai lá bình thường" with `regurgitation` → rejected.
-- Severity not verbatim: "hở van hai lá nhẹ" with severity "vừa" → rejected.
+- Text not verbatim: "hở van hai lá nhẹ" with text "vừa" → rejected (`text_not_in_quote`); a text differing only in case/spacing is stored as the utterance's own characters; conclusions get a capital first letter (D38).
+- Options: an option code of another field, or two options for an enum field → rejected (`option_invalid`). Which row a statement belongs to is not checked (D72).
+- Number with no field name before it ("Chỉ số Ế là 55%") → applied as `uncertain` with `binding_unverified` (D73).
 - Unverifiable binding: "LVIDd và LVIDs lần lượt 48 và 32" → applied as `uncertain` with `binding_unverified`.
-- Value retention: re-run where the LLM omits a previously recorded field whose evidence utterance is still included → value kept with `not_reconfirmed`.
-- Unit: "4,8 cm" → 48 mm with original kept; "LVIDd 48" without unit → `uncertain`.
+- Unit: "4,8 cm" or "4,8cm" → 48 mm with original kept; unit given as a word ("phần trăm") → accepted; "LVIDd 48" without unit → `uncertain` + `unit_missing`; a unit of another kind → rejected.
 - Manual edit then new dictation with a different value → manual kept, conflict set.
-- Two dictated values → latest shown, conflict, finalize blocked until resolved.
+- Two dictated values → latest shown with info warning `earlier_value_differs`, not blocking (D74). Two disagreeing enum candidates in one utterance → later option as `uncertain` (D75). Conclusions accumulate across utterances (D75).
+- Sessions created before S2b (3-field state, S2a-shaped stored results) still load, and a new utterance fills new fields.
+- Rejected values: a rejection superseded by a newer accepted value of the same field is listed under "Lịch sử"; others under "Cần xem"; the list survives a reload.
 - Excluding the only evidence utterance → field back to `unrecorded`.
 - Silent utterance (high no-speech) → excluded, report unchanged.
 - Invalid LLM output / provider error → report unchanged, run recorded as failed.
 - Finalize with stale version → 409; with conflicts, pending/failed utterances, or without blank acknowledgement → rejected with a specific code.
 - Utterance basis: new transcript saved but extraction failed → finalize rejected; excluding that utterance → finalize allowed without a new extraction.
-- Extraction concurrency: utterance set changes during the LLM call → run discarded (`discarded_stale`); manual edit during the call → kept and merged.
+- Extraction concurrency: utterance excluded during its LLM call → result stored but not used (D69); manual edit during the call → kept.
 - Edit after finalize → status "Đã sửa sau khi xuất"; finalize again creates a second export; the first export still downloads unchanged.
 - Export snapshot: editing Section I after export does not change the stored snapshot or file.
 - Upload retry with the same seq → one utterance.
@@ -58,7 +60,7 @@ Target set:
 
 ## 5. Evaluation metrics (scripts/eval)
 - ASR: WER per utterance and overall (document Vietnamese normalization: lowercase, punctuation removed, numbers normalized); abbreviation recognition rate.
-- Extraction: field precision/recall vs `expected.json`; numeric+unit accuracy; negation/severity accuracy; unsupported-value count (target 0); candidates dropped by guardrails.
+- Extraction: field precision/recall vs `expected.json`; numeric+unit accuracy; option/text accuracy; unsupported-value count (target 0); candidates dropped by guardrails.
 - Latency: p50/p95 for ASR and extraction; utterance duration.
 - Workflow (manual demo runs): time from last utterance to finalize; number of manual edits (from `extraction_runs` vs exported snapshot).
 - Always report raw counts, denominators, model ids, prompt version and date.
