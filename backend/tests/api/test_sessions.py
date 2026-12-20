@@ -2,6 +2,7 @@ import uuid
 
 from sqlalchemy import text
 
+from app.domain.fields import load_registry
 from app.storage.repositories import today_vn
 
 VALID = {"patient_name": "Nguyễn Văn Thử", "patient_code": "BN001", "synthetic_confirmed": True}
@@ -21,7 +22,7 @@ def test_create_session_creates_report_v1(db_client, db_app):
     assert state["section_i"]["patient_name"] == "Nguyễn Văn Thử"
     assert state["section_i"]["sex"] == "Nam"
     assert state["exam_date"] == today_vn().isoformat()
-    assert set(state["fields"]) == {"lvidd", "lvids", "lvef"}  # JSONB does not keep key order
+    assert set(state["fields"]) == set(load_registry().keys())  # JSONB does not keep key order
     assert all(f["status"] == "unrecorded" for f in state["fields"].values())
     with db_app.state.engine.connect() as conn:
         row = conn.execute(text("SELECT patient_name, patient_code FROM sessions")).one()

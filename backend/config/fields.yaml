@@ -1,17 +1,97 @@
-# Field catalogue. Labels and spoken forms come from docs/GLOSSARY.md.
+# Field catalogue: one field per row of the reference form (D72), in template order.
+# Labels and option labels come from docs/GLOSSARY.md (verbatim from the template).
+# `aliases` are spoken field names (D22); each number field's form label is added to them
+# automatically (D73). Ranges are PROPOSED, not clinically validated (D70), and produce
+# warnings only (D34).
+mm: &mm {unit: mm, unit_aliases: [mm, milimet, milimét], conversions: [{unit: cm, factor: 10, aliases: [cm]}]}
+pct: &pct {unit: "%", unit_aliases: ["%", phần trăm]}
+valve_options: &valve_options
+  - {code: normal, label_vi: Bình thường}
+  - {code: regurgitation, label_vi: Hở}
+  - {code: stenosis, label_vi: Hẹp}
+
 fields:
-  - key: lvidd
-    label_vi: Đường kính thất trái cuối tâm trương
-    unit: mm
-    unit_aliases: [mm, milimet, milimét]
-    aliases: [LVIDd]
-  - key: lvids
-    label_vi: Đường kính thất trái cuối tâm thu
-    unit: mm
-    unit_aliases: [mm, milimet, milimét]
-    aliases: [LVIDs]
-  - key: lvef
-    label_vi: Phân suất tống máu thất trái
-    unit: "%"
-    unit_aliases: ["%", phần trăm]
-    aliases: [EF, LVEF]
+  # Section II — technical information
+  - key: method
+    label_vi: Phương pháp
+    section: II
+    type: enum
+    options: [{code: transthoracic, label_vi: Siêu âm tim qua thành ngực}]
+    default: transthoracic
+  - key: modalities
+    label_vi: Kiểu khảo sát
+    section: II
+    type: set
+    options:
+      - {code: 2D, label_vi: 2D}
+      - {code: M-mode, label_vi: M-mode}
+      - {code: Doppler, label_vi: Doppler}
+  - key: image_quality
+    label_vi: Chất lượng hình ảnh
+    section: II
+    type: enum
+    options:
+      - {code: good, label_vi: Tốt}
+      - {code: fair, label_vi: Trung bình}
+      - {code: limited, label_vi: Hạn chế}
+  - key: heart_rate
+    label_vi: Nhịp tim
+    section: II
+    type: number
+    unit: lần/phút
+    unit_aliases: [lần/phút]
+    range: [30, 220]
+
+  # Section III — measurements
+  - {key: lvidd, label_vi: Đường kính thất trái cuối tâm trương, section: III, type: number, <<: *mm, aliases: [LVIDd], short: LVIDd, range: [20, 90]}
+  - {key: lvids, label_vi: Đường kính thất trái cuối tâm thu, section: III, type: number, <<: *mm, aliases: [LVIDs], short: LVIDs, range: [10, 80]}
+  - {key: lvef, label_vi: Phân suất tống máu thất trái, section: III, type: number, <<: *pct, aliases: [EF, LVEF], short: LVEF, range: [5, 90]}
+  - {key: fs, label_vi: Phân suất co ngắn sợi cơ, section: III, type: number, <<: *pct, aliases: [FS], short: FS, range: [5, 60]}
+  - {key: la, label_vi: Đường kính nhĩ trái, section: III, type: number, <<: *mm, aliases: [LA], short: LA, range: [15, 80]}
+  - {key: ao, label_vi: Đường kính gốc động mạch chủ, section: III, type: number, <<: *mm, aliases: [Ao], short: Ao, range: [15, 60]}
+  - {key: rv, label_vi: Đường kính thất phải, section: III, type: number, <<: *mm, aliases: [RV], short: RV, range: [10, 60]}
+  - {key: lv_regional_function, label_vi: Vận động vùng / chức năng thất trái, section: III, type: text}
+  - {key: lv_diastolic_function, label_vi: Chức năng tâm trương thất trái, section: III, type: text}
+  - {key: av_peak_velocity, label_vi: Vận tốc tối đa qua van động mạch chủ, section: III, type: number, unit: m/s, unit_aliases: [m/s], range: [0.5, 7]}
+  - {key: pasp, label_vi: Áp lực động mạch phổi ước tính, section: III, type: number, unit: mmHg, unit_aliases: [mmHg], aliases: [PASP], short: PASP, range: [10, 120]}
+
+  # Section IV — structure and function
+  - key: chambers
+    label_vi: Buồng tim
+    section: IV
+    type: enum
+    options:
+      - {code: normal, label_vi: Kích thước bình thường}
+      - {code: dilated, label_vi: Giãn}
+    detail_label: ghi rõ
+  - key: lv_contractility
+    label_vi: Chức năng co bóp thất trái
+    section: IV
+    type: enum
+    options:
+      - {code: normal, label_vi: Bình thường}
+      - {code: mild, label_vi: Giảm nhẹ}
+      - {code: moderate, label_vi: Giảm vừa}
+      - {code: severe, label_vi: Giảm nặng}
+  - {key: mitral_valve, label_vi: Van hai lá, section: IV, type: set, options: *valve_options, detail_label: Mức độ/nhận xét}
+  - {key: aortic_valve, label_vi: Van động mạch chủ, section: IV, type: set, options: *valve_options, detail_label: Mức độ/nhận xét}
+  - key: tricuspid_pulmonary_valve
+    label_vi: Van ba lá / van ĐMP
+    section: IV
+    type: enum
+    options:
+      - {code: normal, label_vi: Bình thường}
+      - {code: abnormal, label_vi: Bất thường}
+    detail_label: Mức độ/nhận xét
+  - key: pericardium_other
+    label_vi: Màng ngoài tim / khác
+    section: IV
+    type: enum
+    options:
+      - {code: no_abnormality, label_vi: Không ghi nhận bất thường}
+      - {code: present, label_vi: Có}
+    detail_label: ghi rõ
+
+  # Section V — conclusions
+  - {key: conclusions, label_vi: Kết luận, section: V, type: list}
+  - {key: recommendations, label_vi: Đề nghị / khuyến nghị, section: V, type: text}

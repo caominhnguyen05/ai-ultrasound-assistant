@@ -61,7 +61,7 @@ def test_extract_fills_three_fields(env):
         (32, "mm"),
         (62, "%"),
     ]
-    for f in fields.values():
+    for f in (fields[k] for k in ("lvidd", "lvids", "lvef")):
         assert f["status"] == "recorded" and f["source"] == "dictation"
         assert f["evidence"][0]["utterance_id"] == utt["id"]
         assert f["evidence"][0]["quote"] in SENTENCE
