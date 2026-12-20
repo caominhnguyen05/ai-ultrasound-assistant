@@ -135,12 +135,12 @@ def test_mock_scripted_candidates_filtered_by_utterance():
     assert out.candidates == [mine]
 
 
-def test_output_schema_allows_options_text_and_not_assessed():
+def test_output_schema_allows_options_and_text():
     from app.ai.extract.output_schema import build_output_schema
 
     item = build_output_schema(REG)["properties"]["candidates"]["items"]
     assert item["required"] == [
-        "field", "value", "unit", "options", "text", "not_assessed", "quote", "utterance_id"
+        "field", "value", "unit", "options", "text", "quote", "utterance_id"
     ]  # fmt: skip
     assert item["properties"]["value"]["type"] == ["number", "null"]
     assert item["properties"]["options"]["items"]["enum"] == REG.option_codes()
@@ -177,7 +177,6 @@ def test_openrouter_parses_v2_candidate():
                     "unit": None,
                     "options": ["fair"],
                     "text": None,
-                    "not_assessed": False,
                     "quote": "chất lượng hình ảnh trung bình",
                     "utterance_id": "u1",
                 }
@@ -190,12 +189,7 @@ def test_openrouter_parses_v2_candidate():
         return httpx.Response(200, json={"choices": [{"message": {"content": content}}]})
 
     cand = _or(handler).extract(_u("chất lượng hình ảnh trung bình"), REG).candidates[0]
-    assert (cand.field, cand.value, cand.options, cand.not_assessed) == (
-        "image_quality",
-        None,
-        ["fair"],
-        False,
-    )
+    assert (cand.field, cand.value, cand.options) == ("image_quality", None, ["fair"])
 
 
 def test_prompt_routes_conclusions_and_allows_one_enum_candidate_per_statement():
@@ -205,3 +199,13 @@ def test_prompt_routes_conclusions_and_allows_one_enum_candidate_per_statement()
     assert 'Everything said after "kết luận" is conclusions' in system  # D38
     assert "one candidate per statement" in system
     assert "at most one candidate per [enum]" not in system
+
+
+def test_prompt_and_schema_do_not_offer_not_assessed():
+    from app.ai.extract.openrouter import _system_message
+    from app.ai.extract.output_schema import build_output_schema
+
+    item = build_output_schema(REG)["properties"]["candidates"]["items"]
+    assert "not_assessed" not in item["properties"]
+    assert "not_assessed" not in _system_message(REG)
+    assert "not assessed" not in _system_message(REG)

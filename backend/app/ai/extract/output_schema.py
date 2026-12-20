@@ -8,7 +8,6 @@ def build_output_schema(registry: Registry) -> dict:
         "unit": {"type": ["string", "null"]},
         "options": {"type": "array", "items": {"type": "string", "enum": registry.option_codes()}},
         "text": {"type": ["string", "null"]},
-        "not_assessed": {"type": "boolean"},
         "quote": {"type": "string"},
         "utterance_id": {"type": "string"},
     }
