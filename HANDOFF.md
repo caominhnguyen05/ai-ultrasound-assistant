@@ -2,6 +2,7 @@
 
 ## S3 doctor corrections (2026-12-20, local branch `s3-doctor-corrections`)
 
+- The report header now keeps the I–VI navigation in view while scrolling and highlights the current section. Anchor jumps account for the header height when the links wrap. Frontend verification passed with 110 tests, lint, build and browser checks at 390, 1024 and 1280 px.
 - Integrated S2b through `2a15e0d`. [S3 implementation](docs/plans/S3-doctor-corrections.md) covers all four development tasks. D24 and D76–D78 govern exclusion, protected blanks, inline review and one-tab editing.
 - `PATCH /report` saves versioned manual changes. Each protected field keeps reviewed quotes separately from dictated evidence. New rejected values remain visible. Inclusion changes rebuild the report from stored results. ASR retry reads the original stored audio and uses an expiring attempt ID.
 - Editable form, queued saves, draft recovery, inline conflicts, transcript playback, exclusion, restoration and retry are connected in the workspace. No new dependency or migration. Deploy the S3 backend before enabling editor writes. The old reader expects null conflicts.

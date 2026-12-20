@@ -7,7 +7,7 @@ import { RecorderPanel } from "@/components/recorder/recorder-panel";
 import { UtteranceList, type PlaybackSelection } from "@/components/utterances/utterance-list";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ApiError, getSession } from "@/lib/api/client";
 import type { SessionDetail } from "@/lib/api/types";
@@ -108,24 +108,17 @@ function ReadyWorkspace({ session }: { session: SessionDetail }) {
           </CardContent>
         </Card>
         <Card className="min-w-0 overflow-visible pt-0">
-          <CardHeader className="sticky top-0 z-10 border-b bg-card py-3">
-            <div className="flex items-center justify-between gap-2">
-              <CardTitle>Báo cáo</CardTitle>
-              <span role="status" className="text-sm text-muted-foreground">{flow.edits.status}</span>
-            </div>
-          </CardHeader>
-          <CardContent>
-            <ReportPanel
-              edits={flow.edits}
-              report={flow.report}
-              rejected={flow.rejected}
-              stale={flow.reportStale}
-              busy={flow.stage !== "idle"}
-              seqById={seqById}
-              onPlay={playEvidence}
-              onRetry={flow.retryExtraction}
-            />
-          </CardContent>
+          <ReportPanel
+            edits={flow.edits}
+            saveStatus={flow.edits.status}
+            report={flow.report}
+            rejected={flow.rejected}
+            stale={flow.reportStale}
+            busy={flow.stage !== "idle"}
+            seqById={seqById}
+            onPlay={playEvidence}
+            onRetry={flow.retryExtraction}
+          />
         </Card>
       </div>
     </div>
