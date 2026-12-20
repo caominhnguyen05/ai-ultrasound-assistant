@@ -262,13 +262,6 @@ def test_rebuild_adds_field_missing_from_old_state():
     assert out.fields["heart_rate"].value == 70
 
 
-def test_rebuild_not_assessed():
-    item = opt("pericardium_other", None, "màng ngoài tim không đánh giá", status="not_assessed")
-    f = rebuild(base_state(), [res("u1", 1, "Màng ngoài tim không đánh giá.", [item])])
-    field = f.fields["pericardium_other"]
-    assert (field.value, field.status, field.source) == (None, "not_assessed", "dictation")
-
-
 def test_rebuild_keeps_uncertain_status_and_warnings():
     item = AcceptedValue("lvidd", 48, "mm", "LVIDd 48", "u1", status="uncertain",
                          warnings=("unit_missing",))  # fmt: skip

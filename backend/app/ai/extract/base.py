@@ -21,7 +21,6 @@ class Candidate(BaseModel):
     unit: str | None = None
     options: list[str] = []
     text: str | None = None
-    not_assessed: bool = False
     quote: str
     utterance_id: str
 

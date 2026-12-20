@@ -66,7 +66,7 @@ No valve group alias list: the LLM decides where a group statement such as "các
 | `unrecorded` | Nothing dictated or entered | Chưa ghi nhận |
 | `recorded` | Explicitly dictated or entered | Đã ghi nhận |
 | `uncertain` | Extracted but ambiguous (e.g. unit missing) | Cần xác nhận |
-| `not_assessed` | Doctor said explicitly it was not assessed | Không đánh giá |
+| `not_assessed` | The doctor chose "Không đánh giá" in the editor (never set by dictation) | Không đánh giá |
 
 ## Abbreviations
 | Abbreviation | Meaning |
