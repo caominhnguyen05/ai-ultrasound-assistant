@@ -58,7 +58,7 @@ def _position(result: UtteranceResult, item: AcceptedValue) -> int:
 
 
 def rebuild_report(state: ReportState, results: Sequence[UtteranceResult]) -> ReportState:
-    """D65: rebuild dictated fields from the stored results of the included utterances.
+    """D69: rebuild dictated fields from the stored results of the included utterances.
     Per field the accepted value with the highest (seq, quote position) wins. Dictated fields
     with no supporting result return to unrecorded. Manual and default fields are untouched."""
     out = state.model_copy(deep=True)

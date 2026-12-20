@@ -73,10 +73,10 @@ The report is overwritten in place with a version counter (D49). History needed 
 | Table | Key columns |
 |---|---|
 | `sessions` | id (uuid), created_at, patient_name, patient_code (copies for the history list only), deleted_at |
-| `utterances` | id, session_id, seq (unique per session), audio_key, mime, duration_ms, asr_status (`pending`/`done`/`failed`), asr_text, asr_meta (jsonb: segments, no_speech_prob, model), included (bool), no_speech_flag, error_code, extract_status (`pending`/`done`/`failed`, D65), extract_result (jsonb: guardrail-checked accepted and rejected candidates), created_at |
+| `utterances` | id, session_id, seq (unique per session), audio_key, mime, duration_ms, asr_status (`pending`/`done`/`failed`), asr_text, asr_meta (jsonb: segments, no_speech_prob, model), included (bool), no_speech_flag, error_code, extract_status (`pending`/`done`/`failed`, D69), extract_result (jsonb: guardrail-checked accepted and rejected candidates), created_at |
 | `reports` | session_id (PK), version (int), state (jsonb: Section I, exam date, all fields), utterance_basis (uuid[], sorted), exported_version (int, null), updated_at |
 | `exports` | id, session_id, version, snapshot (jsonb, full state), file_key (S3), created_at |
-| `extraction_runs` | one row per LLM call (D65): id, session_id, basis (uuid[], the one utterance sent), base_version, result_version (null unless applied), outcome (`applied`/`discarded_stale`/`failed_provider`/`failed_schema`), raw_output (jsonb), rejected (jsonb), model, prompt_version, latency_ms, created_at |
+| `extraction_runs` | one row per LLM call (D69): id, session_id, basis (uuid[], the one utterance sent), base_version, result_version (null unless applied), outcome (`applied`/`discarded_stale`/`failed_provider`/`failed_schema`), raw_output (jsonb), rejected (jsonb), model, prompt_version, latency_ms, created_at |
 | `usage_counters` | day, utterance_count (daily cap, D18) |
 
 - Session status is derived from `reports.version` and `exported_version` (SPEC §4).

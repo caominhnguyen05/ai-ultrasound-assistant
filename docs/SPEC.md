@@ -121,7 +121,7 @@ Field keys and Vietnamese labels: [GLOSSARY.md](GLOSSARY.md).
 | VI | performing/interpreting doctor | — | Blank (D52). |
 
 ## 5. Extraction pipeline
-### 5.1 Run procedure (D65, revises D46)
+### 5.1 Run procedure (D69, revises D46)
 1. Read a snapshot: the included, transcribed, non-blank utterances whose `extract_status` is not `done` (new or failed).
 2. For each of them, in seq order, call the LLM with **that utterance only**, **outside any database transaction**.
 3. Validate the output against the JSON schema. Invalid or provider error → that utterance is marked `failed` (F16); the other utterances are not affected.
@@ -153,11 +153,11 @@ Each candidate ends as **pass** (applied), **uncertain** (applied with status `u
 Keywords, aliases, negation tokens and not-assessed phrases live in `config/fields.yaml` (PROPOSED values, not clinically validated, D70).
 
 ### 5.4 Merge rules
-- **Rebuild (D65):** per field the accepted value from the utterance with the highest seq wins; within one utterance the value whose quote appears later in the transcript wins ("EF 60%, à nhầm, EF 58%" → 58).
+- **Rebuild (D69):** per field the accepted value from the utterance with the highest seq wins; within one utterance the value whose quote appears later in the transcript wins ("EF 60%, à nhầm, EF 58%" → 58).
 - Manual and confirmed default fields keep their value; a differing dictated candidate sets `conflict`.
 - Multiple distinct dictated candidates for one field → latest by utterance order shown, `conflict` set (D40).
 - Same value from a new candidate → evidence updated.
-- **Value retention (D44, revised by D65):** stored results persist, so a dictated value stays while its utterance is included; it returns to `unrecorded` only when no included utterance supports it. `not_reconfirmed` is no longer produced.
+- **Value retention (D44, revised by D69):** stored results persist, so a dictated value stays while its utterance is included; it returns to `unrecorded` only when no included utterance supports it. `not_reconfirmed` is no longer produced.
 - Resolving a conflict stores the chosen value as `manual`.
 - Validation warnings are recomputed after merge (D33, D34).
 

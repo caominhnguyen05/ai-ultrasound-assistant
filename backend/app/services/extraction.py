@@ -1,4 +1,4 @@
-"""Per-utterance extraction (D65).
+"""Per-utterance extraction (D69).
 
 Each included utterance that still needs extraction is sent to the LLM alone, outside any
 transaction (D46). Its guardrail-checked result is stored on the utterance, and the report is

@@ -16,7 +16,7 @@ Merge becomes a pure rebuild: the highest seq wins, and within one utterance the
 
 **Tech Stack:** FastAPI, SQLAlchemy 2, Alembic, PostgreSQL JSONB, pytest; Next.js 16, Vitest + Testing Library.
 
-**Spec:** `docs/SPEC.md` §5 (extraction pipeline) and `docs/DECISIONS.md` (D43–D46, D64). The new decision D65 is introduced by this plan (Task 7). Background: HANDOFF entries of 2026-12-19 (S1 browser check, F3 finding).
+**Spec:** `docs/SPEC.md` §5 (extraction pipeline) and `docs/DECISIONS.md` (D43–D46, D64). The new decision D69 is introduced by this plan (Task 7). Background: HANDOFF entries of 2026-12-19 (S1 browser check, F3 finding).
 
 ## Global Constraints
 - Synthetic data only. Logs contain no transcript text, quotes, field values or patient fields.
@@ -145,7 +145,7 @@ Behavior:
 - [ ] **Step 2: Run them.** `.venv/Scripts/python -m pytest tests/api/test_extraction.py tests/unit/test_extractors.py -q` → Expected: the new tests FAIL.
 - [ ] **Step 3: Implement** the service, the mock filter, and remove `merge_accepted` and its tests.
 - [ ] **Step 4: Run** `pytest -q`, `ruff check .`, `ruff format --check .` → Expected: all pass. That includes `test_openapi_drift` with no change to `openapi.json`, plus `test_llm_called_without_open_connection`, `test_section_i_never_sent_to_extractor` and `test_logs_have_no_transcript_or_values`.
-- [ ] **Step 5: Commit** `git commit -m "Extract each utterance alone and rebuild the report (D65)"`
+- [ ] **Step 5: Commit** `git commit -m "Extract each utterance alone and rebuild the report (D69)"`
 
 ### Task 4: Frontend keeps partial progress on failure outcomes
 
@@ -188,14 +188,14 @@ Behavior:
 **Files:**
 - Modify: `docs/DECISIONS.md`, `docs/SPEC.md` §5.1 and §5.4, `docs/ARCHITECTURE.md` (utterances and extraction_runs rows), `docs/TASKS.md` (new "S2a" table: S2a-BE1 migration, S2a-BE2 rebuild + service, S2a-UI1 flow, S2a-QA1 production), `HANDOFF.md`, `docs/TESTING.md` (status counts)
 
-- [ ] **Step 1: Decisions.** Add **D65** (CONFIRMED by the user on 2026-12-20, per-utterance extraction):
+- [ ] **Step 1: Decisions.** Add **D69** (CONFIRMED by the user on 2026-12-20, per-utterance extraction):
   - Each utterance is extracted alone once.
   - The result is stored on the utterance.
   - The report is rebuilt from the stored results of included utterances: highest seq wins, and within an utterance the later quote wins.
   - The run no longer discards on a changed utterance set.
   - `not_reconfirmed` (D44) is no longer produced, because stored results persist until their utterance is excluded.
 
-  Mark D46 "(revised by D65)", as D51 was for D47. Do not change other statuses.
+  Mark D46 "(revised by D69)", as D51 was for D47. Do not change other statuses.
 - [ ] **Step 2: SPEC.** Rewrite §5.1 to the per-utterance procedure above. In §5.4, state the rebuild rule and the within-utterance tie-break.
 - [ ] **Step 3: Verification.** `pytest -q`, `ruff check .`, `ruff format --check .`, frontend `npx vitest run`, `npm run lint`, `npm run build`. Record the actual counts in TASKS, HANDOFF and TESTING.
 - [ ] **Step 4: Commit.** Commit the docs and ask the user before pushing or opening a PR.
