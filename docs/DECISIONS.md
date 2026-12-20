@@ -59,7 +59,7 @@ Rules for agents: never change PENDING/ASSUMED to CONFIRMED without explicit use
 | D38 | CONFIRMED | Conclusions verbatim after ASR with sentence-initial capitalization only; "kết luận" keyword switches to conclusions. |
 | D39 | ASSUMED | More than three conclusions allowed; the export adds lines after line 3. |
 | D40 | ASSUMED | Same field dictated with different values → latest value shown, field flagged `conflict` with all evidence; doctor must resolve before finalize. (Revised by D74.) |
-| D41 | ASSUMED | `not_assessed` only when the doctor explicitly says a structure was not assessed. Not enforced by code (D72). |
+| D41 | ASSUMED | `not_assessed` only when the doctor explicitly says a structure was not assessed. **Superseded 2026-12-20 (user decision):** dictation never produces `not_assessed`; the LLM returns only what the doctor said and "không đánh giá" leaves the field unrecorded. The doctor can choose "Không đánh giá" manually (S3). |
 | D42 | CONFIRMED | Notes/reference column left empty; manual entry allowed. |
 
 ## Extraction safety and consistency (2026-12-18, after external review)

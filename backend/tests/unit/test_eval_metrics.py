@@ -62,3 +62,20 @@ def test_eval_runs_on_mock_fixture(tmp_path):
     report = run_eval(tmp_path, MockASR(), MockExtractor(), REG)
     assert "full-01" in report
     assert "| full-01 | 0.00 | 3 | 0 | 0 | 0 | 0 | 0 |" in report
+
+
+def test_score_case_ignores_option_order_in_sets():
+    state = new_report_state(SectionI(patient_name="A", patient_code="1"), date(2026, 1, 1), REG)
+    state.fields["aortic_valve"] = FieldValue(
+        value=["stenosis", "regurgitation"], status="recorded", source="dictation"
+    )
+    expected = {"aortic_valve": ["regurgitation", "stenosis"]}
+    assert score_case(expected, state).matched == ["aortic_valve"]
+
+
+def test_fixture_expected_json_keys_are_registry_fields():
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[3] / "fixtures" / "synthetic"
+    for path in sorted(root.glob("full-0*/expected.json")):
+        assert set(json.loads(path.read_text(encoding="utf-8"))) <= set(REG.keys()), path

@@ -112,7 +112,7 @@ FULL_CASES = {
          "rv": 29, "pasp": 55},
         {"image_quality": "limited", "lv_contractility": "severe",
          "aortic_valve": ["regurgitation", "stenosis"]},
-        ["chambers", "mitral_valve", "tricuspid_pulmonary_valve", "pericardium_other",
+        ["chambers", "mitral_valve", "tricuspid_pulmonary_valve",
          "recommendations", "conclusions"],
     ),
     "FULL-03": (
