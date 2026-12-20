@@ -66,9 +66,9 @@ Rules for agents: never change PENDING/ASSUMED to CONFIRMED without explicit use
 | ID | Status | Decision |
 |---|---|---|
 | D43 | CONFIRMED | Guardrail policy: candidates failing evidence checks (wrong field binding, negation inversion, quote not found, non-verbatim text) are rejected individually and shown to the doctor in a rejected-values notice; never applied silently. Unverifiable bindings are applied as `uncertain`. The whole run fails (report unchanged) only for schema-invalid output or provider errors. |
-| D44 | CONFIRMED | Value retention: a dictated value not re-confirmed by a later run is kept with warning `not_reconfirmed` while any of its evidence utterances is still included; it resets to `unrecorded` only when all its evidence utterances are excluded. |
+| D44 | CONFIRMED (revised by D65) | Value retention: a dictated value not re-confirmed by a later run is kept with warning `not_reconfirmed` while any of its evidence utterances is still included; it resets to `unrecorded` only when all its evidence utterances are excluded. |
 | D45 | CONFIRMED | The report records its `utterance_basis` (included utterances used). Finalize requires basis = current included set and no pending/failed included utterance. If extraction fails, the doctor retries or excludes the unreflected utterances and enters values manually. |
-| D46 | CONFIRMED | No DB lock during provider calls: snapshot → LLM outside transaction → short locked transaction that discards the run if the utterance set changed, otherwise merges against the latest state. |
+| D46 | CONFIRMED (revised by D65) | No DB lock during provider calls: snapshot → LLM outside transaction → short locked transaction that discards the run if the utterance set changed, otherwise merges against the latest state. |
 
 ## Finalize, storage and export
 | ID | Status | Decision |
@@ -102,6 +102,11 @@ Rules for agents: never change PENDING/ASSUMED to CONFIRMED without explicit use
 | ID | Status | Decision |
 |---|---|---|
 | D68 | ASSUMED | The read-only workspace gives the report three-fifths of the two-panel layout from 1024 px up. All six section links are visible. Clinical fields use the current report state, with compact measurement rows and full-width narrative fields. Selecting evidence opens the recording, highlights the matching transcript span, and plays one clip at a time. The audio route streams local files and redirects to a five-minute presigned URL for S3. |
+
+## Per-utterance extraction (2026-12-20, S2a)
+| ID | Status | Decision |
+|---|---|---|
+| D65 | CONFIRMED | Per-utterance extraction (user approved 2026-12-20). Each included utterance is sent to the LLM alone, once, when it is new (or after a failure). Its guardrail-checked result is stored on the utterance (`extract_status`, `extract_result`). The report is rebuilt from the stored results of all included utterances: per field the highest seq wins; within one utterance the value whose quote comes later wins. Manual and default fields are untouched; a dictated field with no supporting result returns to `unrecorded`. A run is no longer discarded when the utterance set changes (revises D46; the LLM call still holds no DB connection). `not_reconfirmed` (D44) is no longer produced, because stored results persist until their utterance is excluded. |
 
 ## Repository and documentation
 | ID | Status | Decision |

@@ -121,15 +121,13 @@ Field keys and Vietnamese labels: [GLOSSARY.md](GLOSSARY.md).
 | VI | performing/interpreting doctor | — | Blank (D52). |
 
 ## 5. Extraction pipeline
-### 5.1 Run procedure (D46)
-1. Read a snapshot: current report (`version`, state) and the set of included, transcribed utterances (the run's `basis`).
-2. Call the LLM **outside any database transaction**.
-3. Validate output against the JSON schema. Invalid → run fails (F16), report unchanged.
-4. Apply guardrails (§5.3) to each candidate.
-5. Open a short transaction, lock the report row, re-read:
-   - current included set ≠ `basis` → discard the run (`discarded_stale`); a newer run handles the latest set;
-   - otherwise merge (§5.4) against the **latest** state (manual edits made during the call are respected), write state, `version + 1`, `utterance_basis = basis`.
-6. Record the run in `extraction_runs` (outcome, raw output, rejected candidates, model, prompt version, latency).
+### 5.1 Run procedure (D65, revises D46)
+1. Read a snapshot: the included, transcribed, non-blank utterances whose `extract_status` is not `done` (new or failed).
+2. For each of them, in seq order, call the LLM with **that utterance only**, **outside any database transaction**.
+3. Validate the output against the JSON schema. Invalid or provider error → that utterance is marked `failed` (F16); the other utterances are not affected.
+4. Apply guardrails (§5.3) to each candidate, using only that utterance's text (a candidate tagged with another utterance is rejected).
+5. Open a short transaction and lock the report row: store each result on its utterance (`extract_status = done`, `extract_result`), then rebuild the report (§5.4) from the stored results of the **currently** included utterances. If the state or basis changed: `version + 1`, `utterance_basis` = included utterances with a stored result.
+6. Record one `extraction_runs` row per LLM call (outcome, raw output, rejected candidates, model, prompt version, latency).
 
 ### 5.2 LLM input and output
 - Input: included utterances `{id, text}` in order, the field catalogue (keys, labels, types, units, enums), valve group aliases. No Section I data is sent.
@@ -155,10 +153,11 @@ Each candidate ends as **pass** (applied), **uncertain** (applied with status `u
 Keywords, aliases, negation tokens and not-assessed phrases live in `config/fields.yaml` (PROPOSED values, not clinically validated, D70).
 
 ### 5.4 Merge rules
+- **Rebuild (D65):** per field the accepted value from the utterance with the highest seq wins; within one utterance the value whose quote appears later in the transcript wins ("EF 60%, à nhầm, EF 58%" → 58).
 - Manual and confirmed default fields keep their value; a differing dictated candidate sets `conflict`.
 - Multiple distinct dictated candidates for one field → latest by utterance order shown, `conflict` set (D40).
 - Same value from a new candidate → evidence updated.
-- **Value retention (D44):** a dictated field with no surviving candidate in this run keeps its previous value and gets warning `not_reconfirmed` when any of its evidence utterances is still included; it returns to `unrecorded` only when all its evidence utterances have been excluded.
+- **Value retention (D44, revised by D65):** stored results persist, so a dictated value stays while its utterance is included; it returns to `unrecorded` only when no included utterance supports it. `not_reconfirmed` is no longer produced.
 - Resolving a conflict stores the chosen value as `manual`.
 - Validation warnings are recomputed after merge (D33, D34).
 

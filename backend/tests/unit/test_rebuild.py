@@ -128,3 +128,21 @@ def test_rebuild_clears_warning_once_the_newer_rejection_is_gone():
     )
     second = rebuild_report(first, [res("u1", 1, "LVIDs 32 mm", [acc("lvids", 32, "LVIDs 32 mm")])])
     assert second.fields["lvids"].warnings == []
+
+
+LONG = "EF 60%, à nhầm, EF 58%"
+
+
+def test_rebuild_long_shared_quote_later_number_wins_in_either_order():
+    a58 = acc("lvef", 58, LONG, unit="%")
+    a60 = acc("lvef", 60, LONG, unit="%")
+    for order in ([a58, a60], [a60, a58]):
+        assert rebuild_report(base_state(), [res("u1", 1, LONG, order)]).fields["lvef"].value == 58
+
+
+def test_rebuild_repeated_quote_uses_its_last_occurrence():
+    text = "EF 60%, à không, EF 58%, à đúng rồi EF 60%"
+    r = res(
+        "u1", 1, text, [acc("lvef", 60, "EF 60%", unit="%"), acc("lvef", 58, "EF 58%", unit="%")]
+    )
+    assert rebuild_report(base_state(), [r]).fields["lvef"].value == 60

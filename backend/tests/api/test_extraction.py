@@ -320,3 +320,15 @@ def test_rejected_lists_all_included_utterances(env):
     app.state.extractor = MockExtractor()
     body = extract(client, sid)
     assert [(r["field"], r["utterance_id"]) for r in body["rejected"]] == [("lvids", first["id"])]
+
+
+def test_extract_rebuilds_when_a_done_utterance_left_the_included_set(env):
+    app, client, sid = env
+    upload(client, sid)
+    extract(client, sid)
+    with app.state.engine.begin() as conn:
+        conn.execute(text("UPDATE utterances SET included = false"))
+    body = extract(client, sid)
+    assert body["outcome"] == "applied" and body["report"]["utterance_basis"] == []
+    assert body["report"]["state"]["fields"]["lvidd"]["status"] == "unrecorded"
+    assert len(app.state.extractor.received) == 1

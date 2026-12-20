@@ -13,7 +13,7 @@ Frontend (in `frontend/`):
 - Lint: `npm run lint`
 - Build and type-check: `npm run build`
 
-Status after S1 (PR #10): backend 100 passed, 9 deselected (real-provider tests, run with `RUN_REAL=1 pytest -m real -s`); frontend 73 passed. If every Vitest file fails with "failed to find the current suite" after a Next build/dev run, delete `frontend/.next` and `frontend/node_modules/.vite` and rerun.
+Status after S2a (2026-12-20): backend 115 passed, 9 deselected (real-provider tests, run with `RUN_REAL=1 pytest -m real -s`); frontend 77 passed (one pre-existing flaky test, `use-recorder.test.tsx` "shares one microphone stream…", fails in about 1 of 3 full runs; passes alone). If every Vitest file fails with "failed to find the current suite" after a Next build/dev run, delete `frontend/.next` and `frontend/node_modules/.vite` and rerun.
 
 ## 2. Test layers
 | Layer | Tool | Scope |
