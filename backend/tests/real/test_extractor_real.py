@@ -53,7 +53,7 @@ def test_every_utterance_with_a_measurement_yields_accepted_values(run):
         UtteranceInput(id=f"u{i + 1}", seq=i + 1, text=text)
         for i, (text, _) in enumerate(BROWSER_CHECK)
     ]
-    # D65: one call per utterance, guardrails on that utterance only (as the service does).
+    # D69: one call per utterance, guardrails on that utterance only (as the service does).
     got = set()
     for u in inputs:
         out = ex.extract([u], registry)

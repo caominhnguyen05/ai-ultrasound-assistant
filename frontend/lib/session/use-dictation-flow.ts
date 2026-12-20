@@ -45,7 +45,7 @@ export function useDictationFlow(initial: SessionDetail) {
     chainRef.current = chainRef.current.then(async () => {
       try {
         const result = await runExtraction(sessionId);
-        // D65: a failed utterance does not block the others, so the returned report always
+        // D69: a failed utterance does not block the others, so the returned report always
         // reflects the latest progress; the stale flag says some utterance still needs a retry.
         setReport(result.report);
         setRejected(result.rejected);

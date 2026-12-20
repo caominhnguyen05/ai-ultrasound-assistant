@@ -1,4 +1,4 @@
-"""Guardrail-checked extraction result of one utterance (D65), stored as JSON on the utterance."""
+"""Guardrail-checked extraction result of one utterance (D69), stored as JSON on the utterance."""
 
 from dataclasses import asdict, dataclass
 

@@ -41,9 +41,9 @@ Status: `NOT STARTED` | `IN PROGRESS` | `BLOCKED` | `DONE`. Mark `DONE` only aft
 | ID | Layer | Task | Status |
 |---|---|---|---|
 | S2a-BE1 | BE | Migration 0003: `extract_status`, `extract_result` on utterances | DONE (2026-12-20) |
-| S2a-BE2 | BE | Report rebuild from per-utterance results + per-utterance extraction service (D65) | DONE (2026-12-20) |
+| S2a-BE2 | BE | Report rebuild from per-utterance results + per-utterance extraction service (D69) | DONE (2026-12-20) |
 | S2a-UI1 | UI | Keep partial report progress on failure outcomes | DONE (2026-12-20) |
-| S2a-QA1 | QA | Neon migration, deploy, five clips through the production API, user browser check | NOT STARTED (needs user: Neon migration before merge) |
+| S2a-QA1 | QA | Neon migration, deploy, five clips through the production API, user browser check | IN PROGRESS (2026-12-20: migration, deploy and production API run done; user Chrome check pending) |
 
 ## S2 — Full report extraction
 | ID | Layer | Task | Status |
