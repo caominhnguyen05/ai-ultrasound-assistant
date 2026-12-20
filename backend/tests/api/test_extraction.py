@@ -65,7 +65,7 @@ def test_extract_fills_three_fields(env):
         assert f["status"] == "recorded" and f["source"] == "dictation"
         assert f["evidence"][0]["utterance_id"] == utt["id"]
         assert f["evidence"][0]["quote"] in SENTENCE
-    assert [tuple(r) for r in runs(app)] == [("applied", 1, 2, "extract_v1")]
+    assert [tuple(r) for r in runs(app)] == [("applied", 1, 2, "extract_v2")]
 
 
 def test_later_utterance_overrides_value(env):
@@ -113,7 +113,7 @@ def test_provider_or_schema_error_leaves_report_unchanged(env, kind, outcome):
         for f in body["report"]["state"]["fields"].values()
         if f["source"] != "default"
     )
-    assert [tuple(r) for r in runs(app)] == [(outcome, 1, None, "extract_v1")]
+    assert [tuple(r) for r in runs(app)] == [(outcome, 1, None, "extract_v2")]
 
 
 def test_no_included_utterances_is_noop(env):

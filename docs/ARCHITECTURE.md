@@ -51,7 +51,7 @@ ai-ultrasound-assistant/
 │   │   ├── ai/
 │   │   │   ├── asr/               base.py (ASRProvider), groq.py, mock.py
 │   │   │   ├── extract/           base.py (Extractor), openrouter.py, mock.py, output_schema.py
-│   │   │   ├── prompts/           extract_v1.md, whisper_prompt.txt
+│   │   │   ├── prompts/           extract_v2.md, whisper_prompt.txt
 │   │   │   └── guardrails.py      evidence checks: schema, quote, binding, unit, options, verbatim (D72)
 │   │   ├── services/extraction.py run procedure (snapshot → LLM → guardrails → short transaction)
 │   │   ├── export/docx_renderer.py
