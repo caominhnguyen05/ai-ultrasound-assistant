@@ -37,7 +37,7 @@ Rules for agents: never change PENDING/ASSUMED to CONFIRMED without explicit use
 | D21 | CONFIRMED | Two-step processing per utterance: upload → ASR → transcript shown immediately; then LLM extraction over the full session transcript → report updated. |
 | D22 | CONFIRMED | Free-form dictation; doctors are assumed to say abbreviations as written (LVIDd, LVIDs, EF/LVEF, FS, LA, Ao, RV, PASP). |
 | D23 | CONFIRMED | Transcript is not editable by the doctor. Corrections are made by editing the report manually. |
-| D24 | ASSUMED | Doctor may exclude (delete) an utterance from extraction; its audio and transcript stay in session history. |
+| D24 | CONFIRMED | The doctor can select “Loại khỏi báo cáo”. Rebuild the report from the remaining included utterances and retain the excluded recording and transcript in history. |
 | D25 | ASSUMED | Maximum utterance length 60 s (auto-stop); no limit on utterances per session apart from the daily cap. |
 | D26 | CONFIRMED | Audio persisted for playback; session history keeps audio, transcripts, the current report and all exports. |
 | D27 | DEFERRED | Voice correction commands; chunked live transcript preview; VAD. |
@@ -113,6 +113,14 @@ Rules for agents: never change PENDING/ASSUMED to CONFIRMED without explicit use
 |---|---|---|
 | D60 | CONFIRMED | Project has its own git repository. |
 | D61 | CONFIRMED | `AGENTS.md` is the single source of agent instructions; `CLAUDE.md` imports it; details in `docs/`; `backend/AGENTS.md` and `frontend/AGENTS.md` are filled when code exists. No `GEMINI.md` or `.github/*`. |
+
+## Doctor corrections (2026-12-20, S3)
+
+| ID | Status | Decision |
+|---|---|---|
+| D76 | CONFIRMED | A clinical field the doctor clears stays blank across rebuilds. Earlier dictation cannot fill it again. |
+| D77 | CONFIRMED | A manual correction saves without a conflict prompt. A later differing dictation keeps the doctor's value and shows a small inline warning so the doctor can decide. |
+| D78 | CONFIRMED | The MVP assumes one doctor in one tab. Keep backend version checks to protect edits from late results. Multi-tab editing is outside the MVP. |
 
 ## Still open
 | ID | Status | Question |

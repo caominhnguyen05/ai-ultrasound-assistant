@@ -59,6 +59,9 @@ Status: `NOT STARTED` | `IN PROGRESS` | `BLOCKED` | `DONE`. Mark `DONE` only aft
 | S2-QA1 | QA | Full fixtures on production | NOT STARTED |
 
 ## S3 — Doctor corrections
+
+[S3 plan](plans/S3-doctor-corrections.md) · MVP behavior confirmed in D24 and D76–D78. Start with a mock EF edit and autosave in S3-UI1 while S2b continues.
+
 | ID | Layer | Task | Status |
 |---|---|---|---|
 | S3-BE1 | BE | Report PATCH + manual protection + concurrency | NOT STARTED |

@@ -1,36 +1,36 @@
 # S3 — Doctor corrections
 
-**Status** · Proposed for review, 2026-12-20. Implementation starts after user approval.
+**Status** · The user confirmed the four MVP behaviors in §2 on 2026-12-20. Ready to start the first implementation slice. The API and storage details below are implementation proposals.
 
-**Outcome** · A doctor can correct any editable report field, compare a correction with later dictation, and exclude or retry a recording. Reopening the session shows the saved choices, their sources and any unresolved conflicts. An extraction finishing in the background cannot erase a correction.
+**MVP workflow** · One doctor works in one tab. The doctor stops recording, Whisper transcribes the clip, and the LLM fills the report. The doctor can select a field to see its matching transcript and hear the recording, then edit the report directly. The app saves the change automatically. The transcript stays read-only. Multi-tab editing is outside the MVP.
 
-**Example** · Two synthetic dictations give EF 62% and 58%. S2b displays 58% with “Lượt trước có giá trị khác” (D74). The doctor edits EF to 60% and sees “Đã lưu”. A later dictation gives 55%. The report keeps 60%, shows 55% beside it and offers “Nghe lượt #3”. The doctor keeps 60%. Reopening the session and dictating an unrelated measurement leave that decision settled.
+**First acceptance case** · A synthetic recording gives EF 62%. The doctor opens “Nghe lượt #1”, checks the highlighted transcript and changes EF to 60%. Leaving the field saves it once. The report shows “Đã lưu” and “Nhập tay”. After reload the doctor sees 60% and can still consult the original recording and transcript. Editing the value requires no conflict prompt.
 
 ## 1. Starting point and parallel work
 
-The planning branch starts at `main` commit `2ef8d42`. It includes per-utterance extraction (D69), playback and section navigation (PR #16), and the [approved S2b plan](S2b-full-form.md). The in-progress `s2b-full-form` branch through `979ced9` adds the registry, typed report model and v2 extraction contract. Its generated field list contains 23 clinical keys. Treat S2b tasks 5–9 as dependencies to verify at integration.
+The planning branch starts at `main` commit `2ef8d42`. It includes per-utterance extraction (D69), playback and section navigation (PR #16), and the [approved S2b plan](S2b-full-form.md). The separate `s2b-full-form` branch through `cbbbf5a` contains the 23-field registry, typed model, rebuild, stored rejections and registry-based report rendering. Those commits still need integration into this branch. The first deliverable is the EF edit and autosave case above, using mock responses.
 
 | When | Work that can proceed | Integration boundary |
 |---|---|---|
-| After S3 approval, while S2b continues | Agree on request and response examples. Build the draft/save logic, isolated field editors and conflict controls against synthetic fixtures and mocked requests. | Use separate modules and tests. Let S2b own the registry, generated types, report rendering, rejection list and rebuild code until integration. |
+| While S2b continues | Build draft/save logic and an isolated editor against synthetic fixtures and mocked requests. Start with a single numeric field, then cover the remaining controls and inline conflict state. | Use separate modules and tests. Let S2b own the registry, generated types, report rendering, rejection list and rebuild code until integration. |
 | After S2b tasks 6–7 | Integrate manual protection, versioned writes and utterance actions with the typed rebuild and stored rejections. | Bring the integrated S2b changes into the S3 branch. Regenerate API types from FastAPI and replace mock-only shapes with generated types. |
 | After S2b tasks 8–9 | Connect editors and recording actions to the existing workspace. | Reuse section navigation, field metadata, evidence playback and “Cần xem / Lịch sử”. Run the cross-flow tests below. |
 | After the S2 production check and S3 offline checks | Run S3-QA1 on the deployed application with synthetic cases. | Record actual results before closing S3. |
 
 Keep the report read-only in the running app until its writes are connected. Keep transcripts read-only (D23), exam date fixed, Section VI blank and signatures absent. S4 owns finalization, export and DOCX. S3 supplies the state S4 will check.
 
-## 2. Decisions for review
+## 2. Confirmed MVP behavior
 
-These are **proposals**. Record approved choices in [DECISIONS.md](../DECISIONS.md) during implementation. Preserve the existing statuses of D24 and D75.
-
-| Question | Recommended behavior |
+| Action | Expected result from the [decision register](../DECISIONS.md) |
 |---|---|
-| What does clearing a clinical field mean? | “Xóa giá trị” saves a protected manual blank with status `unrecorded`. “Không đánh giá” requires an explicit choice. “Dùng lại lời đọc” removes the manual override and rebuilds from eligible evidence, falling back to the configured method default or an unrecorded field. |
-| When does a conflict open or reopen? | A manual edit settles the dictated evidence already represented in the version the doctor saw. A new, different eligible suggestion opens a conflict. Choosing either side or entering a replacement settles the current evidence. A new utterance with a different result can reopen it. A replay, reload or unrelated rebuild cannot. |
-| How should simultaneous edits in two tabs behave? | On a stale write, preserve the local draft, fetch the latest server state and let the doctor compare before explicitly reapplying or discarding the draft. Never silently overwrite another tab. |
-| What can be put back into the report? | Allow re-inclusion of a non-empty transcript, including an explicitly selected probable-silence result. Keep a blank transcript excluded. A failed ASR row can be excluded or retried when stored audio exists. Retrying an excluded recording preserves the exclusion. |
+| 1. Clear a value (D76) | Clearing EF saves `value=null`, `source=manual`, `status=unrecorded`. Later rebuilds and reloads keep the blank. The old dictation cannot fill it again. “Không đánh giá” requires an explicit choice. |
+| 2. Dictate a different value after editing (D77) | Editing EF from 62% to 60% saves quietly. If a later eligible recording gives 55%, keep 60% and show a small inline warning with the new value and playback. Let the doctor choose. The same rule protects a cleared field. Replaying old evidence or dictating an unrelated field produces no new prompt. |
+| 3. Edit in one tab (D78) | One doctor uses one tab. Keep server version checks so a delayed extraction or save cannot overwrite a more recent edit. Multi-tab comparison and reconciliation are outside the MVP. |
+| 4. Exclude a recording (D24) | “Loại khỏi báo cáo” rebuilds the report from the remaining included recordings. Keep the excluded audio and transcript available in history. Preserve manual edits and intentional blanks. |
 
-**Resolve the documentation mismatches first.** D74 in the approved S2b plan supersedes D40 for two dictated values. Align the outdated D40 sentence in [SAFETY.md](../SAFETY.md), F11 in [SPEC.md](../SPEC.md) and the demo in [IMPLEMENTATION_PLAN.md](../IMPLEMENTATION_PLAN.md) with the approved rule before coding. Replace the old S3-BE1 `discarded_stale` expectation with D69's per-utterance rebuild. A failed extraction leaves that utterance outside the basis while valid results can still advance the report.
+**Integration rules.** D74 in the approved S2b plan supersedes D40 for two dictated values. Apply the latest value and an informational warning. A differing new dictation against a protected manual value creates an inline conflict, which must be resolved before S4 finalization. D69 rebuilds from the currently included successful results. A failed extraction leaves that utterance outside the basis while valid results can still advance the report.
+
+**Later recovery cases.** Re-inclusion and ASR retry belong to the existing S3-BE2 task. The proposed behavior allows re-including non-empty transcripts, keeps blank transcripts excluded and preserves exclusion during a retry. These cases can follow the first edit and autosave slice.
 
 ## 3. Proposed API and data ownership
 
@@ -58,7 +58,7 @@ Example of a single atomic report save using synthetic values
 }
 ```
 
-- Accept only a non-empty list of distinct, allowlisted targets. Use explicit `clear`, `not_assessed`, `restore_dictation` and `resolve` operations for clinical fields. A resolution chooses `keep_manual` or `use_dictation` from the locked version. A validated `set` supplies a replacement. Reject stale or missing choices and any client-supplied evidence or metadata.
+- Accept only a non-empty list of distinct, allowlisted targets. Use explicit `clear`, `not_assessed` and `resolve` operations for clinical fields. A resolution chooses `keep_manual` or `use_dictation` from the locked version. A validated `set` supplies a replacement. Reject stale or missing choices and any client-supplied evidence or metadata.
 - Validate Section I using the existing `SectionI` keys. Require name and code. In the same transaction synchronize `SessionRow.patient_name` and `patient_code` with the report so the header, history and reopened form agree. Exclude all patient fields and manual notes from provider calls.
 - Use the S2b registry for finite numbers and canonical units, option codes, sets, allowed `detail`, text and ordered conclusions. Require explicit unit confirmation when a unit is missing. Preserve the combined `tricuspid_pulmonary_valve` row. Allow only Section III `<key>_note` text as manual-only notes (D42). Keep notes outside the extraction registry. Support older JSONB reports with missing keys, notes and conflict data.
 - Replace `FieldValue.conflict: None` with a nullable list of typed dictated alternatives carrying value, unit, status, detail and exact evidence. Preserve original conversions and warnings for review. A manual field carries `source=manual` and empty evidence. Stored extraction results remain available for playback and rebuild. Guardrail rejections stay in the S2b notice and cannot become resolution choices.
@@ -80,11 +80,12 @@ Example of a single atomic report save using synthetic values
 
 **Files under `backend/`** · `app/api/{schemas.py,routes/reports.py}`, `app/main.py`, `app/services/report_edits.py`, `app/domain/report.py`, `app/storage/repositories.py`. Test in `tests/api/test_report_edits.py`.
 
+- [ ] At S2b integration, align the older D40 references in SPEC F11 and SAFETY §2 with D74 and D77. Remove D24 from the list of assumptions in SPEC and update the S3-BE1 verification in IMPLEMENTATION_PLAN to check the current included results under D69.
 - [ ] Lock the report row in a short transaction, check `expected_version` and validate all changes before writing. Roll back the batch on any error. Increment the version once for a real state change. Preserve `utterance_basis`, exam date and export metadata on manual-only saves.
 - [ ] Apply the source and blank rules above. Recompute applicable S2b warnings, including range and FS mismatch, without deriving measurements. A manual confirmation of an uncertain value is an explicit edit even if the number stays the same.
 - [ ] Wire the route, regenerate OpenAPI and TypeScript types, and add `patchReport` to `frontend/lib/api/client.ts`. Reuse the API error envelope. Check that validation errors and logs contain no field values.
 
-**Acceptance** · Test a successful mixed batch and reload, invalid last change with zero persisted edits, two requests for version 7 with exactly one winner, protected fields, invalid types and units, a legacy three-field session, and matching Section I values in detail and history.
+**Acceptance** · Clear EF 62%, save, dictate a different field and reload. Verify EF remains blank and manual with no conflict from the old quote. Also test a successful mixed batch and reload, invalid last change with zero persisted edits, a stale save after extraction advances the version, invalid types and units, a legacy three-field session, and matching Section I values in detail and history.
 
 ### C. Rebuild and resolve conflicts — S3-BE1 and S3-UI2
 
@@ -95,7 +96,7 @@ Example of a single atomic report save using synthetic values
 - [ ] After provider calls, lock and reload the latest report and current inclusion flags. Store results for excluded rows but omit them from the rebuild. A late provider failure must never replace a successfully stored result from another request. Keep provider calls outside database transactions.
 - [ ] Show “Giá trị nhập tay” alongside “Giá trị từ lời đọc”, units, detail and playback. Offer “Giữ giá trị nhập tay”, “Dùng giá trị từ lời đọc” and inline replacement. Require explicit completion of missing units or ambiguous choices. Store the resolution as manual and clear the conflict only on acknowledgement.
 
-**Acceptance** · Pause a mock extractor, commit a manual change, then release the extractor. Verify that the manual value survives and a different candidate creates one conflict with the correct quote. Resolve it, reload and rebuild. Repeat with extraction finishing first and require a 409 for the stale edit. Verify the example at the top of this plan.
+**Acceptance** · After the doctor saves EF 60%, a later recording gives EF 55%. Keep 60% and show the new suggestion with playback. Resolve it, reload and rebuild. An unrelated recording must leave that choice settled. Also pause a mock extractor, save a correction, then release the extractor. Verify the correction survives. Repeat with extraction finishing first and require a 409 for the stale edit. Two differing dictations before a manual edit produce only the D74 warning.
 
 ### D. Change recording inclusion and recover failures — S3-BE2 and S3-UI2
 
@@ -112,11 +113,11 @@ Example of a single atomic report save using synthetic values
 
 **Files** · `frontend/components/session/workspace.tsx`, `frontend/components/report-form/report-panel.tsx`, `frontend/lib/session/{use-dictation-flow,use-report-edits}.ts`, `frontend/tests/{workspace,use-dictation-flow,use-report-edits}.test.tsx`.
 
-- [ ] Use one acknowledged report per session. Route save, extraction, toggle and reload responses through the same version check. Ignore older reports. Keep local uploads and drafts when refreshing session rows. If a field changed on the server while being edited, present both values before submitting against a newer version.
-- [ ] On 409 pause queued writes and show “Báo cáo đã thay đổi. Vui lòng kiểm tra lại.” Fetch the latest state, retain local edits and offer “Áp dụng lại” or “Bỏ thay đổi” per affected field. On a lost response, reconcile with the server before retrying. Keep the doctor informed if refresh fails.
+- [ ] Use one acknowledged report per session. A delayed extraction in the same tab can finish while the doctor edits. Ignore older responses and keep the active draft and queued uploads intact.
+- [ ] On a stale save (409), retain the draft, refresh the report and show “Báo cáo đã cập nhật. Vui lòng kiểm tra lại trước khi lưu.” Require a fresh user action before retrying the change. If a response is lost, fetch the saved state before retrying. Keep “Chưa lưu” visible until the server confirms the edit.
 - [ ] Derive incomplete coverage from both directions of the basis comparison plus pending and failed included rows. Keep “Báo cáo chưa cập nhật lượt nói mới nhất” and “Thử lại” for extraction failures. Manual editing stays available. Expose unsaved, stale and unresolved states for S4.
 
-**Acceptance** · Exercise two tabs, failed saves, a response lost after commit, out-of-order extraction responses, a second edit during a save and navigation between sessions. Verify that an old response cannot reset the header, evidence or active draft.
+**Acceptance** · In one tab, exercise failed saves, a response lost after commit, out-of-order extraction responses, a second edit during a save and navigation between sessions. Verify that an old response cannot reset the header, evidence or active draft.
 
 ### F. Verification and handoff — S3-QA1
 

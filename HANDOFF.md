@@ -1,5 +1,10 @@
 # Agent handoff
 
+## S3 planning update (2026-12-20)
+
+- The user confirmed protected manual blanks, inline review of later differing dictation, one-tab editing with version checks, and recording exclusion with retained audio and transcript (D24, D76–D78).
+- [S3 plan](docs/plans/S3-doctor-corrections.md) starts with the mock EF correction and autosave case. S3 implementation is pending. Integrate the S2b typed model and rebuild before connecting report writes. The S2b report UI is still being developed separately.
+
 ## Report workspace and evidence playback (2026-12-20, D68)
 - Branch `feat/s2-report-evidence` is based on S2a commit `48a9f6c`. The read-only workspace has section links I–VI, compact measurement rows and full-width narrative fields. The report column is wider at desktop sizes. Displayed clinical fields come from the report state. The full S2 field registry, extraction and fixture gate are still pending.
 - Each evidence action opens the matching recording, marks the verbatim transcript span (with whitespace and case tolerated for matching), and starts playback. The history remains newest-first and holds the evidence in view when a recording is added. One player is mounted at a time.
