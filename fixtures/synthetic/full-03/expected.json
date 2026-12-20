@@ -1,0 +1,22 @@
+{
+  "heart_rate": 70,
+  "lvidd": 46,
+  "lvids": 29,
+  "lvef": 65,
+  "fs": 37,
+  "la": 32,
+  "ao": 28,
+  "rv": 22,
+  "modalities": [
+    "2D",
+    "M-mode",
+    "Doppler"
+  ],
+  "image_quality": "good",
+  "chambers": "normal",
+  "lv_contractility": "normal",
+  "pericardium_other": "no_abnormality",
+  "lv_regional_function": true,
+  "lv_diastolic_function": true,
+  "conclusions": 1
+}

@@ -1,0 +1,32 @@
+{
+  "heart_rate": 78,
+  "lvidd": 52,
+  "lvids": 38,
+  "lvef": 52,
+  "fs": 27,
+  "la": 41,
+  "ao": 30,
+  "rv": 24,
+  "av_peak_velocity": 1.4,
+  "pasp": 35,
+  "modalities": [
+    "2D",
+    "M-mode",
+    "Doppler"
+  ],
+  "image_quality": "fair",
+  "lv_contractility": "mild",
+  "aortic_valve": [
+    "normal"
+  ],
+  "mitral_valve": [
+    "regurgitation"
+  ],
+  "lv_regional_function": true,
+  "lv_diastolic_function": true,
+  "chambers": true,
+  "tricuspid_pulmonary_valve": true,
+  "pericardium_other": true,
+  "recommendations": true,
+  "conclusions": true
+}
