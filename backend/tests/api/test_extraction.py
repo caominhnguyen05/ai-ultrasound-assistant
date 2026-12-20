@@ -190,7 +190,7 @@ def test_newer_rejected_value_keeps_old_value_with_warning(env):
         ]
     )
     extract(client, sid)
-    app.state.asr = MockASR(["LVIDx 30 mm"])
+    app.state.asr = MockASR(["LVIDd 30 mm"])
     second = upload(client, sid, 2)
     app.state.extractor = MockExtractor(
         scripted=[
@@ -198,7 +198,7 @@ def test_newer_rejected_value_keeps_old_value_with_warning(env):
                 field="lvids", value=32, unit="mm", quote="LVIDs 32 mm", utterance_id=first["id"]
             ),
             Candidate(
-                field="lvids", value=30, unit="mm", quote="LVIDx 30 mm", utterance_id=second["id"]
+                field="lvids", value=30, unit="mm", quote="LVIDd 30 mm", utterance_id=second["id"]
             ),
         ]
     )

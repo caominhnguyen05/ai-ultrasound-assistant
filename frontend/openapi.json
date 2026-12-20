@@ -549,7 +549,9 @@
           "value_mismatch",
           "binding",
           "unit_missing",
-          "unit_mismatch"
+          "unit_mismatch",
+          "option_invalid",
+          "text_not_in_quote"
         ],
         "title": "RejectReason"
       },

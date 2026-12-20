@@ -65,6 +65,8 @@ export const REJECT_REASON_VI: Record<RejectReason, string> = {
   unit_missing: "Thiếu đơn vị",
   unit_mismatch: "Sai đơn vị",
   schema: "Dữ liệu không hợp lệ",
+  option_invalid: "Lựa chọn không hợp lệ",
+  text_not_in_quote: "Nội dung không có trong lời nói",
 };
 
 export function fieldLabel(key: string): string {

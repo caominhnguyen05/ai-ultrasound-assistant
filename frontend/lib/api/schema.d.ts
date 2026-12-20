@@ -194,7 +194,7 @@ export interface components {
          * RejectReason
          * @enum {string}
          */
-        RejectReason: "schema" | "quote_not_found" | "value_mismatch" | "binding" | "unit_missing" | "unit_mismatch";
+        RejectReason: "schema" | "quote_not_found" | "value_mismatch" | "binding" | "unit_missing" | "unit_mismatch" | "option_invalid" | "text_not_in_quote";
         /** RejectedOut */
         RejectedOut: {
             /** Field */
