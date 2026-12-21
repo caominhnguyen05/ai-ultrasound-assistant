@@ -2,18 +2,8 @@ name: backend
 
 on:
   pull_request:
-    paths:
-      - "backend/**"
-      - "frontend/lib/session/fields.json"
-      - "frontend/openapi.json"
-      - ".github/workflows/backend.yml"
   push:
     branches: [main]
-    paths:
-      - "backend/**"
-      - "frontend/lib/session/fields.json"
-      - "frontend/openapi.json"
-      - ".github/workflows/backend.yml"
 
 # A newer push to the same branch cancels the run that is still going.
 concurrency:
@@ -25,7 +15,7 @@ permissions:
   contents: read
 
 jobs:
-  check:
+  backend-check:
     runs-on: ubuntu-latest
     timeout-minutes: 15
 
@@ -87,7 +77,7 @@ jobs:
           PYTHONPATH=. python scripts/export_openapi.py > ../frontend/openapi.json
           git diff --exit-code -- ../frontend/openapi.json
 
-  docker:
+  backend-docker:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
