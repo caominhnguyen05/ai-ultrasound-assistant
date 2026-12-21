@@ -34,3 +34,9 @@ def test_cors_origin_list_splits_and_trims():
         _env_file=None,
     )
     assert s.cors_origin_list == ["https://a.app", "https://b.app"]
+
+
+def test_default_llm_model_is_gpt_5_4_mini(monkeypatch):
+    monkeypatch.delenv("OPENROUTER_MODEL", raising=False)
+    s = Settings(database_url="postgres://u:p@h/db", _env_file=None)
+    assert s.openrouter_model == "openai/gpt-5.4-mini"  # D80
