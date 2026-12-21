@@ -18,13 +18,18 @@ class TokenVerifier(Protocol):
     def verify(self, token: str) -> dict[str, Any]: ...
 
 
+LOCAL_DEV_SUB = "local|dev"
+"""The single owner every request acts as when AUTH_PROVIDER=disabled (D90)."""
+
+
 class DisabledVerifier:
-    """Accepts every request. Tests and local development only (AUTH_PROVIDER=disabled)."""
+    """Accepts every request as LOCAL_DEV_SUB. Tests and local development only
+    (AUTH_PROVIDER=disabled)."""
 
     requires_token = False
 
     def verify(self, token: str) -> dict[str, Any]:
-        return {}
+        return {"sub": LOCAL_DEV_SUB}
 
 
 class Auth0Verifier:
