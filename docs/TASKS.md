@@ -84,7 +84,7 @@ Status: `NOT STARTED` | `IN PROGRESS` | `BLOCKED` | `DONE`. Mark `DONE` only aft
 ## S5 — Session history
 | ID | Layer | Task | Status |
 |---|---|---|---|
-| S5-BE1 | BE | List/search, delete, daily cap | NOT STARTED |
+| S5-BE1 | BE | List/search, delete, daily cap | DONE on `s5-be1-history-api`. 331 backend tests passed with local PostgreSQL (24 real-provider tests deselected), ruff clean; migration `0005_history` round-trips; frontend vitest 149, tsc, eslint and build clean. |
 | S5-UI1 | UI | History page | NOT STARTED |
 | S5-QA1 | QA | Reopen/re-export/delete scenarios | NOT STARTED |
 

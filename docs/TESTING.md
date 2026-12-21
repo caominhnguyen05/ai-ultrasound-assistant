@@ -65,8 +65,9 @@ Target set:
 - Edit after finalize → status "Đã sửa sau khi xuất"; finalize again creates a second export; the first export still downloads unchanged.
 - Export snapshot: editing Section I after export does not change the stored snapshot or file.
 - Upload retry with the same seq → one utterance.
-- Daily cap reached → rejected before any provider call.
-- Delete session → DB rows and stored audio/exports removed.
+- Daily cap reached → 429 `daily_cap_reached` before any provider call; rejected uploads, repeat `seq`, retry and extraction do not count; the count resets each Vietnam day; parallel uploads never exceed the cap (D86).
+- Delete session → DB rows and stored audio/exports removed; a storage failure removes no rows and a retry succeeds; unknown id → 404.
+- History list: status, utterance count, `updated_at`; search ignores case and accents (`đ`), treats `%` and `_` literally and follows a Section I rename; `limit` is validated.
 - Two sessions in parallel → no cross-session data.
 
 ## 5. Evaluation metrics (scripts/eval)
