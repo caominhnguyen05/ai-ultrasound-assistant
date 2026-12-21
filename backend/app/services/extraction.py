@@ -105,10 +105,12 @@ def run_extraction(
     extractor: Extractor,
     registry: Registry,
     session_id: uuid.UUID,
+    *,
+    owner_sub: str,
 ) -> ExtractResponse:
     # 1. Snapshot (short read): included utterances that still need extraction
     with factory() as db:
-        repo.get_session_row(db, session_id)
+        repo.get_session_row(db, session_id, owner_sub=owner_sub)
         report = db.get(ReportRow, session_id)
         assert report is not None
         base_version = report.version
@@ -128,7 +130,7 @@ def run_extraction(
 
     # 3. Short transaction: store results, rebuild the report from all included results
     with factory() as db:
-        report = repo.lock_report(db, session_id)
+        report = repo.lock_report(db, session_id, owner_sub=owner_sub)
         for call in calls:
             row = db.get(UtteranceRow, call.utterance_id)
             if row is None or row.extract_status == "done":

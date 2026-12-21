@@ -118,9 +118,9 @@ def _reviewed(
 
 
 def apply_changes(
-    db: Session, session_id: uuid.UUID, patch: ReportPatch, registry: Registry
+    db: Session, session_id: uuid.UUID, patch: ReportPatch, registry: Registry, *, owner_sub: str
 ) -> ReportRow:
-    report = repo.lock_report(db, session_id, patch.expected_version)
+    report = repo.lock_report(db, session_id, patch.expected_version, owner_sub=owner_sub)
     before = ReportState.model_validate(report.state)
     state = before.model_copy(deep=True)
     if len({c.field for c in patch.changes}) != len(patch.changes):
@@ -158,7 +158,7 @@ def apply_changes(
         state.fields[key] = value
     refresh_value_warnings(state, registry)
     if state != before:
-        session = repo.get_session_row(db, session_id)
+        session = repo.get_session_row(db, session_id, owner_sub=owner_sub)
         session.patient_name = state.section_i.patient_name
         session.patient_code = state.section_i.patient_code
         session.search_key = search_key(session.patient_name, session.patient_code)

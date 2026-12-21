@@ -21,7 +21,7 @@ def create_session(
         raise AppError("synthetic_not_confirmed", "Cần xác nhận chỉ sử dụng dữ liệu giả lập.", 422)
     section_i = SectionI(**body.model_dump(exclude={"synthetic_confirmed"}))
     session_id = repo.create_session(db, section_i, registry, owner_sub=owner)
-    return repo.load_detail(db, session_id)
+    return repo.load_detail(db, session_id, owner_sub=owner)
 
 
 @router.get("/sessions", response_model=SessionPage)
@@ -36,12 +36,14 @@ def list_sessions(
 
 
 @router.get("/sessions/{session_id}", response_model=SessionDetail)
-def get_session(session_id: uuid.UUID, db: Db) -> SessionDetail:
-    return repo.load_detail(db, session_id)
+def get_session(session_id: uuid.UUID, db: Db, owner: Owner) -> SessionDetail:
+    return repo.load_detail(db, session_id, owner_sub=owner)
 
 
 @router.delete("/sessions/{session_id}", status_code=204)
-def delete_session_route(session_id: uuid.UUID, db: Db, store: AudioStoreDep) -> Response:
+def delete_session_route(
+    session_id: uuid.UUID, db: Db, store: AudioStoreDep, owner: Owner
+) -> Response:
     with db.begin():
-        delete_session(db, store, session_id)
+        delete_session(db, store, session_id, owner_sub=owner)
     return Response(status_code=204)
