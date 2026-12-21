@@ -59,6 +59,8 @@ Target set:
 - Two sessions in parallel → no cross-session data.
 
 ## 5. Evaluation metrics (scripts/eval)
+
+Latest report: `docs/eval/2026-12-21-s2.md` (full-01: 22 matched, 0 missing/wrong; full-02: 15 matched, missing `fs` and `chambers`, wrong `lvef`; WER 0.27–0.28). Groq `whisper-large-v3` allows 10 requests per minute and 100 per day, so `scripts.eval` waits 7 s between ASR calls (`--pause`).
 - ASR: WER per utterance and overall (document Vietnamese normalization: lowercase, punctuation removed, numbers normalized); abbreviation recognition rate.
 - Extraction: field precision/recall vs `expected.json`; numeric+unit accuracy; option/text accuracy; unsupported-value count (target 0); candidates dropped by guardrails.
 - Latency: p50/p95 for ASR and extraction; utterance duration.
