@@ -87,6 +87,8 @@ Status: `NOT STARTED` | `IN PROGRESS` | `BLOCKED` | `DONE`. Mark `DONE` only aft
 | S5-BE1 | BE | List/search, delete, daily cap | DONE on `s5-be1-history-api`. 331 backend tests passed with local PostgreSQL (24 real-provider tests deselected), ruff clean; migration `0005_history` round-trips; frontend vitest 149, tsc, eslint and build clean. |
 | S5-UI1 | UI | Paged history and delete dialog | DONE on `s5-ui1-history-page`. Backend 333, frontend 168, and local Chrome smoke passed. |
 | S5-QA1 | QA | Reopen/re-export/delete scenarios | NOT STARTED |
+| AUTH0-BE | BE | Auth0 token verification on every API route (plan `docs/plans/AUTH0-login.md` tasks 1–3, branch `auth0`) | DONE on `auth0`: 373 backend tests passed (24 real-provider deselected), ruff clean. Not deployable alone: merge with the frontend tasks 4–8 (the API refuses tokenless requests). |
+| AUTH0-FE | UI | Proxy, login page, route protection, header sign-in/out (plan tasks 4–8) | NOT STARTED (after S5-UI1 is merged) |
 
 ## S6 — Polish & release
 | ID | Layer | Task | Status |

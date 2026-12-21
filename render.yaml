@@ -22,6 +22,12 @@ services:
         value: groq
       - key: LLM_PROVIDER
         value: openrouter
+      - key: AUTH_PROVIDER
+        value: auth0
+      - key: AUTH0_DOMAIN
+        sync: false
+      - key: AUTH0_AUDIENCE
+        sync: false
       - key: AUDIO_STORE
         value: s3
       - key: AWS_REGION

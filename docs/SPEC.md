@@ -3,7 +3,7 @@
 Status: **DRAFT for user approval** (updated 2026-12-18 after review: evidence binding, utterance basis, report storage, single finalize action). Implement from this file once approved. Decision IDs (Dxx) refer to [DECISIONS.md](DECISIONS.md); rules in [SAFETY.md](SAFETY.md) always apply. UI text is Vietnamese; this document is English with Vietnamese UI labels quoted.
 
 ## 1. Users and core flow
-Single role: **doctor** (no login, D17). Core flow:
+Single role: **doctor**, signed in with an Auth0 account created by the project owner (login only, no sign-up, D88). Core flow:
 
 1. Doctor opens the demo, sees session history, clicks "Phiên mới".
 2. Enters synthetic patient info (name + patient ID required), confirms the synthetic-data notice, creates the session.

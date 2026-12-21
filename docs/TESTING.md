@@ -45,6 +45,7 @@ Target set:
 - 10 hard cases: cm vs mm; missing unit; LVIDd vs LVIDs; 48 vs 84; negated findings ("không tràn dịch", "không hở"); valve with both regurgitation and stenosis; "các van bình thường"; "không đánh giá được van ĐMP"; same field dictated twice with different values; more than three conclusions; silence-only utterance; background noise.
 
 ## 4. Required automated cases
+- Authentication (D88, offline; JWTs signed by a key generated inside the test): every `/api` operation except health returns 401 `unauthenticated` without a token (the list comes from the OpenAPI document, so a new route cannot be forgotten); an expired token, a wrong audience, a wrong issuer, another key, `alg: none`, an HS256 token signed with the public key and a malformed token are refused; a refused token appears in no response body or log line; `AUTH_PROVIDER` unset defaults to `auth0`, and `auth0` without domain or audience stops startup. The test suite sets `AUTH_PROVIDER=disabled` in `tests/conftest.py`.
 - Value only from evidence: hand-crafted LLM output with an invented value, a quote not in the transcript, or a wrong utterance id → rejected and listed.
 - Wrong field binding: "LVIDd 48 mm, LVIDs 32 mm" with candidate `lvids = 48` → rejected; `lvids = 32` → pass.
 - Text not verbatim: "hở van hai lá nhẹ" with text "vừa" → rejected (`text_not_in_quote`); a text differing only in case/spacing is stored as the utterance's own characters; conclusions get a capital first letter (D38).

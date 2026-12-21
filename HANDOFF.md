@@ -1,5 +1,10 @@
 # Agent handoff
 
+## Auth0 login, backend part (2026-12-21, branch `auth0`)
+- [Plan](docs/plans/AUTH0-login.md): D88 (CONFIRMED) and D89 (ASSUMED) in `docs/DECISIONS.md`; D17 is superseded. Backend done (plan tasks 1–3): `PyJWT[crypto]`, `app/auth/` (`TokenVerifier`, `Auth0Verifier`, `DisabledVerifier`, `build_verifier`), `current_user` dependency on every router except health, 401 `unauthenticated` with `WWW-Authenticate: Bearer`, settings `AUTH_PROVIDER` (default `auth0`, fail closed), `AUTH0_DOMAIN`, `AUTH0_AUDIENCE`; `render.yaml` updated; `docs/AUTH0_SETUP.md` lists where each Auth0 value goes.
+- Tests: backend 373 passed (24 real-provider deselected), ruff clean. `tests/conftest.py` sets `AUTH_PROVIDER=disabled` for the suite; a local `backend/.env` needs `AUTH_PROVIDER=disabled` too.
+- **Do not merge or deploy the backend part alone:** the frontend (tasks 4–8: same-origin proxy that adds the token, `/login`, route protection) starts after the S5-UI1 PR is merged. Production steps and the order (set every Vercel and Render value before merging) are in `docs/AUTH0_SETUP.md`.
+
 ## S5-UI1 paged history (2026-12-21, branch `s5-ui1-history-page`)
 
 - D87 approved as ASSUMED. The history page is home and uses a single-snapshot paged API ordered by creation time and ID. Search resets the page, ignores late responses, and keeps the query after deletion. The dialog stays open on retryable errors and guards duplicate confirmation. The upload queue stops on 4xx and shows the server's message.
