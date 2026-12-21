@@ -65,7 +65,7 @@ it("shares one microphone stream with LiveWaveform and releases it on stop", asy
   const waveform = await screen.findByRole("img", { name: "Sóng âm từ micro" });
   expect(waveform.querySelector("canvas")).toBeInTheDocument();
   expect(getUserMedia()).toHaveBeenCalledOnce();
-  expect(createSource).toHaveBeenCalledWith(stream);
+  await waitFor(() => expect(createSource).toHaveBeenCalledWith(stream));
   expect(trackStop).not.toHaveBeenCalled();
   fireEvent.click(screen.getByRole("button", { name: "Dừng ghi âm" }));
   expect(waveform).not.toBeInTheDocument();
