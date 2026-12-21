@@ -1,11 +1,20 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 const getSession = vi.fn();
+const finalizeReport = vi.fn();
+const patchReport = vi.fn();
+const startDownload = vi.fn();
 vi.mock("@/lib/api/client", async () => {
   const actual = await vi.importActual<typeof import("@/lib/api/client")>("@/lib/api/client");
-  return { ...actual, getSession: (...a: unknown[]) => getSession(...a) };
+  return {
+    ...actual,
+    getSession: (...a: unknown[]) => getSession(...a),
+    finalizeReport: (...a: unknown[]) => finalizeReport(...a),
+    patchReport: (...a: unknown[]) => patchReport(...a),
+  };
 });
+vi.mock("@/lib/download", () => ({ startDownload: (url: string) => startDownload(url) }));
 
 import { Workspace } from "@/components/session/workspace";
 import { ApiError } from "@/lib/api/client";
@@ -25,7 +34,12 @@ const detail = {
   },
 };
 
-beforeEach(() => getSession.mockReset());
+beforeEach(() => {
+  getSession.mockReset();
+  finalizeReport.mockReset();
+  patchReport.mockReset();
+  startDownload.mockReset();
+});
 afterEach(() => {
   vi.restoreAllMocks();
   vi.unstubAllEnvs();
@@ -103,4 +117,40 @@ it("drops old session responses when navigating during load", async () => {
   release(detail);
   await Promise.resolve();
   expect(screen.queryByText("Mã: BN001")).toBeNull();
+});
+
+it("shows the draft status and no exports menu for a new session", async () => {
+  getSession.mockResolvedValue(detail);
+  render(<Workspace sessionId="s1" />);
+  expect(await screen.findByText("Nháp")).toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: /Các bản đã xuất/ })).not.toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "Hoàn tất & tải DOCX" })).toBeInTheDocument();
+});
+
+it("status and old label follow the version", async () => {
+  vi.stubEnv("NEXT_PUBLIC_API_BASE_URL", "https://api.example.test");
+  const lvef = { value: 60, unit: "%", status: "recorded", source: "manual", evidence: [], warnings: [] };
+  const fields = { lvef, lvidd: { status: "not_assessed" } };
+  const base = { ...detail, report: { ...detail.report, version: 3, exported_version: null,
+    state: { ...detail.report.state, fields } } };
+  getSession.mockResolvedValue(base);
+  const exported = { id: "e1", version: 3, created_at: "2026-12-19T01:00:00Z", filename: "f_v3.docx" };
+  finalizeReport.mockResolvedValue({ export: exported, report: { ...base.report, exported_version: 3 } });
+  render(<Workspace sessionId="s1" />);
+  fireEvent.click(await screen.findByRole("button", { name: "Hoàn tất & tải DOCX" }));
+  fireEvent.click(screen.getByRole("checkbox", { name: /xác nhận các mục để trống/ }));
+  fireEvent.click(screen.getAllByRole("button", { name: "Hoàn tất & tải DOCX" }).at(-1)!);
+  await waitFor(() => expect(startDownload).toHaveBeenCalledWith(
+    "https://api.example.test/api/sessions/s1/exports/e1"));
+  expect(await screen.findByText("Đã xuất")).toBeInTheDocument();
+
+  patchReport.mockResolvedValue({ ...base.report, version: 4, exported_version: 3,
+    state: { ...base.report.state, fields: { ...fields, lvef: { ...lvef, value: 58 } } } });
+  const input = screen.getByRole("textbox", { name: "Phân suất tống máu thất trái" });
+  fireEvent.change(input, { target: { value: "58" } });
+  fireEvent.blur(input);
+  await waitFor(() => expect(patchReport).toHaveBeenCalled());
+  expect(await screen.findByText("Đã sửa sau khi xuất")).toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", { name: /Các bản đã xuất/ }));
+  expect(await screen.findByRole("menuitem", { name: /v3/ })).toHaveTextContent("Bản cũ");
 });

@@ -2,16 +2,21 @@
 
 import { useEffect, useState } from "react";
 
+import { ExportsMenu } from "@/components/exports/exports-menu";
+import { FinalizeDialog } from "@/components/finalize/finalize-dialog";
 import { ReportPanel } from "@/components/report-form/report-panel";
 import { RecorderPanel } from "@/components/recorder/recorder-panel";
 import { UtteranceList, type PlaybackSelection } from "@/components/utterances/utterance-list";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { ApiError, getSession } from "@/lib/api/client";
-import type { SessionDetail } from "@/lib/api/types";
+import { ApiError, exportDownloadUrl, getSession } from "@/lib/api/client";
+import type { ExportOut, SessionDetail } from "@/lib/api/types";
+import { startDownload } from "@/lib/download";
 import { formatDate } from "@/lib/format";
+import { sessionStatus } from "@/lib/session/finalize";
 import { useDictationFlow } from "@/lib/session/use-dictation-flow";
 
 type Load =
@@ -88,14 +93,29 @@ function ReadyWorkspace({ session }: { session: SessionDetail }) {
   function playEvidence(selection: PlaybackSelection) {
     setPlayback((current) => ({ ...selection, request: (current?.request ?? 0) + 1 }));
   }
+  function download(exported: ExportOut) {
+    const url = exportDownloadUrl(session.id, exported.id);
+    if (url) startDownload(url);
+  }
+  const status = sessionStatus(flow.report);
   return (
     <div className="mx-auto flex w-full max-w-7xl flex-col gap-4 px-4 py-6">
-      <header className="flex flex-wrap items-baseline gap-x-6 gap-y-1">
-        <h1 className="text-xl font-semibold">{section_i.patient_name}</h1>
-        <span className="text-sm text-muted-foreground">Mã: {section_i.patient_code}</span>
-        <span className="text-sm text-muted-foreground">
-          Ngày thực hiện: {formatDate(exam_date)}
-        </span>
+      <header className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+        <div className="flex flex-wrap items-baseline gap-x-6 gap-y-1">
+          <h1 className="text-xl font-semibold">{section_i.patient_name}</h1>
+          <span className="text-sm text-muted-foreground">Mã: {section_i.patient_code}</span>
+          <span className="text-sm text-muted-foreground">
+            Ngày thực hiện: {formatDate(exam_date)}
+          </span>
+          <Badge variant={status === "Đã xuất" ? "secondary" : "outline"} className="self-center">
+            {status}
+          </Badge>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <ExportsMenu sessionId={session.id} exports={flow.exports} currentVersion={flow.report.version} />
+          <FinalizeDialog report={flow.report} blockers={flow.blockers}
+            onFinalize={flow.finalize} onDone={download} />
+        </div>
       </header>
       <div className="grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
         <Card className="min-w-0 self-start gap-0 lg:sticky lg:top-3">
