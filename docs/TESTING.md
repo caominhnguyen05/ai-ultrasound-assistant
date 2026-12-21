@@ -81,3 +81,11 @@ Latest report: `docs/eval/2026-12-21-s2.md` (full-01: 22 matched, 0 missing/wron
 
 ## 6. Release gate for the demo
 All automated tests pass; zero unsupported values on the fixture set; all finalize/session tests pass; known limitations listed in HANDOFF.md. Not proof of clinical safety.
+
+## S5-UI1 history regression checks
+
+- Seed sessions with identical creation times. Compare both pages with the expected order by ID and verify the filtered count, invalid page/limit, and an empty page beyond the end.
+- Resolve searches and page requests out of order. The current query and page own the rendered result. Verify the debounce resets a search to page 1.
+- Exercise a double confirm, a recoverable 502, and a 404. Confirm a successful deletion refreshes the active search and moves from an empty last page to the preceding page.
+- Return a 429 before upload storage or recognition. Verify one attempt, the server message in the failed row, and progress for the next item. Check that connection errors and 5xx responses retain the existing retry policy.
+- Run the local smoke with mock providers, disposable PostgreSQL, and local storage. Seed 21 synthetic sessions, check home redirect and both pages at 1280 px and 390 px, exercise accent-insensitive search, and include the delete/finalize status flow. Production cleanup verification belongs to S5-QA1.

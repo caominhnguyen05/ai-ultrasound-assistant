@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-Status: DRAFT for user approval (2026-12-21, revised after the user chose pagination and the history page as home). Branch `s5-ui1-history-page` from `main` after PR #40.
+Status: Implemented and verified locally on 2026-12-21. The user approved D87 (ASSUMED). See HANDOFF and TESTING for outcomes. Branch `s5-ui1-history-page` from `main` after PR #40.
 
 **Goal:** The doctor opens the app on the history page listing sessions 20 per page (date, name, code, recordings, status, last update), searches by name or code, pages through the results, opens a session, or deletes one after a confirmation dialog. The header links to the history from every page. An upload refused by the daily cap shows the server's Vietnamese message and is not retried automatically.
 
@@ -18,7 +18,7 @@ Status: DRAFT for user approval (2026-12-21, revised after the user chose pagina
 - Consistency with the current design: page in `PageContainer` with the workspace's `py-6` and heading size (`text-xl font-semibold`); table inside a `Card`; status chips as in the workspace (`secondary` for "Đã xuất", `outline` for "Nháp" and "Đã sửa sau khi xuất"); destructive styling only on the delete confirm button and the trash icon; lucide icons (`History`, `Search`, `Trash2`, `Plus`); no new colours.
 
 ## Decisions this plan needs from the user
-Proposed as **D87 (ASSUMED)**. Items 1, 2 and 5 change D86 (also ASSUMED): D86 item 1's response becomes a page object and item 3 (limit 100/200, no paging) is replaced by item 5 below.
+The user approved **D87 (ASSUMED)**. Items 1, 2 and 5 change D86 (also ASSUMED): D86 item 1's response becomes a page object and item 3 (limit 100/200, no paging) is replaced by item 5 below.
 1. **Home and routes:** `/sessions` is the history page and the app's home (SPEC §1 step 1). `/` redirects there (server `redirect`); the brand link points to `/sessions`. The backend health indicator moves from the old home page to the history page, beside the title.
 2. **Header and primary action:** a ghost button "Lịch sử" (icon `History`) before "Phiên mới" on every page, with `aria-current="page"` and the `secondary` look on `/sessions`; icon only below 420 px. The history page shows a primary "Phiên mới" button (regular size, icon `Plus`) at the right of its title; therefore the header's "Phiên mới" is hidden on `/sessions` as well as on `/sessions/new`.
 3. **Table:** columns per SPEC §2.1 in this order: "Ngày thực hiện" (`dd/mm/yyyy`), "Họ và tên" (a link to the session), "Mã người bệnh", "Số lượt ghi âm" (right-aligned), "Trạng thái" (badge), "Cập nhật lúc" (`dd/mm/yyyy HH:mm`, Vietnam time, the report's `updated_at`), and an actions column: "Mở" (ghost link button) and a trash icon button labelled "Xoá phiên". Newest first (server order). Below `md` the table scrolls horizontally inside the card; no columns are hidden.
@@ -141,6 +141,10 @@ Proposed as **D87 (ASSUMED)**. Items 1, 2 and 5 change D86 (also ASSUMED): D86 i
 - [ ] **Step 2:** `docs/DECISIONS.md` D87 (and a note on D86 items 1 and 3); `docs/ARCHITECTURE.md` list row (`page`, `limit`, `{ items, total, page, limit }`); `docs/TASKS.md` S5-UI1 DONE with real counts; `HANDOFF.md`; `docs/TESTING.md` history, paging and cap UI cases.
 - [ ] **Step 3: Commit** `Record D87 and S5-UI1 status`.
 
+## Execution record
+
+The branch implements all six tasks. Final review covered both behavior and repository standards. The implementation uses a common SQL snapshot for the page and its total, disables stale delete targets during a pending search, and disables Uvicorn access logging to keep search terms out of logs. Several related changes were verified together.
+
 ## Closing checks
 - Backend: full `pytest` (PostgreSQL test DB), `ruff check .`, `ruff format --check .`.
 - Frontend: `npx vitest run`, `npm run lint`, `npx next typegen && npx tsc --noEmit`, `npm run build` (with `NEXT_PUBLIC_API_BASE_URL`).
@@ -151,4 +155,4 @@ Proposed as **D87 (ASSUMED)**. Items 1, 2 and 5 change D86 (also ASSUMED): D86 i
 - The list changes between two requests (another tab creates or deletes a session): a page can show a row twice or skip one until the next fetch. Accepted for a demo with a handful of testers.
 - The cap is global; a tester can be blocked by others' recordings (D86 item 5).
 - Opening a session deleted from another tab shows the workspace's existing error alert (server message); the list does not refresh by itself.
-- The real deletion on Neon and S3 is checked in S5-QA1. No deploy step: this PR needs no migration.
+- The real deletion on Neon and S3 is checked in S5-QA1. No migration is required. Deploy the paginated Render backend before promoting the Vercel frontend because the list response changes from an array to a page object.

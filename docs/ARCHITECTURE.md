@@ -90,9 +90,9 @@ Errors use `{code, message_vi}` with proper HTTP status. Writes that change the 
 | Method & path | Purpose |
 |---|---|
 | `POST /api/sessions` | Create with patient info + synthetic confirmation; creates report v1 |
-| `GET /api/sessions?q=&limit=` | History list: derived `status`, `utterance_count`, `updated_at`; accent-insensitive search on name or code (D86) |
+| `GET /api/sessions?q=&page=&limit=` | Paged history as `{ items, total, page, limit }`, with derived status and accent-insensitive search (D86, D87) |
 | `GET /api/sessions/{id}` | Session, utterances, report, exports |
-| `DELETE /api/sessions/{id}` | 204; deletes audio and export objects, then all rows; 502 `delete_storage_failed` removes nothing (D86) |
+| `DELETE /api/sessions/{id}` | 204; deletes audio and export objects, then all rows; 502 `delete_storage_failed` retains database rows so object deletion can be retried (D86) |
 | `POST /api/sessions/{id}/utterances` | multipart `seq`, `audio`; store audio, run ASR, return utterance (idempotent on seq) |
 | `POST /api/sessions/{id}/utterances/{uid}/retry` | Retry failed ASR from stored audio. The two-minute attempt lease in `asr_meta` allows recovery after interruption. |
 | `PATCH /api/sessions/{id}/utterances/{uid}` | `{included, expected_version}` rebuilds from stored results and returns `SessionDetail` (D24, D69) |
