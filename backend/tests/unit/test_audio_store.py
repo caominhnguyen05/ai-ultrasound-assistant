@@ -50,3 +50,29 @@ def test_s3_playback_signs_a_short_lived_get():
         Params={"Bucket": "b", "Key": "k.webm", "ResponseCacheControl": "private, no-store"},
         ExpiresIn=300,
     )
+
+
+def test_s3_download_signs_an_attachment():
+    client = Mock()
+    client.generate_presigned_url.return_value = "https://example.test/presigned"
+    store = S3AudioStore("b", "ap-southeast-2", client=client)
+
+    assert store.download("k.docx", "a.docx") == "https://example.test/presigned"
+    client.generate_presigned_url.assert_called_once_with(
+        "get_object",
+        Params={
+            "Bucket": "b",
+            "Key": "k.docx",
+            "ResponseCacheControl": "private, no-store",
+            "ResponseContentDisposition": 'attachment; filename="a.docx"',
+        },
+        ExpiresIn=300,
+    )
+
+
+def test_local_download_returns_the_file(tmp_path):
+    store = LocalAudioStore(tmp_path)
+    store.put("sessions/a/exports/b.docx", b"doc", "application/octet-stream")
+    assert store.download("sessions/a/exports/b.docx", "x.docx").read_bytes() == b"doc"
+    with pytest.raises(FileNotFoundError):
+        store.download("sessions/a/exports/missing.docx", "x.docx")

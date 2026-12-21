@@ -17,6 +17,8 @@ class AudioStore(Protocol):
 
     def read(self, key: str, limit: int) -> bytes: ...
 
+    def download(self, key: str, filename: str) -> Path | str: ...
+
 
 class LocalAudioStore:
     def __init__(self, root: Path) -> None:
@@ -45,6 +47,10 @@ class LocalAudioStore:
         if not path.is_file():
             raise FileNotFoundError
         return path
+
+    def download(self, key: str, filename: str) -> Path:
+        # The route sets the attachment filename for local files.
+        return self.playback(key)
 
 
 class S3AudioStore:
@@ -75,12 +81,21 @@ class S3AudioStore:
             body.close()
 
     def playback(self, key: str) -> str:
+        return self._presign({"Key": key})
+
+    def download(self, key: str, filename: str) -> str:
+        return self._presign(
+            {"Key": key, "ResponseContentDisposition": f'attachment; filename="{filename}"'}
+        )
+
+    def _presign(self, params: dict[str, str]) -> str:
         return self._client.generate_presigned_url(
             "get_object",
             Params={
                 "Bucket": self._bucket,
-                "Key": key,
+                "Key": params["Key"],
                 "ResponseCacheControl": "private, no-store",
+                **{k: v for k, v in params.items() if k != "Key"},
             },
             ExpiresIn=AUDIO_URL_TTL_SECONDS,
         )
