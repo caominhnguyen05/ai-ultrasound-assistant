@@ -61,6 +61,13 @@ class SessionSummary(BaseModel):
     updated_at: datetime
 
 
+class SessionPage(BaseModel):
+    items: list[SessionSummary]
+    total: int
+    page: int
+    limit: int
+
+
 class RejectedOut(BaseModel):
     field: str
     value: float | str | list[str] | None

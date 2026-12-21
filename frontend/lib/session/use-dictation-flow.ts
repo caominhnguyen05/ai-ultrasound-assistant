@@ -13,7 +13,7 @@ import type { Recorded } from "@/lib/recorder/use-recorder";
 import { UploadQueue, type QueueStatus } from "@/lib/recorder/upload-queue";
 
 export type RowState = "queued" | "uploading" | "retrying" | "upload_failed" | "done";
-export type UtteranceRow = { seq: number; state: RowState; utterance?: UtteranceOut };
+export type UtteranceRow = { seq: number; state: RowState; utterance?: UtteranceOut; errorMessage?: string };
 export type Stage = "idle" | "recognizing" | "updating";
 export type Blockers = {
   conflicts: FieldRef[];
@@ -139,10 +139,10 @@ export function useDictationFlow(initial: SessionDetail) {
 
   const getQueue = useCallback((): UploadQueue => {
     queueRef.current ??= new UploadQueue((item) => uploadUtterance(sessionId, item.seq, item.blob), {
-      onChange: (seq, status, result) => {
+      onChange: (seq, status, result, error) => {
         setRows((current) =>
           current.map((r) =>
-            r.seq === seq ? { seq, state: ROW_STATE[status], utterance: result ?? r.utterance } : r,
+            r.seq === seq ? { seq, state: ROW_STATE[status], utterance: result ?? r.utterance, errorMessage: error instanceof ApiError && error.fromServer ? error.message_vi : undefined } : r,
           ),
         );
         if (status === "done" && result && eligible(result)) {

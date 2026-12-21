@@ -1,5 +1,12 @@
 # Agent handoff
 
+## S5-UI1 paged history (2026-12-21, branch `s5-ui1-history-page`)
+
+- D87 approved as ASSUMED. The history page is home and uses a single-snapshot paged API ordered by creation time and ID. Search resets the page, ignores late responses, and keeps the query after deletion. The dialog stays open on retryable errors and guards duplicate confirmation. The upload queue stops on 4xx and shows the server's message.
+- The session list response changes from an array to a page object. Roll out the updated Render API before promoting the Vercel frontend. This slice has no migration. The app request logger omits search parameters and replaces Uvicorn's access log.
+- Backend `pytest -q --tb=short` passed 333 tests with disposable PostgreSQL; 24 real tests deselected. Ruff passed. Frontend `npm test -- --configLoader runner` passed 168 tests; lint, type checks and production build passed. OpenAPI and TypeScript schemas were regenerated.
+- Local headless Chrome smoke with 21 synthetic sessions, mock providers, PostgreSQL and local storage passed at 1280 and 390 px. It exercised home, search, page controls, a single 429 on the third recording, cancel/delete, and returning from the emptied last page. The smoke called finalize and edit through the local API and verified their resulting status in the browser. Production reopen, re-export and S3 deletion remain S5-QA1.
+
 ## S5-BE1 history list, delete and daily cap (2026-12-21, branch `s5-be1-history-api`)
 - [Plan](docs/plans/S5-BE1-history-api.md) approved with D86 (ASSUMED). Migration `0005_history`: `sessions.search_key` (backfilled in Python) and `usage_counters`. `GET /api/sessions?q=&limit=` now returns `status`, `utterance_count` and `updated_at`, and searches name or code ignoring case and accents. `DELETE /api/sessions/{id}` deletes the audio and export objects, then the rows (502 `delete_storage_failed` removes nothing). Uploads are refused with 429 `daily_cap_reached` once `DAILY_UTTERANCE_CAP` (default 200, per Vietnam day, whole deployment) is reached, before any provider call. `frontend/openapi.json` and `schema.d.ts` regenerated; no frontend code yet (S5-UI1).
 - Tests: backend `pytest -q` 331 passed (24 real-provider deselected) with local PostgreSQL; ruff clean. Frontend `vitest` 149, `eslint`, `tsc`, `next build` clean.

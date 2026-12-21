@@ -205,3 +205,17 @@ it("reuses a stored result on re-inclusion, extracting only when the basis lacks
   await waitFor(() => expect(runExtraction).toHaveBeenCalledTimes(1));
   toggle.mockRestore();
 });
+
+
+it("stores the daily cap message and clears it on retry", async () => {
+  const message = "Đã đạt giới hạn số lượt ghi âm trong ngày. Vui lòng thử lại vào ngày mai.";
+  uploadUtterance.mockRejectedValueOnce(new ApiError("daily_cap_reached", message, 429));
+  uploadUtterance.mockResolvedValueOnce(utt(1, { included: false }));
+  const { result } = renderHook(() => useDictationFlow(initial));
+  act(() => result.current.onRecorded(rec));
+  await waitFor(() => expect(result.current.rows[0]).toMatchObject({ state: "upload_failed", errorMessage: message }));
+  expect(uploadUtterance).toHaveBeenCalledTimes(1);
+  act(() => result.current.retryUpload(1));
+  await waitFor(() => expect(result.current.rows[0].state).toBe("done"));
+  expect(result.current.rows[0].errorMessage).toBeUndefined();
+});

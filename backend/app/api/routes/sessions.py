@@ -4,7 +4,7 @@ from typing import Annotated
 from fastapi import APIRouter, Query, Response
 
 from app.api.deps import AudioStoreDep, Db, RegistryDep
-from app.api.schemas import NewSessionRequest, SessionDetail, SessionSummary
+from app.api.schemas import NewSessionRequest, SessionDetail, SessionPage
 from app.core.errors import AppError
 from app.domain.report import SectionI
 from app.services.session_delete import delete_session
@@ -22,13 +22,14 @@ def create_session(body: NewSessionRequest, db: Db, registry: RegistryDep) -> Se
     return repo.load_detail(db, session_id)
 
 
-@router.get("/sessions", response_model=list[SessionSummary])
+@router.get("/sessions", response_model=SessionPage)
 def list_sessions(
     db: Db,
     q: Annotated[str | None, Query(max_length=200)] = None,
-    limit: Annotated[int, Query(ge=1, le=200)] = 100,
-) -> list[SessionSummary]:
-    return repo.list_sessions(db, q, limit)
+    page: Annotated[int, Query(ge=1)] = 1,
+    limit: Annotated[int, Query(ge=1, le=100)] = 20,
+) -> SessionPage:
+    return repo.list_sessions(db, q, page, limit)
 
 
 @router.get("/sessions/{session_id}", response_model=SessionDetail)

@@ -3,7 +3,7 @@ import uuid
 from datetime import UTC, date, datetime, timedelta, timezone
 from typing import Literal
 
-from sqlalchemy import func, select
+from sqlalchemy import func, select, true
 from sqlalchemy.orm import Session
 
 from app.api.schemas import (
@@ -11,6 +11,7 @@ from app.api.schemas import (
     RejectedOut,
     ReportOut,
     SessionDetail,
+    SessionPage,
     SessionSummary,
     UtteranceOut,
 )
@@ -186,23 +187,37 @@ def _status(report: ReportRow) -> Literal["draft", "exported", "edited_after_exp
     return "exported" if report.exported_version == report.version else "edited_after_export"
 
 
-def list_sessions(db: Session, q: str | None = None, limit: int = 100) -> list[SessionSummary]:
-    counts = (
-        select(UtteranceRow.session_id, func.count().label("n"))
-        .group_by(UtteranceRow.session_id)
-        .subquery()
-    )
-    query = (
-        select(SessionRow, ReportRow, func.coalesce(counts.c.n, 0))
+def list_sessions(db: Session, q: str | None, page: int, limit: int) -> SessionPage:
+    matching = (
+        select(SessionRow.id)
         .join(ReportRow, ReportRow.session_id == SessionRow.id)
-        .outerjoin(counts, counts.c.session_id == SessionRow.id)
         .where(SessionRow.deleted_at.is_(None))
     )
     term = search_term(q or "")
     if term:
-        query = query.where(SessionRow.search_key.like(f"%{_escape_like(term)}%", escape="\\"))
-    rows = db.execute(query.order_by(SessionRow.created_at.desc()).limit(limit)).all()
-    return [
+        matching = matching.where(
+            SessionRow.search_key.like(f"%{_escape_like(term)}%", escape="\\")
+        )
+    totals = select(func.count().label("total")).select_from(matching.subquery()).subquery()
+    # PostgreSQL accepts a signed bigint offset. Beyond that range the page is necessarily empty.
+    offset = min((page - 1) * limit, 2**63 - 1)
+    ids = (
+        matching.order_by(SessionRow.created_at.desc(), SessionRow.id.desc())
+        .offset(offset)
+        .limit(limit)
+        .subquery()
+    )
+    count = select(func.count()).where(UtteranceRow.session_id == SessionRow.id).scalar_subquery()
+    # Count and page use one database snapshot, including when the page contains no items.
+    rows = db.execute(
+        select(SessionRow, ReportRow, count, totals.c.total)
+        .select_from(totals)
+        .outerjoin(ids, true())
+        .outerjoin(SessionRow, SessionRow.id == ids.c.id)
+        .outerjoin(ReportRow, ReportRow.session_id == SessionRow.id)
+        .order_by(SessionRow.created_at.desc(), SessionRow.id.desc())
+    ).all()
+    items = [
         SessionSummary(
             id=s.id,
             created_at=s.created_at,
@@ -213,8 +228,10 @@ def list_sessions(db: Session, q: str | None = None, limit: int = 100) -> list[S
             utterance_count=n,
             updated_at=r.updated_at,
         )
-        for s, r, n in rows
+        for s, r, n, _ in rows
+        if s is not None
     ]
+    return SessionPage(items=items, total=rows[0].total, page=page, limit=limit)
 
 
 def lock_report(

@@ -87,3 +87,28 @@ it("retry(seq) re-uploads a failed item with the same seq", async () => {
   expect(log.at(-1)).toEqual([5, "done"]);
   expect(upload.mock.calls.at(-1)?.[0].seq).toBe(5);
 });
+
+
+it.each([400, 404, 413, 415, 422, 429])("does not retry client status %i and keeps the queue moving", async (status) => {
+  const upload = vi.fn(async (i: { seq: number }) => {
+    if (i.seq === 1) throw new ApiError("refused", "Máy chủ từ chối.", status);
+    return ok(i.seq);
+  });
+  const { queue, log, delays, idle } = setup(upload);
+  queue.enqueue(item(1));
+  queue.enqueue(item(2));
+  await idle();
+  expect(upload.mock.calls.map(([entry]) => entry.seq)).toEqual([1, 2]);
+  expect(log).toContainEqual([1, "failed"]);
+  expect(log.at(-1)).toEqual([2, "done"]);
+  expect(delays).toEqual([]);
+});
+
+it("retries server errors with the existing delays", async () => {
+  const upload = vi.fn().mockRejectedValue(new ApiError("server_error", "Lỗi máy chủ.", 500));
+  const { queue, delays, idle } = setup(upload);
+  queue.enqueue(item(1));
+  await idle();
+  expect(upload).toHaveBeenCalledTimes(4);
+  expect(delays).toEqual([1000, 2000, 4000]);
+});

@@ -2,6 +2,7 @@ import type { components } from "./schema";
 
 export type NewSessionRequest = components["schemas"]["NewSessionRequest"];
 export type SessionDetail = components["schemas"]["SessionDetail"];
+export type SessionPage = components["schemas"]["SessionPage"];
 export type SessionSummary = components["schemas"]["SessionSummary"];
 export type UtteranceOut = components["schemas"]["UtteranceOut"];
 export type ReportOut = components["schemas"]["ReportOut"];

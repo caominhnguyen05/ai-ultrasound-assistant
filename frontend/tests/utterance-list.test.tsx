@@ -147,3 +147,12 @@ it("opens a collapsed transcript and keeps the selected quote in view after a ne
   expect(box.scrollTop).toBe(150);
   expect(highlight).toHaveFocus();
 });
+
+it("shows the cap message on a failed row with a manual retry", () => {
+  const errorMessage = "Đã đạt giới hạn số lượt ghi âm trong ngày. Vui lòng thử lại vào ngày mai.";
+  const retry = vi.fn();
+  render(<UtteranceList {...props} rows={[{ seq: 4, state: "upload_failed", errorMessage }]} onRetryUpload={retry} />);
+  expect(screen.getByText(errorMessage)).toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", { name: "Thử lại" }));
+  expect(retry).toHaveBeenCalledExactlyOnceWith(4);
+});

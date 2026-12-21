@@ -11,7 +11,7 @@ beforeEach(() => pathname.mockReturnValue("/"));
 
 it("links the exact title to the home page", () => {
   render(<AppHeader />);
-  expect(screen.getByRole("link", { name: "Trợ lý báo cáo siêu âm tim" })).toHaveAttribute("href", "/");
+  expect(screen.getByRole("link", { name: "Trợ lý báo cáo siêu âm tim" })).toHaveAttribute("href", "/sessions");
 });
 
 it("marks the app as synthetic-data only", () => {
@@ -19,12 +19,18 @@ it("marks the app as synthetic-data only", () => {
   expect(screen.getByText("Dữ liệu giả lập")).toBeInTheDocument();
 });
 
-it("offers a new session from every page but the new-session page", () => {
+it("offers a new session from a workspace, and hides the duplicate on both session pages", () => {
+  pathname.mockReturnValue("/sessions/abc");
   const { unmount } = render(<AppHeader />);
   expect(screen.getByRole("link", { name: "Phiên mới" })).toHaveAttribute("href", "/sessions/new");
   unmount();
   pathname.mockReturnValue("/sessions/new");
+  const next = render(<AppHeader />);
+  expect(screen.queryByRole("link", { name: "Phiên mới" })).not.toBeInTheDocument();
+  next.unmount();
+  pathname.mockReturnValue("/sessions");
   render(<AppHeader />);
+  expect(screen.getByRole("link", { name: "Lịch sử" })).toHaveAttribute("aria-current", "page");
   expect(screen.queryByRole("link", { name: "Phiên mới" })).not.toBeInTheDocument();
 });
 
