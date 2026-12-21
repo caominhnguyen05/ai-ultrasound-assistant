@@ -464,6 +464,52 @@
           }
         }
       }
+    },
+    "/api/sessions/{session_id}/exports/{export_id}": {
+      "get": {
+        "summary": "Download Export",
+        "operationId": "download_export_api_sessions__session_id__exports__export_id__get",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Session Id"
+            }
+          },
+          {
+            "name": "export_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Export Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "DOCX from local storage"
+          },
+          "307": {
+            "description": "S3 URL"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -1062,6 +1108,17 @@
             },
             "type": "array",
             "title": "Utterance Basis"
+          },
+          "exported_version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Exported Version"
           }
         },
         "type": "object",
@@ -1287,6 +1344,13 @@
             },
             "type": "array",
             "title": "Rejected"
+          },
+          "exports": {
+            "items": {
+              "$ref": "#/components/schemas/ExportOut"
+            },
+            "type": "array",
+            "title": "Exports"
           }
         },
         "type": "object",

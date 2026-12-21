@@ -246,3 +246,58 @@ def test_unknown_session_is_not_found(case):
         json={"expected_version": 1, "blank_fields_acknowledged": True},
     )
     assert (r.status_code, r.json()["code"]) == (404, "session_not_found")
+
+
+def download(case, export_id, session_url=None):
+    c, _, url, _ = case
+    return c.get((session_url or url) + "/exports/" + export_id)
+
+
+def test_download_returns_the_stored_file(case):
+    _, _, _, root = case
+    version = ready(case)
+    export = finalize(case, version).json()["export"]
+    r = download(case, export["id"])
+    assert r.status_code == 200
+    assert r.content == (root / export_rows(case)[0].file_key).read_bytes()
+    assert r.headers["content-disposition"] == f'attachment; filename="{export["filename"]}"'
+    assert export["filename"].endswith(f"_v{version}.docx")
+    assert r.headers["cache-control"] == "private, no-store"
+
+
+def test_edit_after_export_keeps_old_export(case):
+    c, _, url, _ = case
+    version = ready(case)
+    first = finalize(case, version).json()["export"]
+    before = download(case, first["id"]).content
+    edited = patch(
+        case, version, EF, {"op": "patient", "field": "patient_name", "value": "Synthetic B"}
+    )
+    detail = c.get(url).json()
+    assert detail["report"]["exported_version"] == version < edited["version"]
+    second = finalize(case, edited["version"]).json()["export"]
+    assert second["id"] != first["id"]
+    assert download(case, first["id"]).content == before
+    rows = {str(r.id): r for r in export_rows(case)}
+    assert rows[first["id"]].snapshot["fields"]["lvef"]["value"] == 62
+    assert rows[first["id"]].snapshot["section_i"]["patient_name"] == "Synthetic"
+    assert rows[second["id"]].snapshot["fields"]["lvef"]["value"] == 60
+    listed = c.get(url).json()["exports"]
+    assert [e["id"] for e in listed] == [second["id"], first["id"]]
+    assert c.get(url).json()["report"]["exported_version"] == edited["version"]
+
+
+def test_export_of_other_session_is_not_found(case):
+    c, *_ = case
+    export = finalize(case, ready(case)).json()["export"]
+    other = "/api/sessions/" + c.post("/api/sessions", json=BODY).json()["id"]
+    for r in (download(case, export["id"], other), download(case, str(uuid.uuid4()))):
+        assert (r.status_code, r.json()["code"]) == (404, "export_not_found")
+
+
+def test_missing_stored_file_is_not_found(case):
+    _, _, _, root = case
+    export = finalize(case, ready(case)).json()["export"]
+    (root / export_rows(case)[0].file_key).unlink()
+    r = download(case, export["id"])
+    assert (r.status_code, r.json()["code"]) == (404, "export_not_found")

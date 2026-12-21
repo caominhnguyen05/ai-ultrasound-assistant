@@ -6,12 +6,11 @@ import uuid
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.api.schemas import ExportOut, FinalizeRequest
+from app.api.schemas import FinalizeRequest
 from app.core.errors import AppError
 from app.domain.fields import Registry
 from app.domain.report import ReportState
 from app.export.docx_renderer import ExportError, render_docx
-from app.export.filename import export_filename
 from app.storage import repositories as repo
 from app.storage.audio_store import AudioStore
 from app.storage.models import ExportRow, ReportRow, UtteranceRow
@@ -19,16 +18,6 @@ from app.storage.models import ExportRow, ReportRow, UtteranceRow
 logger = logging.getLogger("app.finalize")
 
 DOCX_MIME = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-
-
-def export_out(row: ExportRow) -> ExportOut:
-    snapshot = ReportState.model_validate(row.snapshot)
-    return ExportOut(
-        id=row.id,
-        version=row.version,
-        created_at=row.created_at,
-        filename=export_filename(snapshot, row.version),
-    )
 
 
 def export_key(session_id: uuid.UUID, export_id: uuid.UUID) -> str:

@@ -38,6 +38,7 @@ class ReportOut(BaseModel):
     version: int
     state: ReportState
     utterance_basis: list[uuid.UUID]
+    exported_version: int | None = None
 
 
 class SessionDetail(BaseModel):
@@ -46,6 +47,7 @@ class SessionDetail(BaseModel):
     utterances: list[UtteranceOut]
     report: ReportOut
     rejected: list["RejectedOut"]
+    exports: list["ExportOut"] = Field(default_factory=list)
 
 
 class SessionSummary(BaseModel):

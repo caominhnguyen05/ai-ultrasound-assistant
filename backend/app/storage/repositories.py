@@ -5,12 +5,20 @@ from datetime import UTC, date, datetime, timedelta, timezone
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.api.schemas import RejectedOut, ReportOut, SessionDetail, SessionSummary, UtteranceOut
+from app.api.schemas import (
+    ExportOut,
+    RejectedOut,
+    ReportOut,
+    SessionDetail,
+    SessionSummary,
+    UtteranceOut,
+)
 from app.core.errors import AppError
 from app.domain.fields import Registry
 from app.domain.report import ReportState, SectionI, new_report_state
 from app.domain.utterance_result import result_from_json
-from app.storage.models import ReportRow, SessionRow, UtteranceRow
+from app.export.filename import export_filename
+from app.storage.models import ExportRow, ReportRow, SessionRow, UtteranceRow
 
 VN_TZ = timezone(timedelta(hours=7))
 
@@ -80,6 +88,7 @@ def report_out(row: ReportRow) -> ReportOut:
         version=row.version,
         state=ReportState.model_validate(row.state),
         utterance_basis=list(row.utterance_basis or []),
+        exported_version=row.exported_version,
     )
 
 
@@ -103,6 +112,27 @@ def load_detail(db: Session, session_id: uuid.UUID) -> SessionDetail:
         utterances=[utterance_out(u) for u in utterances],
         report=report_out(report),
         rejected=stored_rejections(db, session_id),
+        exports=[export_out(e) for e in list_exports(db, session_id)],
+    )
+
+
+def list_exports(db: Session, session_id: uuid.UUID) -> list[ExportRow]:
+    return list(
+        db.scalars(
+            select(ExportRow)
+            .where(ExportRow.session_id == session_id)
+            .order_by(ExportRow.created_at.desc(), ExportRow.version.desc())
+        ).all()
+    )
+
+
+def export_out(row: ExportRow) -> ExportOut:
+    snapshot = ReportState.model_validate(row.snapshot)
+    return ExportOut(
+        id=row.id,
+        version=row.version,
+        created_at=row.created_at,
+        filename=export_filename(snapshot, row.version),
     )
 
 
