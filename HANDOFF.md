@@ -1,5 +1,10 @@
 # Agent handoff
 
+## App header and page frame (2026-12-21, branch `ui/page-shell`)
+- D85 (ASSUMED): `components/layout/page-container.tsx` is shared by the header, the home page, `/sessions/new` and the session workspace. Before this change the header used 1024 px and the workspace 1280 px, so their left edges differed by about 130 px. The header now has a brand mark and title linking home, a "Dữ liệu giả lập" badge (restoring the S0-UI1 synthetic-data marker) and "Phiên mới". `NewSessionLink` reads `usePathname()` inside `<Suspense>`, as Next requires for prerendering.
+- Tests: `vitest` 148 passed, plus eslint, `tsc` and `next build`. Checked in Chrome at 1536, 1024, 640 and 380 px: edges line up, and the title, badge and button fit.
+- Left for S5-UI1: the home page still repeats the title and the "Phiên mới" button until it becomes the history page.
+
 ## S4-UI1 finalize dialog and exports menu (2026-12-21, branch `s4-finalize-ui`)
 
 - [Plan](docs/plans/S4-UI1-finalize-dialog.md) approved with D84 (ASSUMED). The session header shows the status badge, the "Các bản đã xuất" menu and "Hoàn tất & tải DOCX". The dialog lists blockers, non-blocking warnings and blank fields by section (each a link to the field), requires the blank acknowledgement, calls `POST /finalize` and starts the download. shadcn `dialog` and `dropdown-menu` were added with the CLI (unedited).

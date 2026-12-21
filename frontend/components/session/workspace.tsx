@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 
 import { ExportsMenu } from "@/components/exports/exports-menu";
 import { FinalizeDialog } from "@/components/finalize/finalize-dialog";
+import { PageContainer } from "@/components/layout/page-container";
 import { ReportPanel } from "@/components/report-form/report-panel";
 import { RecorderPanel } from "@/components/recorder/recorder-panel";
 import { UtteranceList, type PlaybackSelection } from "@/components/utterances/utterance-list";
@@ -61,22 +62,22 @@ function SessionWorkspace({ sessionId }: { sessionId: string }) {
 
   if (load.kind === "loading") {
     return (
-      <div className="mx-auto w-full max-w-7xl px-4 py-6">
+      <PageContainer className="py-6">
         <Skeleton className="h-10 w-72" />
         <Skeleton className="mt-6 h-64 w-full" />
-      </div>
+      </PageContainer>
     );
   }
   if (load.kind === "error") {
     return (
-      <div className="mx-auto w-full max-w-7xl px-4 py-6">
+      <PageContainer className="py-6">
         <Alert variant="destructive">
           <AlertDescription>{load.message}</AlertDescription>
         </Alert>
         <Button className="mt-4" variant="outline" onClick={reload}>
           Thử lại
         </Button>
-      </div>
+      </PageContainer>
     );
   }
 
@@ -99,7 +100,7 @@ function ReadyWorkspace({ session }: { session: SessionDetail }) {
   }
   const status = sessionStatus(flow.report);
   return (
-    <div className="mx-auto flex w-full max-w-7xl flex-col gap-4 px-4 py-6">
+    <PageContainer className="flex flex-col gap-4 py-6">
       <header className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
         <div className="flex flex-wrap items-baseline gap-x-6 gap-y-1">
           <h1 className="text-xl font-semibold">{section_i.patient_name}</h1>
@@ -141,6 +142,6 @@ function ReadyWorkspace({ session }: { session: SessionDetail }) {
           />
         </Card>
       </div>
-    </div>
+    </PageContainer>
   );
 }
