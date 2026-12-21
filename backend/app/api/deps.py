@@ -1,12 +1,14 @@
 from collections.abc import Iterator
-from typing import Annotated
+from typing import Annotated, Any
 
 from fastapi import Depends, Request
 from sqlalchemy.orm import Session, sessionmaker
 
 from app.ai.asr.base import ASRProvider
 from app.ai.extract.base import Extractor
+from app.auth.verifier import TokenError, TokenVerifier
 from app.core.config import Settings
+from app.core.errors import AppError
 from app.domain.fields import Registry
 from app.storage.audio_store import AudioStore
 
@@ -51,3 +53,28 @@ def get_session_factory(request: Request) -> sessionmaker[Session]:
 
 ExtractorDep = Annotated[Extractor, Depends(get_extractor)]
 FactoryDep = Annotated[sessionmaker[Session], Depends(get_session_factory)]
+
+
+def get_verifier(request: Request) -> TokenVerifier:
+    return request.app.state.verifier
+
+
+def current_user(
+    request: Request, verifier: Annotated[TokenVerifier, Depends(get_verifier)]
+) -> dict[str, Any]:
+    """Requires `Authorization: Bearer <valid access token>` (D88). Returns the token's claims;
+    nothing about the user is stored or logged."""
+    if not verifier.requires_token:
+        return {}
+    scheme, _, token = request.headers.get("authorization", "").partition(" ")
+    token = token.strip()
+    if scheme.lower() != "bearer" or not token:
+        raise _unauthenticated()
+    try:
+        return verifier.verify(token)
+    except TokenError:
+        raise _unauthenticated() from None
+
+
+def _unauthenticated() -> AppError:
+    return AppError("unauthenticated", "Cần đăng nhập.", 401, {"WWW-Authenticate": "Bearer"})

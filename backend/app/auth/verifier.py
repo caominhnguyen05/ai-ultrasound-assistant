@@ -13,11 +13,15 @@ class TokenError(Exception):
 
 
 class TokenVerifier(Protocol):
+    requires_token: bool
+
     def verify(self, token: str) -> dict[str, Any]: ...
 
 
 class DisabledVerifier:
     """Accepts every request. Tests and local development only (AUTH_PROVIDER=disabled)."""
+
+    requires_token = False
 
     def verify(self, token: str) -> dict[str, Any]:
         return {}
@@ -25,6 +29,8 @@ class DisabledVerifier:
 
 class Auth0Verifier:
     """Validates RS256 access tokens issued by one Auth0 tenant for one API audience."""
+
+    requires_token = True
 
     def __init__(
         self,
