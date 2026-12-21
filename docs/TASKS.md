@@ -78,7 +78,7 @@ Status: `NOT STARTED` | `IN PROGRESS` | `BLOCKED` | `DONE`. Mark `DONE` only aft
 |---|---|---|---|
 | S4-BE1 | BE | Placeholder template + renderer | DONE on `s4-docx-template-renderer`. All 272 backend tests passed with disposable PostgreSQL, including 36 DOCX golden tests. |
 | S4-BE2 | BE | Finalize endpoint + exports | DONE on `s4-finalize-exports`. 303 backend tests passed with local PostgreSQL (18 finalize/export API tests); frontend tsc, eslint and 111 vitest tests passed. |
-| S4-UI1 | UI | Finalize dialog + exports menu | NOT STARTED |
+| S4-UI1 | UI | Finalize dialog + exports menu | DONE on `s4-finalize-ui`. Frontend vitest 141 passed (22 files); lint, tsc and build clean. Manual Chrome check against a local backend: blanks listed, finalize downloads the DOCX, edit shows "Đã sửa sau khi xuất", second finalize lists two exports with "Bản cũ". |
 | S4-QA1 | QA | DOCX layout check in Word | NOT STARTED |
 
 ## S5 — Session history

@@ -1,5 +1,12 @@
 # Agent handoff
 
+## S4-UI1 finalize dialog and exports menu (2026-12-21, branch `s4-finalize-ui`)
+
+- [Plan](docs/plans/S4-UI1-finalize-dialog.md) approved with D84 (ASSUMED). The session header shows the status badge, the "Các bản đã xuất" menu and "Hoàn tất & tải DOCX". The dialog lists blockers, non-blocking warnings and blank fields by section (each a link to the field), requires the blank acknowledgement, calls `POST /finalize` and starts the download. shadcn `dialog` and `dropdown-menu` were added with the CLI (unedited).
+- `useDictationFlow` exposes `blockers` (conflicts, stale, processing, failed, saving; replaces `blocked`), `exports` and `finalize()`; a 409 refreshes the session.
+- Tests: frontend `vitest` 141 passed, `eslint`, `next typegen && tsc`, `next build` clean. Manual Chrome check on a local backend (mock providers, local storage) passed: first finalize -> "Đã xuất"; EF edit -> "Đã sửa sau khi xuất", v2 "Bản cũ"; second finalize -> v3 + v2 "Bản cũ".
+- Known limits: the client blocker list is guidance only; the server re-checks. Next: S4-QA1 (finalize on production, check the DOCX layout in Word).
+
 ## S4-BE2 finalize and exports (2026-12-21, branch `s4-finalize-exports`)
 
 - [Plan](docs/plans/S4-BE2-finalize-exports.md) approved with D83 (ASSUMED). Migration `0004_exports`; `POST /api/sessions/{id}/finalize` checks SPEC §6 in order inside one transaction, stores the snapshot, renders and uploads the DOCX, then sets `exported_version`. A render or upload failure leaves no row. A repeat finalize of an exported version returns the same export.
