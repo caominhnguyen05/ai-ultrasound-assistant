@@ -10,7 +10,7 @@
 
 ## S3 doctor corrections (2026-12-20, local branch `s3-doctor-corrections`)
 
-- Review of S3 against the plan (2026-12-21; the user approved the plan): code matches the plan, no Critical finding. Fixed: `PATCH /report` had no size limits (a 2 MB note and 20,000 conclusions were accepted); now 2000 characters per text, detail and list item, 100 list items, with tests and matching `maxLength` in the editor. Not fixed, minor: a default `method` value is labelled "Giá trị nhập tay" in the conflict box; an upload stuck in `pending` after a server crash cannot be retried (409); out-of-range numbers (EF -5, 1e300) are saved with only the `range` warning, to be decided for S4 finalize. S3-QA1 on production still open.
+- Review of S3 against the plan (2026-12-21; the user approved the plan): code matches the plan, no Critical finding. Fixed: `PATCH /report` had no size limits (a 2 MB note and 20,000 conclusions were accepted); now 2000 characters per text, detail and list item, 100 list items, with tests and matching `maxLength` in the editor. Not fixed, minor: a default `method` value is labelled "Giá trị nhập tay" in the conflict box; an upload stuck in `pending` after a server crash cannot be retried (409); out-of-range numbers (EF -5, 1e300) are saved with only the `range` warning, to be decided for S4 finalize. S3-QA1 on production: done 2026-12-21 (session QA-S3-001, scenarios A-E passed; see below).
 
 - The report header now keeps the I–VI navigation in view while scrolling and highlights the current section. Anchor jumps account for the header height when the links wrap. Frontend verification passed with 110 tests, lint, build and browser checks at 390, 1024 and 1280 px.
 - Integrated S2b through `2a15e0d`. [S3 implementation](docs/plans/S3-doctor-corrections.md) covers all four development tasks. D24 and D76–D78 govern exclusion, protected blanks, inline review and one-tab editing.
@@ -311,3 +311,13 @@ D70 (clinical validation, unresolved for MVP), D71 (default OpenRouter model, ch
 - Decisions and approval status:
 - Remaining blockers / next task:
 - Evaluation results, model ids and dates (if applicable):
+
+## S3-QA1 result (production, 2026-12-21)
+Session QA-S3-001 (synthetic). UI edits in Chrome; audio uploaded by curl (Chrome cannot grant the microphone).
+- A manual edit EF 62 -> 60: "Đang lưu" then "Đã lưu", badge "Nhập tay", "Nghe lượt #1" kept. PASS.
+- B clear EF, then an unrelated clip: EF stays empty, no conflict. PASS.
+- C EF 30 dictation vs manual 60: conflict shown; "Giữ giá trị nhập tay" kept 60. HR clip made no new EF conflict. A second EF 52 clip made a new conflict; "Dùng giá trị từ lời đọc" set 52. PASS (badge still reads "Nhập tay" after resolve, by design of resolve).
+- D Section I (referring doctor, patient name) and the LA note persisted after reload (the note is stored in `notes.la_note`). PASS.
+- E Exclude utterance #4: HR, modalities and quality emptied, manual values and the audio list unchanged; restore brought them back. PASS.
+- F size cap: checked earlier on production (2001 characters gives `validation_error`).
+- Observed, not S3 bugs: Whisper heard "Ao" as "AU" so Ao is `uncertain`; "chất lượng hình ảnh hát chế" was still mapped to "Hạn chế".
