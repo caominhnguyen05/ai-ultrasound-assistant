@@ -28,7 +28,7 @@ class Settings(BaseSettings):
     groq_asr_model: str = "whisper-large-v3"
     llm_provider: Literal["openrouter", "mock"] = "mock"
     openrouter_api_key: str | None = None
-    openrouter_model: str = "openai/gpt-4.1-mini"
+    openrouter_model: str = "openai/gpt-5.4-mini"
     audio_store: Literal["local", "s3"] = "local"
     audio_local_dir: str = ".local_storage/audio"
     aws_region: str | None = None
