@@ -18,6 +18,23 @@
 - Tests: `vitest` 148 passed, plus eslint, `tsc` and `next build`. Checked in Chrome at 1536, 1024, 640 and 380 px: edges line up, and the title, badge and button fit.
 - Left for S5-UI1: the home page still repeats the title and the "Phiên mới" button until it becomes the history page.
 
+## S4-QA1 result (production, 2026-12-21)
+Session QA-S4-001 (synthetic). Section I was entered in the UI. The nine full-01 clips were uploaded by curl, because Chrome cannot grant the microphone. Extraction then ran from "Thử lại" in the UI.
+- **Extraction:** all 22 expected full-01 fields were filled with the expected values; `method` was filled by default. HR and Ao were marked `uncertain` (`binding_unverified`).
+- **Finalize:** the dialog showed 4 non-blocking warnings (HR and Ao, each "Chưa chắc thuộc chỉ số này" and "Cần xác nhận"). No field was blank, so no acknowledgement was needed. Confirming set the status to "Đã xuất" and showed the exports menu.
+- **Export:** v2, `phieu-sieu-am-tim_QA-S4-001_20261221_v2.docx`. `GET /exports/{id}` returned 307 to S3, then 200 with `Content-Disposition: attachment` and that filename.
+- **Word comparison:** the export and `docs/templates/ultrasound_report_template.docx` were both exported to PDF with Word (2 pages each). The layout is identical apart from filled values: title, header table, section headings and order, all tables and their column widths, checkbox labels, units, footer, and the page 2 note.
+  - The filled values ticked the right boxes (☒) and replaced the dots.
+  - Facility, report ID, the Section III note column and the signature names keep their dots (D82).
+  - Text reflows only where values are longer or shorter: the address wraps to two lines, and the Section IV rows shrink, so the whole signature table now fits on page 1.
+  - **Structural check of the DOCX files:** every part other than `word/document.xml` (styles, fonts, numbering, theme, footer, settings) is byte-identical to the template. `document.xml` is identical once text runs are ignored: the same 7 tables, 30 rows and 106 paragraphs, with the same page size, margins, grids, cell widths, fonts, sizes, colours and shading. Only the text and the `xml:space="preserve"` attribute on text runs differ.
+  - **PASS.**
+- **Finding, not fixed:** the template puts the pericardium detail after "☐ Có:". When "Không ghi nhận bất thường" is ticked and a detail was dictated, the line reads "☐ Có: không tràn dịch", as if the detail belonged to the unticked option. This needs a decision on where to print the detail.
+- **Observed, not S4 bugs:**
+  - ASR misspellings were carried into the report and the DOCX: "dối loạn" (rối loạn), "Hở văn 2 là" (van 2 lá), "sơ âm" (siêu âm), "chàn dịch" (tràn dịch). A doctor would correct these before finalizing.
+  - The AV velocity prints "1.4" with a decimal point, as D82 specifies; Vietnamese writing uses "1,4".
+  - Clips uploaded outside the UI need "Thử lại" before the report reflects them.
+
 ## S4-UI1 finalize dialog and exports menu (2026-12-21, branch `s4-finalize-ui`)
 
 - [Plan](docs/plans/S4-UI1-finalize-dialog.md) approved with D84 (ASSUMED). The session header shows the status badge, the "Các bản đã xuất" menu and "Hoàn tất & tải DOCX". The dialog lists blockers, non-blocking warnings and blank fields by section (each a link to the field), requires the blank acknowledgement, calls `POST /finalize` and starts the download. shadcn `dialog` and `dropdown-menu` were added with the CLI (unedited).
