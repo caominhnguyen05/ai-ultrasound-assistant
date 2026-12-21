@@ -2,8 +2,12 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import { ApiError, getSession, retryAsr, runExtraction, setInclusion, uploadUtterance } from "@/lib/api/client";
-import type { RejectedOut, ReportOut, SessionDetail, UtteranceOut } from "@/lib/api/types";
+import {
+  ApiError, finalizeReport, getSession, retryAsr, runExtraction, setInclusion, uploadUtterance,
+} from "@/lib/api/client";
+import type { ExportOut, RejectedOut, ReportOut, SessionDetail, UtteranceOut } from "@/lib/api/types";
+import { conflictFields, type FieldRef } from "./finalize";
+import { fieldLabel } from "./labels";
 import { useReportEdits } from "./use-report-edits";
 import type { Recorded } from "@/lib/recorder/use-recorder";
 import { UploadQueue, type QueueStatus } from "@/lib/recorder/upload-queue";
@@ -11,6 +15,16 @@ import { UploadQueue, type QueueStatus } from "@/lib/recorder/upload-queue";
 export type RowState = "queued" | "uploading" | "retrying" | "upload_failed" | "done";
 export type UtteranceRow = { seq: number; state: RowState; utterance?: UtteranceOut };
 export type Stage = "idle" | "recognizing" | "updating";
+export type Blockers = {
+  conflicts: FieldRef[];
+  stale: boolean;
+  processing: boolean;
+  failed: boolean;
+  /** A save request is in flight. */
+  saving: boolean;
+  /** Drafts not saved: still being typed, invalid, or their save failed. */
+  unsaved: FieldRef[];
+};
 
 const ROW_STATE: Record<QueueStatus, RowState> = {
   queued: "queued",
@@ -37,6 +51,7 @@ export function useDictationFlow(initial: SessionDetail) {
   );
   const [report, setReport] = useState<ReportOut>(initial.report);
   const [rejected, setRejected] = useState<RejectedOut[]>(initial.rejected ?? []);
+  const [exports, setExports] = useState<ExportOut[]>(initial.exports ?? []);
   const [pending, setPending] = useState(0);
   const [failed, setReportStale] = useState(false);
   const latest = useRef(initial.report);
@@ -57,6 +72,7 @@ export function useDictationFlow(initial: SessionDetail) {
   const sync = useCallback((detail: SessionDetail) => {
     if (detail.id !== sessionId || !accept(detail.report)) return;
     setRejected(detail.rejected ?? []);
+    setExports(detail.exports ?? []);
     setRows((current) => current.map((r) => {
       const next = detail.utterances.find((u) => u.id === r.utterance?.id);
       return next && !(next.asr_status === "pending" && r.utterance?.asr_status === "done")
@@ -187,12 +203,37 @@ export function useDictationFlow(initial: SessionDetail) {
   const stage: Stage = uploading ? "recognizing" : pending > 0 ? "updating" : "idle";
 
   const reportStale = failed || (stage === "idle" && incomplete(rows, report));
-  const blocked = reportStale || stage !== "idle" || edits.unsaved || Boolean(action)
-    || rows.some((r) => !r.utterance || (r.utterance.included && r.utterance.asr_status !== "done"))
-    || Object.values(report.state.fields).some((field) => field.conflict?.length);
+  const included = rows.flatMap((r) => (r.utterance?.included ? [r.utterance] : []));
+  const blockers: Blockers = {
+    conflicts: conflictFields(report),
+    stale: reportStale,
+    processing: stage !== "idle" || included.some((u) => u.asr_status === "pending"),
+    failed: rows.some((r) => r.state === "upload_failed") || included.some((u) => u.asr_status === "failed"),
+    saving: Object.values(edits.drafts).some((d) => d.phase === "saving") || Boolean(action),
+    unsaved: Object.entries(edits.drafts).flatMap(([key, d]) =>
+      d.phase === "saving" ? [] : [{ key, label: fieldLabel(key) }]),
+  };
+
+  // Server checks decide (SPEC §6); a 409 means the client view was out of date.
+  async function finalize(acknowledged: boolean): Promise<ExportOut> {
+    try {
+      const result = await finalizeReport(sessionId, {
+        expected_version: latest.current.version, blank_fields_acknowledged: acknowledged,
+      });
+      accept(result.report);
+      setExports((current) => current.some((e) => e.id === result.export.id)
+        ? current : [result.export, ...current]);
+      return result.export;
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 409) {
+        try { await refresh(); } catch { /* The dialog shows the original error. */ }
+      }
+      throw error;
+    }
+  }
 
   return {
-    edits, blocked, action, actionError, changeInclusion, retryRecognition,
+    edits, blockers, exports, finalize, action, actionError, changeInclusion, retryRecognition,
     rows,
     report,
     rejected,

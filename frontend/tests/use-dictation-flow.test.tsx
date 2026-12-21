@@ -167,7 +167,7 @@ it("rejected values load from the session detail", () => {
 it("blocks on failed ASR or an extra basis entry", () => {
   const failed = { ...initial, utterances: [utt(1, { asr_status: "failed", asr_text: null })] } as SessionDetail;
   const { result } = renderHook(() => useDictationFlow(failed));
-  expect(result.current.blocked).toBe(true);
+  expect(result.current.blockers.failed).toBe(true);
   const extra = { ...initial, report: { ...initial.report, utterance_basis: ["u1"] } };
   const mismatch = renderHook(() => useDictationFlow(extra));
   expect(mismatch.result.current.reportStale).toBe(true);

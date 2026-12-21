@@ -161,6 +161,10 @@ function RejectedNotice({
   );
 }
 
+// Target of the finalize dialog's field links: below the pinned report header, visibly focused.
+const ANCHOR = "scroll-mt-[var(--report-scroll-offset,4rem)] rounded-md outline-none "
+  + "focus-visible:ring-2 focus-visible:ring-ring/50 focus:ring-2 focus:ring-ring/50";
+
 function displayValue(key: string, field: FieldValue) {
   return formatFieldValue(field, fieldMeta(key));
 }
@@ -269,7 +273,8 @@ export function ReportPanel({
     return (
       <dl className="divide-y">
         {entries.map(({ key, label }) => (
-          <div key={key} className="grid min-w-0 grid-cols-1 gap-1 py-2 first:pt-0">
+          <div key={key} id={`field-${key}`} tabIndex={-1}
+            className={`grid min-w-0 grid-cols-1 gap-1 py-2 first:pt-0 ${ANCHOR}`}>
             <dt className="text-sm font-medium">{label}</dt>
             <dd className="whitespace-pre-wrap wrap-anywhere">{editor(key)}</dd>
             <dd>{details(key, label, current(key))}</dd>
@@ -343,7 +348,7 @@ export function ReportPanel({
                 </TableHeader>
                 <TableBody>
                   {measurements.map(({ key, label, short }) => (
-                    <TableRow key={key}>
+                    <TableRow key={key} id={`field-${key}`} tabIndex={-1} className={ANCHOR}>
                       <TableCell className="align-top whitespace-normal wrap-anywhere">
                         {short && <span className="block font-semibold">{short}</span>}
                         <span className={short ? "text-muted-foreground" : "font-medium"}>{label}</span>

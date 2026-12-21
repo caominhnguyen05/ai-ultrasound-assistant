@@ -13,3 +13,6 @@ export type RejectReason = components["schemas"]["RejectReason"];
 export type ReportPatch = components["schemas"]["ReportPatch"];
 export type ReportChange = ReportPatch["changes"][number];
 export type InclusionRequest = components["schemas"]["InclusionRequest"];
+export type FinalizeRequest = components["schemas"]["FinalizeRequest"];
+export type FinalizeResponse = components["schemas"]["FinalizeResponse"];
+export type ExportOut = components["schemas"]["ExportOut"];

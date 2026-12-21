@@ -75,3 +75,27 @@ it("uploadUtterance sends FormData and no manual Content-Type", async () => {
   expect(init.body.get("audio")).toBeInstanceOf(Blob);
   expect(init.headers?.["Content-Type"]).toBeUndefined();
 });
+
+it("finalizeReport posts the request and maps a 409 to ApiError", async () => {
+  const { finalizeReport } = await import("@/lib/api/client");
+  const fetchMock = vi.fn()
+    .mockResolvedValueOnce(json({ export: { id: "e1" }, report: { version: 3 } }))
+    .mockResolvedValueOnce(json({ code: "stale_version", message_vi: "Báo cáo đã cập nhật." }, 409));
+  vi.stubGlobal("fetch", fetchMock);
+  const body = { expected_version: 3, blank_fields_acknowledged: true };
+  expect(await finalizeReport("s1", body)).toMatchObject({ export: { id: "e1" } });
+  const [url, init] = fetchMock.mock.calls[0];
+  expect(url).toBe(`${BASE}/api/sessions/s1/finalize`);
+  expect(init.method).toBe("POST");
+  expect(JSON.parse(init.body)).toEqual(body);
+  expect(await finalizeReport("s1", body).catch((e) => e)).toMatchObject({
+    code: "stale_version", status: 409,
+  });
+});
+
+it("exportDownloadUrl encodes ids and needs a base URL", async () => {
+  const { exportDownloadUrl } = await import("@/lib/api/client");
+  expect(exportDownloadUrl("s 1", "e/1")).toBe(`${BASE}/api/sessions/s%201/exports/e%2F1`);
+  vi.stubEnv("NEXT_PUBLIC_API_BASE_URL", "");
+  expect(exportDownloadUrl("s1", "e1")).toBeNull();
+});
