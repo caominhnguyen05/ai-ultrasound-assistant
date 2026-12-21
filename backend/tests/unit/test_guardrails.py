@@ -284,7 +284,31 @@ def test_not_assessed_is_not_a_candidate_property():
 
 
 @pytest.mark.parametrize(
-    "spoken", ["lần trên 1 phút", "lần trên phút", "lần một phút", "lần / phút", "nhịp/phút"]
+    "spoken",
+    [
+        "lần trên 1 phút",
+        "lần trên phút",
+        "lần một phút",
+        "lần / phút",
+        "nhịp/phút",
+        "lần 1 phút",
+        "lần/1 phút",
+        "lần mỗi phút",
+        "lần trong 1 phút",
+        "lần trong một phút",
+        "lần/ph",
+        "l/p",
+        "l/ph",
+        "nhịp trên phút",
+        "nhịp trên 1 phút",
+        "nhịp 1 phút",
+        "nhịp một phút",
+        "nhịp mỗi phút",
+        "chu kỳ/phút",
+        "chu kỳ trên phút",
+        "ck/ph",
+        "bpm",
+    ],
 )
 def test_heart_rate_whisper_unit_variants_recorded(spoken):
     quote = f"nhịp tim 78 {spoken}"
@@ -296,3 +320,22 @@ def test_heart_rate_whisper_unit_variants_recorded(spoken):
             "recorded",
             (),
         )
+
+
+def test_single_unit_field_trusts_llm_unit_when_transcript_spells_it_differently():
+    quote = "nhịp tim 96 lần 1 phút"
+    item = run([c("heart_rate", 96, quote, unit="lần/phút")], quote).accepted[0]
+    assert (item.value, item.unit, item.status, item.warnings) == (96, "lần/phút", "recorded", ())
+
+
+def test_single_unit_field_without_llm_unit_stays_unit_missing():
+    quote = "nhịp tim 96"
+    cand = c("heart_rate", 96, quote).model_copy(update={"unit": None})
+    item = uncertain(cand, quote)
+    assert item.warnings == ("unit_missing",)
+
+
+def test_converted_field_still_needs_the_spoken_unit():
+    quote = "LVIDd 4,8 xăng ti"
+    item = uncertain(c("lvidd", 4.8, quote, unit="cm"), quote)
+    assert (item.value, item.original, item.warnings) == (4.8, None, ("unit_missing",))
