@@ -1,6 +1,6 @@
 import type { FieldValue, ReportOut } from "@/lib/api/types";
 
-import { FIELDS, STATUS_CHIP_VI, WARNING_VI } from "./labels";
+import { FIELDS, STATUS_CHIP_VI, WARNING_CHIP_VI, WARNING_VI } from "./labels";
 
 export type SessionStatus = "Nháp" | "Đã xuất" | "Đã sửa sau khi xuất";
 
@@ -22,11 +22,15 @@ export function blankFields(report: ReportOut): (FieldRef & { section: string })
     .map((f) => ({ key: f.key, label: f.label_vi, section: f.section }));
 }
 
-/** Non-blocking warnings (SPEC F10) and values still marked uncertain, in form order. */
+/** D64: a later dictated value was rejected, so the kept value needs a look. */
+const NEWER_REJECTED = `${WARNING_CHIP_VI} – có lượt nói mới hơn bị loại`;
+
+/** Non-blocking warnings (SPEC F10, D64) and values still marked uncertain, in form order. */
 export function warningLines(report: ReportOut): { key: string; text: string }[] {
   return FIELDS.flatMap((f) => {
     const value = field(report, f.key);
     const texts = (value.warnings ?? []).flatMap((w) => (WARNING_VI[w] ? [WARNING_VI[w]] : []));
+    if (value.warnings?.includes("newer_value_rejected")) texts.push(NEWER_REJECTED);
     if (value.status === "uncertain") texts.push(STATUS_CHIP_VI.uncertain);
     return texts.map((text) => ({ key: f.key, text: `${f.label_vi}: ${text}` }));
   });

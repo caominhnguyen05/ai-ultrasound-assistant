@@ -7,6 +7,7 @@ import {
 } from "@/lib/api/client";
 import type { ExportOut, RejectedOut, ReportOut, SessionDetail, UtteranceOut } from "@/lib/api/types";
 import { conflictFields, type FieldRef } from "./finalize";
+import { fieldLabel } from "./labels";
 import { useReportEdits } from "./use-report-edits";
 import type { Recorded } from "@/lib/recorder/use-recorder";
 import { UploadQueue, type QueueStatus } from "@/lib/recorder/upload-queue";
@@ -19,7 +20,10 @@ export type Blockers = {
   stale: boolean;
   processing: boolean;
   failed: boolean;
+  /** A save request is in flight. */
   saving: boolean;
+  /** Drafts not saved: still being typed, invalid, or their save failed. */
+  unsaved: FieldRef[];
 };
 
 const ROW_STATE: Record<QueueStatus, RowState> = {
@@ -205,7 +209,9 @@ export function useDictationFlow(initial: SessionDetail) {
     stale: reportStale,
     processing: stage !== "idle" || included.some((u) => u.asr_status === "pending"),
     failed: rows.some((r) => r.state === "upload_failed") || included.some((u) => u.asr_status === "failed"),
-    saving: edits.unsaved || Boolean(action),
+    saving: Object.values(edits.drafts).some((d) => d.phase === "saving") || Boolean(action),
+    unsaved: Object.entries(edits.drafts).flatMap(([key, d]) =>
+      d.phase === "saving" ? [] : [{ key, label: fieldLabel(key) }]),
   };
 
   // Server checks decide (SPEC §6); a 409 means the client view was out of date.

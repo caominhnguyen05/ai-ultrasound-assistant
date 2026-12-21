@@ -28,6 +28,7 @@ function blockerLines(blockers: Blockers): string[] {
     blockers.processing && "Còn lượt ghi âm đang tải lên hoặc đang nhận dạng",
     blockers.failed && "Còn lượt ghi âm bị lỗi: thử lại hoặc loại khỏi báo cáo",
     blockers.saving && "Đang lưu thay đổi",
+    blockers.unsaved.length > 0 && `Còn ${blockers.unsaved.length} thay đổi chưa lưu`,
   ].filter((line): line is string => Boolean(line));
 }
 
@@ -88,6 +89,8 @@ export function FinalizeDialog({
       onDone(exported);
     } catch (failure) {
       setError(failure instanceof ApiError ? failure.message_vi : "Không hoàn tất được báo cáo.");
+      // A 409 refreshed the report: the blank list may differ from the one acknowledged.
+      if (failure instanceof ApiError && failure.status === 409) setAcknowledged(false);
     } finally {
       inFlight.current = false;
       setSending(false);
@@ -115,10 +118,10 @@ export function FinalizeDialog({
                   <ul className="grid gap-1">
                     {reasons.map((line) => <li key={line}>{line}</li>)}
                   </ul>
-                  {blockers.conflicts.length > 0 && (
+                  {blockers.conflicts.length + blockers.unsaved.length > 0 && (
                     <ul className="flex flex-wrap gap-x-3">
-                      {blockers.conflicts.map((f) => (
-                        <li key={f.key}><FieldLink label={f.label} onClick={() => jump(f.key)} /></li>
+                      {[...blockers.conflicts, ...blockers.unsaved].map((f, i) => (
+                        <li key={`${i}-${f.key}`}><FieldLink label={f.label} onClick={() => jump(f.key)} /></li>
                       ))}
                     </ul>
                   )}

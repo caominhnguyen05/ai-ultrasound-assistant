@@ -4,7 +4,8 @@
 
 - [Plan](docs/plans/S4-UI1-finalize-dialog.md) approved with D84 (ASSUMED). The session header shows the status badge, the "Các bản đã xuất" menu and "Hoàn tất & tải DOCX". The dialog lists blockers, non-blocking warnings and blank fields by section (each a link to the field), requires the blank acknowledgement, calls `POST /finalize` and starts the download. shadcn `dialog` and `dropdown-menu` were added with the CLI (unedited).
 - `useDictationFlow` exposes `blockers` (conflicts, stale, processing, failed, saving; replaces `blocked`), `exports` and `finalize()`; a 409 refreshes the session.
-- Tests: frontend `vitest` 141 passed, `eslint`, `next typegen && tsc`, `next build` clean. Manual Chrome check on a local backend (mock providers, local storage) passed: first finalize -> "Đã xuất"; EF edit -> "Đã sửa sau khi xuất", v2 "Bản cũ"; second finalize -> v3 + v2 "Bản cũ".
+- Final review (Opus): 0 Critical; fixed the dialog dropping the D64 "newer value rejected" warning, unsaved/failed drafts shown as "Đang lưu thay đổi" (now "Còn n thay đổi chưa lưu" with links), and the blank acknowledgement surviving a 409.
+- Tests: frontend `vitest` 144 passed, `eslint`, `next typegen && tsc`, `next build` clean. Manual Chrome check on a local backend (mock providers, local storage) passed: first finalize -> "Đã xuất"; EF edit -> "Đã sửa sau khi xuất", v2 "Bản cũ"; second finalize -> v3 + v2 "Bản cũ".
 - Known limits: the client blocker list is guidance only; the server re-checks. Next: S4-QA1 (finalize on production, check the DOCX layout in Word).
 
 ## S4-BE2 finalize and exports (2026-12-21, branch `s4-finalize-exports`)

@@ -52,7 +52,7 @@ beforeEach(() => {
 it("reports no blocker for a synced, saved report", () => {
   const { result } = renderHook(() => useDictationFlow(session()));
   expect(result.current.blockers).toEqual({
-    conflicts: [], stale: false, processing: false, failed: false, saving: false,
+    conflicts: [], stale: false, processing: false, failed: false, saving: false, unsaved: [],
   });
 });
 
@@ -79,10 +79,16 @@ it("names each blocker", () => {
   expect(stale.result.current.blockers.stale).toBe(true);
 });
 
-it("marks unsaved edits as saving", () => {
+it("lists an unsaved edit by field, not as saving", () => {
   const { result } = renderHook(() => useDictationFlow(session()));
   act(() => result.current.edits.edit("lvidd", { value: "50" }));
-  expect(result.current.blockers.saving).toBe(true);
+  expect(result.current.blockers.unsaved).toEqual([
+    { key: "lvidd", label: "Đường kính thất trái cuối tâm trương" },
+  ]);
+  expect(result.current.blockers.saving).toBe(false);
+  act(() => result.current.edits.invalid("lvidd", "Nhập một số hợp lệ."));
+  expect(result.current.blockers.unsaved.map((f) => f.key)).toEqual(["lvidd"]);
+  expect(result.current.blockers.saving).toBe(false);
 });
 
 it("finalize stores the export and the exported version once", async () => {

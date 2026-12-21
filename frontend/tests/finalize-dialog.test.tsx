@@ -7,7 +7,7 @@ import type { ExportOut, FieldValue, ReportOut } from "@/lib/api/types";
 import { FIELDS } from "@/lib/session/labels";
 import type { Blockers } from "@/lib/session/use-dictation-flow";
 
-const NONE: Blockers = { conflicts: [], stale: false, processing: false, failed: false, saving: false };
+const NONE: Blockers = { conflicts: [], stale: false, processing: false, failed: false, saving: false, unsaved: [] };
 const EXPORT = { id: "e1", version: 3, created_at: "2026-12-21T01:00:00Z", filename: "f_v3.docx" };
 
 function report(fields: Record<string, FieldValue> = {}): ReportOut {
@@ -50,7 +50,7 @@ it("lists each blocker and disables confirm", () => {
   setup({
     blockers: {
       conflicts: [{ key: "lvef", label: "Phân suất tống máu thất trái" }],
-      stale: true, processing: true, failed: true, saving: true,
+      stale: true, processing: true, failed: true, saving: true, unsaved: [],
     },
   });
   expect(screen.getByText("Chưa thể hoàn tất")).toBeInTheDocument();
@@ -62,6 +62,15 @@ it("lists each blocker and disables confirm", () => {
     "Đang lưu thay đổi",
   ]) expect(screen.getByText(text)).toBeInTheDocument();
   expect(confirm()).toBeDisabled();
+});
+
+it("unsaved edits block with a link to the field", async () => {
+  setup({ blockers: { ...NONE, unsaved: [{ key: "lvef", label: "Phân suất tống máu thất trái" }] } });
+  expect(screen.getByText("Còn 1 thay đổi chưa lưu")).toBeInTheDocument();
+  expect(screen.queryByText("Đang lưu thay đổi")).not.toBeInTheDocument();
+  expect(confirm()).toBeDisabled();
+  fireEvent.click(screen.getByRole("button", { name: "Phân suất tống máu thất trái" }));
+  await waitFor(() => expect(document.activeElement?.id).toBe("field-lvef"));
 });
 
 it("a conflict link closes the dialog and focuses the field", async () => {
@@ -137,6 +146,18 @@ it("stale finalize refreshes and keeps the dialog", async () => {
     .toBeInTheDocument();
   expect(screen.getByRole("dialog")).toBeInTheDocument();
   expect(onDone).not.toHaveBeenCalled();
+});
+
+it("a 409 clears the blank acknowledgement", async () => {
+  const onFinalize = vi.fn().mockRejectedValue(
+    new ApiError("stale_version", "Báo cáo đã cập nhật. Vui lòng kiểm tra lại trước khi lưu.", 409));
+  setup({ onFinalize, report: complete({ lvef: { status: "unrecorded" } }) });
+  const ack = screen.getByRole("checkbox", { name: "Tôi đã xem lại báo cáo và xác nhận các mục để trống" });
+  fireEvent.click(ack);
+  fireEvent.click(confirm());
+  await screen.findByText("Báo cáo đã cập nhật. Vui lòng kiểm tra lại trước khi lưu.");
+  expect(ack).not.toBeChecked();
+  expect(confirm()).toBeDisabled();
 });
 
 it("other errors show the server message", async () => {

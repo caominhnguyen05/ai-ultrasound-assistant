@@ -52,6 +52,14 @@ it("lists known warnings and uncertain values, not unknown codes", () => {
   ]);
 });
 
+it("flags a value whose newer dictation was rejected (D64)", () => {
+  expect(warningLines(report({
+    lvef: { status: "recorded", value: 60, warnings: ["newer_value_rejected"] },
+  }))).toEqual([
+    { key: "lvef", text: "Phân suất tống máu thất trái: Cần kiểm tra – có lượt nói mới hơn bị loại" },
+  ]);
+});
+
 it("lists fields with an unresolved conflict", () => {
   expect(conflictFields(report({
     lvef: { status: "recorded", value: 60, conflict: [{ value: 55, status: "recorded" }] },
