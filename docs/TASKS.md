@@ -71,7 +71,7 @@ Status: `NOT STARTED` | `IN PROGRESS` | `BLOCKED` | `DONE`. Mark `DONE` only aft
 | S3-BE2 | BE | Include/exclude + ASR retry | DONE (2026-12-20, local S3 branch) |
 | S3-UI1 | UI | Editable fields + autosave | DONE (2026-12-20, local S3 branch) |
 | S3-UI2 | UI | Conflicts, exclude/retry, failure banners | DONE (2026-12-20, local S3 branch) |
-| S3-QA1 | QA | Correction scenarios on production | BLOCKED — follows S2-QA1 and S3 deployment. Local browser checks passed. |
+| S3-QA1 | QA | Correction scenarios on production | DONE 2026-12-21 — production scenarios A-E passed (see HANDOFF). |
 
 ## S4 — Finalize & DOCX export
 | ID | Layer | Task | Status |
