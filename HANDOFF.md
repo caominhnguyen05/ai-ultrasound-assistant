@@ -1,5 +1,8 @@
 # Agent handoff
 
+## Latest update — 2026-12-21 (CI added, branch `ci-github-actions`)
+- `.github/workflows/backend.yml` and `frontend.yml` (no Dependabot, user decision). Not verified locally: the first real run is the PR itself. Branch rules (required checks) are a GitHub setting for the user; see TESTING §2.
+
 ## Latest update — 2026-12-21 (S2b closed; next S3 doctor corrections)
 - S2 and S2b are closed on main: full form (D72–D75), unit handling (D79), default LLM `openai/gpt-5.4-mini` (D80), conclusions and "không đánh giá" prompt rules (D81), eval script and first report, audio fixtures for full-01/02. S2-QA1 (live dictation of FULL-01..03 on production) was done by the user. P07 is not complete: full-03 audio is still to be recorded, then rerun `scripts.eval`.
 - Accepted open items (user decision 2026-12-21, handled later): Whisper hears "FS" as "EF" so EF is overwritten and FS is empty; the LLM sometimes fills `method` although the doctor did not say it (value equals the default, source becomes dictation). Other deferred minors are listed below in the S2b entry.
