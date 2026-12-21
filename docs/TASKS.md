@@ -90,6 +90,8 @@ Status: `NOT STARTED` | `IN PROGRESS` | `BLOCKED` | `DONE`. Mark `DONE` only aft
 | AUTH0-BE | BE | Auth0 token verification on every API route (plan `docs/plans/AUTH0-login.md` tasks 1–3, branch `auth0`) | DONE on `auth0`: 373 backend tests passed (24 real-provider deselected), ruff clean. Not deployable alone: merge with the frontend tasks 4–8 (the API refuses tokenless requests). |
 | AUTH0-FE | UI | Proxy, login page, route protection, header sign-in/out (plan tasks 4–8) | DONE on `auth0` (rebased on main after PR #41): backend 375 passed, frontend vitest 234 passed (30 files), eslint, tsc and `next build` clean. Manual checks (plan task 8): see HANDOFF. |
 | AUTH0-QA | QA | Production sign-in, full session, sign-out | DONE 2026-12-21, PASS. Sign-in, create, upload through the proxy, extraction, audio playback, finalize, DOCX download, delete and sign-out all worked on production; logged-out requests get 401 or the login page. Microphone recording was not exercised (see HANDOFF). |
+| D90-BE | BE | Per-doctor session history: owner column, owner check on every session route, assign command (plan `docs/plans/D90-per-doctor-history.md`, branch `d90-per-doctor-history`) | DONE on `d90-per-doctor-history`: 395 backend tests passed (24 real-provider deselected, local PostgreSQL), ruff clean, `openapi.json` unchanged, migration `0006_session_owner` round-trips. No frontend change. |
+| D90-QA | QA | Two doctors locally with real Auth0; production migration, assign command and check | NOT STARTED |
 
 ## S6 — Polish & release
 | ID | Layer | Task | Status |

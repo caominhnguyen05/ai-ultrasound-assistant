@@ -1,4 +1,4 @@
-# Auth0 setup (D88, D89)
+# Auth0 setup (D88, D89, D90)
 
 For the project owner. Do the Auth0 steps once, type every secret into the Vercel and Render dashboards yourself, and never paste a secret into chat or commit it. `.env.example` lists names only.
 
@@ -33,5 +33,17 @@ For the project owner. Do the Auth0 steps once, type every secret into the Verce
 
 ## 4. Behaviour to expect
 - Application session: 12 hours, then the doctor signs in again. Vercel preview URLs cannot log in (callback URLs are exact).
-- The history is shared by every signed-in account (no per-user data in the MVP).
+- Each doctor sees only the sessions they created (D90). Opening another doctor's session address shows "Không tìm thấy phiên."
 - Accounts, password resets and removals are done only in the Auth0 dashboard.
+
+## 5. Remove a doctor
+Open *User Management → Users*, pick the doctor and choose *Block* (or delete the user). They cannot sign in again; a session that is already open keeps working until it ends, at most 12 hours. Their sessions stay in the database and are visible to no one else.
+
+## 6. After deploying D90 (once)
+Sessions created before D90 have no owner and are hidden from everyone until they are assigned.
+1. Before merging, apply the migration to Neon: from `backend/`, with `DATABASE_URL` set to the Neon value, run `alembic upgrade head`.
+2. After the deploy, find your own `user_id` in *User Management → Users → (your user)* (it looks like `auth0|...`). Do not paste it into chat or any file.
+3. From `backend/`, with the same `DATABASE_URL`, run `python -m scripts.assign_session_owner --owner-sub "<your user_id>"`. It prints only `Assigned <n> session(s).`; running it again prints 0.
+
+## 7. Optional: multi-factor sign-in
+*Security → Multi-factor Auth*: turn on One-time Password and set the policy to *Always*. No code change is needed.

@@ -1,5 +1,12 @@
 # Agent handoff
 
+## D90 per-doctor history (2026-12-21, branch `d90-per-doctor-history`)
+- [Design](docs/superpowers/specs/2026-12-21-per-doctor-history-design.md), [plan](docs/plans/D90-per-doctor-history.md). D90 CONFIRMED; D88 item 2 superseded.
+- Backend only: `sessions.owner_sub` (migration `0006_session_owner`, index on owner and date); `current_owner` reads the token `sub` (`local|dev` when auth is disabled; a token without `sub` is 401); `owner_sub` is keyword-only through `get_session_row`, `load_detail`, `lock_report` and the services; every session route answers 404 `session_not_found` for another doctor's session (audio playback now checks the session too). `scripts/assign_session_owner.py` gives unowned sessions to one doctor.
+- Tests: backend `pytest -q` 395 passed (24 real-provider deselected, local test PostgreSQL), ruff check and format clean, OpenAPI document unchanged (no frontend change). Migration up/down/up on the test database passed.
+- Next: D90-QA. Local check with two Auth0 users (the owner signs in); then production: `alembic upgrade head` on Neon before merge, merge, run the assign command (`docs/AUTH0_SETUP.md` §6), check that the old sessions are back for the owner and a second doctor sees an empty history.
+- Known limits: a blocked doctor keeps access until their session ends (at most 12 hours); between the deploy and the assign command old sessions are hidden from everyone; no admin view, sharing or access audit log.
+
 ## Auth0 login (2026-12-21, branch `auth0`, merged in PR #42)
 - [Plan](docs/plans/AUTH0-login.md): D88 (CONFIRMED), D89 (ASSUMED); D17 is superseded. Backend (tasks 1-3): `app/auth/`, a token required on every router except health, `AUTH_PROVIDER` fails closed.
 - Frontend (tasks 4-7): `@auth0/nextjs-auth0` ^4 (`lib/auth/auth0.ts`, 12 h absolute session, no access-token endpoint); same-origin proxy `app/api/[...path]/route.ts` (adds the bearer token, `redirect: "manual"`, drops cookies and `Set-Cookie`, unsafe paths refused by `lib/auth/backend.ts`); `proxy.ts` + `lib/auth/guard.ts` (logged-out pages and API address-bar visits go to `/login`, `fetch` gets 401 JSON); `/login` page; header shows "Đăng nhập" or "Đăng xuất"; the client turns a 401 into a redirect to `/auth/login?returnTo=<path>`. `getApiBaseUrl()` is now empty (relative URLs); `NEXT_PUBLIC_API_BASE_URL` is retired in favour of server-only `BACKEND_API_URL`.
