@@ -35,6 +35,12 @@ class Settings(BaseSettings):
     aws_s3_bucket: str | None = None
     max_audio_bytes: int = 10_000_000
     max_utterance_seconds: int = 60
+    daily_utterance_cap: int = 200
+
+    @field_validator("daily_utterance_cap", mode="before")
+    @classmethod
+    def _empty_cap_means_default(cls, value):
+        return 200 if isinstance(value, str) and not value.strip() else value
 
     @field_validator("database_url")
     @classmethod

@@ -1,8 +1,9 @@
 import time
 import uuid
 from datetime import UTC, date, datetime, timedelta, timezone
+from typing import Literal
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.api.schemas import (
@@ -16,6 +17,7 @@ from app.api.schemas import (
 from app.core.errors import AppError
 from app.domain.fields import Registry
 from app.domain.report import ReportState, SectionI, new_report_state
+from app.domain.search import search_key, search_term
 from app.domain.utterance_result import result_from_json
 from app.export.filename import export_filename
 from app.storage.models import ExportRow, ReportRow, SessionRow, UtteranceRow
@@ -32,7 +34,11 @@ def today_vn() -> date:
 
 
 def create_session(db: Session, section_i: SectionI, registry: Registry) -> uuid.UUID:
-    row = SessionRow(patient_name=section_i.patient_name, patient_code=section_i.patient_code)
+    row = SessionRow(
+        patient_name=section_i.patient_name,
+        patient_code=section_i.patient_code,
+        search_key=search_key(section_i.patient_name, section_i.patient_code),
+    )
     db.add(row)
     db.flush()
     state = new_report_state(section_i, today_vn(), registry)
@@ -170,13 +176,32 @@ def stored_rejections(db: Session, session_id: uuid.UUID) -> list[RejectedOut]:
     return out
 
 
-def list_sessions(db: Session) -> list[SessionSummary]:
-    rows = db.execute(
-        select(SessionRow, ReportRow)
+def _escape_like(term: str) -> str:
+    return term.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+
+
+def _status(report: ReportRow) -> Literal["draft", "exported", "edited_after_export"]:
+    if report.exported_version is None:
+        return "draft"
+    return "exported" if report.exported_version == report.version else "edited_after_export"
+
+
+def list_sessions(db: Session, q: str | None = None, limit: int = 100) -> list[SessionSummary]:
+    counts = (
+        select(UtteranceRow.session_id, func.count().label("n"))
+        .group_by(UtteranceRow.session_id)
+        .subquery()
+    )
+    query = (
+        select(SessionRow, ReportRow, func.coalesce(counts.c.n, 0))
         .join(ReportRow, ReportRow.session_id == SessionRow.id)
+        .outerjoin(counts, counts.c.session_id == SessionRow.id)
         .where(SessionRow.deleted_at.is_(None))
-        .order_by(SessionRow.created_at.desc())
-    ).all()
+    )
+    term = search_term(q or "")
+    if term:
+        query = query.where(SessionRow.search_key.like(f"%{_escape_like(term)}%", escape="\\"))
+    rows = db.execute(query.order_by(SessionRow.created_at.desc()).limit(limit)).all()
     return [
         SessionSummary(
             id=s.id,
@@ -184,8 +209,11 @@ def list_sessions(db: Session) -> list[SessionSummary]:
             patient_name=s.patient_name,
             patient_code=s.patient_code,
             exam_date=date.fromisoformat(r.state["exam_date"]),
+            status=_status(r),
+            utterance_count=n,
+            updated_at=r.updated_at,
         )
-        for s, r in rows
+        for s, r, n in rows
     ]
 
 

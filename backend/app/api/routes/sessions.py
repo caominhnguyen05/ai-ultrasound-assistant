@@ -1,11 +1,13 @@
 import uuid
+from typing import Annotated
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Query, Response
 
-from app.api.deps import Db, RegistryDep
+from app.api.deps import AudioStoreDep, Db, RegistryDep
 from app.api.schemas import NewSessionRequest, SessionDetail, SessionSummary
 from app.core.errors import AppError
 from app.domain.report import SectionI
+from app.services.session_delete import delete_session
 from app.storage import repositories as repo
 
 router = APIRouter()
@@ -21,10 +23,21 @@ def create_session(body: NewSessionRequest, db: Db, registry: RegistryDep) -> Se
 
 
 @router.get("/sessions", response_model=list[SessionSummary])
-def list_sessions(db: Db) -> list[SessionSummary]:
-    return repo.list_sessions(db)
+def list_sessions(
+    db: Db,
+    q: Annotated[str | None, Query(max_length=200)] = None,
+    limit: Annotated[int, Query(ge=1, le=200)] = 100,
+) -> list[SessionSummary]:
+    return repo.list_sessions(db, q, limit)
 
 
 @router.get("/sessions/{session_id}", response_model=SessionDetail)
 def get_session(session_id: uuid.UUID, db: Db) -> SessionDetail:
     return repo.load_detail(db, session_id)
+
+
+@router.delete("/sessions/{session_id}", status_code=204)
+def delete_session_route(session_id: uuid.UUID, db: Db, store: AudioStoreDep) -> Response:
+    with db.begin():
+        delete_session(db, store, session_id)
+    return Response(status_code=204)
