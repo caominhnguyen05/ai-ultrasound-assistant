@@ -12,6 +12,7 @@
     "gen:api": "openapi-typescript openapi.json -o lib/api/schema.d.ts"
   },
   "dependencies": {
+    "@auth0/nextjs-auth0": "^4.35.0",
     "@base-ui/react": "^1.10.0",
     "class-variance-authority": "^0.7.1",
     "cn": "^0.5.2",

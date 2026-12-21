@@ -29,9 +29,6 @@ const REQUEST_TIMEOUT_MS = 60_000; // Render free tier can need up to a minute t
 
 async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   const base = getApiBaseUrl();
-  if (base === null) {
-    throw new ApiError("config_error", "Chưa cấu hình địa chỉ máy chủ.", 0, false);
-  }
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
   const signal = init.signal
@@ -94,10 +91,8 @@ export function getSession(id: string): Promise<SessionDetail> {
   return request<SessionDetail>(`/api/sessions/${id}`);
 }
 
-export function utteranceAudioUrl(sessionId: string, utteranceId: string): string | null {
-  const base = getApiBaseUrl();
-  if (base === null) return null;
-  return `${base}/api/sessions/${encodeURIComponent(sessionId)}/utterances/${encodeURIComponent(utteranceId)}/audio`;
+export function utteranceAudioUrl(sessionId: string, utteranceId: string): string {
+  return `${getApiBaseUrl()}/api/sessions/${encodeURIComponent(sessionId)}/utterances/${encodeURIComponent(utteranceId)}/audio`;
 }
 
 export function uploadUtterance(
@@ -146,8 +141,6 @@ export function finalizeReport(id: string, body: FinalizeRequest) {
   });
 }
 
-export function exportDownloadUrl(sessionId: string, exportId: string): string | null {
-  const base = getApiBaseUrl();
-  if (base === null) return null;
-  return `${base}/api/sessions/${encodeURIComponent(sessionId)}/exports/${encodeURIComponent(exportId)}`;
+export function exportDownloadUrl(sessionId: string, exportId: string): string {
+  return `${getApiBaseUrl()}/api/sessions/${encodeURIComponent(sessionId)}/exports/${encodeURIComponent(exportId)}`;
 }

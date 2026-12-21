@@ -1,12 +1,9 @@
-import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { afterEach, expect, it, vi } from "vitest";
 
 import { ApiError, createSession, runExtraction, uploadUtterance } from "@/lib/api/client";
 
-const BASE = "http://api.test";
+const BASE = ""; // same origin (D89)
 
-beforeEach(() => {
-  vi.stubEnv("NEXT_PUBLIC_API_BASE_URL", BASE);
-});
 afterEach(() => {
   vi.unstubAllEnvs();
   vi.unstubAllGlobals();
@@ -93,11 +90,9 @@ it("finalizeReport posts the request and maps a 409 to ApiError", async () => {
   });
 });
 
-it("exportDownloadUrl encodes ids and needs a base URL", async () => {
+it("exportDownloadUrl encodes ids and is relative to the same origin", async () => {
   const { exportDownloadUrl } = await import("@/lib/api/client");
   expect(exportDownloadUrl("s 1", "e/1")).toBe(`${BASE}/api/sessions/s%201/exports/e%2F1`);
-  vi.stubEnv("NEXT_PUBLIC_API_BASE_URL", "");
-  expect(exportDownloadUrl("s1", "e1")).toBeNull();
 });
 
 

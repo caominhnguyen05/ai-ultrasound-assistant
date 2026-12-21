@@ -1,15 +1,14 @@
 import { fireEvent, render, screen } from "@testing-library/react";
-import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { afterEach, expect, it, vi } from "vitest";
 
 import { ExportsMenu } from "@/components/exports/exports-menu";
 
-const BASE = "http://api.test";
+const BASE = "";
 const exports = [
   { id: "e2", version: 5, created_at: "2026-12-21T03:10:00Z", filename: "f_v5.docx" },
   { id: "e1", version: 3, created_at: "2026-12-21T01:00:00Z", filename: "f_v3.docx" },
 ];
 
-beforeEach(() => vi.stubEnv("NEXT_PUBLIC_API_BASE_URL", BASE));
 afterEach(() => vi.unstubAllEnvs());
 
 it("is hidden without exports", () => {
