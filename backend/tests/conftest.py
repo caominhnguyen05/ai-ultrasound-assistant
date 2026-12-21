@@ -1,5 +1,8 @@
 import os
 
+# Every test runs without Auth0 unless it opts in (the real default is "auth0", fail closed).
+os.environ["AUTH_PROVIDER"] = "disabled"
+
 import pytest
 from dotenv import dotenv_values
 from fastapi.testclient import TestClient
