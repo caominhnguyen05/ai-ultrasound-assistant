@@ -105,7 +105,7 @@ export function FinalizeDialog({
           <DialogTitle>Hoàn tất báo cáo</DialogTitle>
           <DialogDescription>Tệp DOCX được tạo từ phiên bản hiện tại của báo cáo.</DialogDescription>
         </DialogHeader>
-        <ScrollArea className="max-h-[60vh]">
+        <ScrollArea className="max-h-[50vh]">
           <div className="grid gap-4 pr-3">
             {reasons.length > 0 && (
               <Alert variant="destructive">
@@ -150,16 +150,19 @@ export function FinalizeDialog({
                     </ul>
                   </div>
                 ))}
-                <div className="flex items-start gap-2 pt-1">
-                  <Checkbox id="finalize-ack" checked={acknowledged}
-                    onCheckedChange={(checked) => setAcknowledged(checked === true)} />
-                  <Label htmlFor="finalize-ack" className="leading-snug">{ACK}</Label>
-                </div>
               </section>
             )}
-            {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
           </div>
         </ScrollArea>
+        {/* Outside the scroll area so it stays visible with a long blank list. */}
+        {blanks.length > 0 && (
+          <div className="flex items-start gap-2">
+            <Checkbox id="finalize-ack" checked={acknowledged}
+              onCheckedChange={(checked) => setAcknowledged(checked === true)} />
+            <Label htmlFor="finalize-ack" className="leading-snug">{ACK}</Label>
+          </div>
+        )}
+        {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
         <DialogFooter>
           <DialogClose render={<Button variant="outline" />}>Hủy</DialogClose>
           <Button disabled={disabled} onClick={confirm}>
