@@ -137,7 +137,7 @@ Rules for agents: never change PENDING/ASSUMED to CONFIRMED without explicit use
 
 | ID | Status | Decision |
 |---|---|---|
-| D82 | ASSUMED | Print stored measurements with a decimal point and up to six fractional digits. Print uncertain values like recorded values. For `not_assessed`, print “Không đánh giá” in numeric/text cells or after the unticked options in choice cells. Keep the note/reference column, facility, address, report ID and signature names as the original blanks. Format ISO birth dates as `dd/mm/yyyy` and keep other birth date strings as entered. Treat whitespace-only text as blank and print available details even when no option is ticked. Keep three conclusion slots and add lines for further conclusions. Fill recommendations in the supplied form. |
+| D82 | ASSUMED | Print stored measurements with a decimal point and up to six fractional digits. Print uncertain values like recorded values. For `not_assessed`, print “Không đánh giá” in numeric/text cells or after the unticked options in choice cells. Print a stored Section III note (D42) in the note/reference column, else keep its dots. Keep facility, address, report ID and signature names as the original blanks. Format ISO birth dates as `dd/mm/yyyy` and keep other birth date strings as entered. Treat whitespace-only text as blank and print available details even when no option is ticked. Keep three conclusion slots and add lines for further conclusions. Fill recommendations in the supplied form. |
 
 ## Still open
 | ID | Status | Question |

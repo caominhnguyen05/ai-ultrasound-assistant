@@ -5,7 +5,7 @@
 - The S4 branch starts at S3 commit `452e8b3`. The [plan](docs/plans/S4-BE1-docx-template-renderer.md) was committed before implementation. Its rendering defaults are D82 (ASSUMED), since D79 already governs units.
 - `python -m scripts.build_template` derives `backend/templates/cardiac_report.docx` from the untouched reference. `render_docx` returns a DOCX from a report snapshot and preserves all other package parts. The Dockerfile copies the template into the image.
 - `python -m pytest -q -x --tb=short` passed 272 tests with a short workspace temp path, a disposable local PostgreSQL cluster, and mock providers. All 36 DOCX golden tests passed and 24 real-provider tests were deselected. `ruff check .` and `ruff format --check .` passed. The original SHA-256 is unchanged.
-- The Docker build could not reach the local Docker daemon. Visual comparison in Word belongs to S4-QA1. The note/reference column keeps the reference blanks per D82, including when a note is stored by S3. Next is S4-BE2 for finalize, snapshots and downloads.
+- The Docker build could not reach the local Docker daemon. Visual comparison in Word belongs to S4-QA1. A Section III note stored by S3 prints in the note/reference column; without one the column keeps its dots (D82, changed in review 2026-12-21). Next is S4-BE2 for finalize, snapshots and downloads.
 
 ## Latest update — 2026-12-21 (CI added, branch `ci-github-actions`)
 - `.github/workflows/backend.yml` and `frontend.yml` (no Dependabot, user decision). Not verified locally: the first real run is the PR itself. Branch rules (required checks) are a GitHub setting for the user; see TESTING §2.

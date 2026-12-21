@@ -156,6 +156,11 @@ def _render_xml(xml: str, state: ReportState, registry: Registry) -> bytes:
                 item = conclusions[index] if index < len(conclusions) else None
                 blank_text = _dots(count)
                 return _word_text(_text(item) or blank_text)
+            case ["note", key, count] if (note_def := registry.get(key)) is not None:
+                if note_def.section != "III":
+                    raise ExportError("Note tag on a field outside Section III")
+                blank_text = _dots(count)
+                return _word_text(_text(state.notes.get(f"{key}_note")) or blank_text)
             case [kind, key, *arg] if (definition := registry.get(key)) is not None:
                 return _word_text(_field_text(kind, arg, definition, fields[key], values[key]))
             case _:

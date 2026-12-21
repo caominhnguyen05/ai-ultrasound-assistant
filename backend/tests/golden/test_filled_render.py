@@ -153,7 +153,14 @@ def test_invalid_field_value_raises(key, field):
 
 @pytest.mark.parametrize(
     "tag",
-    [b"{{val:unknown:16}}", b"{{unknown:lvidd:16}}", b"{{val:lvidd:wrong}}", b"{{val:lvidd:16"],
+    [
+        b"{{val:unknown:16}}",
+        b"{{unknown:lvidd:16}}",
+        b"{{note:heart_rate:16}}",
+        b"{{note:lvidd:x}}",
+        b"{{val:lvidd:wrong}}",
+        b"{{val:lvidd:16",
+    ],
 )
 def test_template_rejects_bad_tag(tag):
     output = BytesIO()
@@ -170,3 +177,19 @@ def test_template_rejects_bad_tag(tag):
 def test_template_rejects_bad_package():
     with pytest.raises(ExportError):
         render_docx(empty_state(), template=b"not a zip")
+
+
+def test_section_iii_note_prints_in_note_column():
+    state = empty_state().model_copy(
+        update={"fields": {"la": recorded(41, unit="mm")}, "notes": {"la_note": "Ghi chú <b>&</b>"}}
+    )
+    text = paragraph_texts(render_docx(state))
+    pos = text.index("Đường kính nhĩ trái (LA)")
+    assert text[pos + 1 : pos + 4] == ["41", "mm", "Ghi chú <b>&</b>"]
+
+
+def test_blank_or_unknown_notes_keep_the_dots():
+    state = empty_state().model_copy(
+        update={"notes": {"la_note": "   ", "heart_rate_note": "x", "bogus": "y"}}
+    )
+    assert paragraph_texts(render_docx(state)) == paragraph_texts(render_docx(empty_state()))

@@ -19,7 +19,7 @@ D82 records the rendering defaults. D76–D78 cover S3 and D79–D81 cover S2b c
   1. Numbers print as stored, with a dot as decimal separator like the screen (`String(value)` in the UI), rounded to 6 decimals with trailing zeros removed (`46.0` → `46`, `46.5` → `46.5`).
   2. `not_assessed` (D54): number/text rows print "Không đánh giá" in the value cell. Enum/set rows leave every box ☐ and append "Không đánh giá" at the end of the cell.
   3. `uncertain` prints the value like `recorded`, without a marker. The doctor accepted the exact version in the finalize dialog (D47).
-  4. The "Ghi chú / tham chiếu" column stays as the original dots: no reference ranges are invented and warnings are not exported.
+  4. The "Ghi chú / tham chiếu" column prints the doctor's Section III note (`notes["<key>_note"]`, D42) and otherwise stays as the original dots: no reference ranges are invented and warnings are not exported. (Changed in review 2026-12-21; tag `{{note:KEY:N}}`.)
   5. `birth_date`: an ISO string (`YYYY-MM-DD`) prints `dd/mm/yyyy`; any other string prints as stored. A blank value keeps the original dots.
   6. Header facility, address, report ID, and the Section VI "Họ tên" blanks stay as dotted blanks (spec §6; no signatures).
   7. Empty or whitespace-only strings count as blank. The "Giãn (ghi rõ)", "Mức độ/nhận xét" and "Có:" details print whenever text exists, even when no box is ticked.

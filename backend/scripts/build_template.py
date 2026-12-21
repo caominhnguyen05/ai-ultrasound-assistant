@@ -62,6 +62,7 @@ _SLOTS = {
     ),
     (2, 1, 3): ("{{val:heart_rate}} lần/phút",),
     **{(3, row, 1): (f"{{{{val:{key}}}}}",) for row, key in enumerate(_MEASUREMENTS, 1)},
+    **{(3, row, 3): (f"{{{{note:{key}}}}}",) for row, key in enumerate(_MEASUREMENTS, 1)},
     (4, 0, 1): (
         "{{box:chambers:normal}} Kích thước bình thường  {{box:chambers:dilated}} "
         "Giãn (ghi rõ): {{detail:chambers}}{{na:chambers}}",

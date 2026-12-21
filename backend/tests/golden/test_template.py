@@ -65,7 +65,11 @@ def test_only_intended_blanks_remain():
         for ci, cell in enumerate(row.findall(W + "tc"))
         if any(re.search(r"\.{4,}", node.text or "") for node in cell.iter(W + "t"))
     }
-    assert blanks == {(0, 0, 0), (0, 0, 1), (0, 1, 0), (6, 2, 0), (6, 2, 1)} | {
-        (3, row, 3) for row in range(1, 12)
-    }
+    assert blanks == {(0, 0, 0), (0, 0, 1), (0, 1, 0), (6, 2, 0), (6, 2, 1)}
     assert "☐" not in xml
+
+
+def test_every_section_iii_field_has_a_note_tag():
+    xml = document_xml(TEMPLATE.read_bytes()).decode()
+    notes = {tag.split(":")[1] for tag in re.findall(r"\{\{(note:[^{}]+)\}\}", xml)}
+    assert notes == {field.key for field in load_registry().all() if field.section == "III"}
