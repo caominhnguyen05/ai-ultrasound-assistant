@@ -118,6 +118,10 @@
 }
 
 @layer base {
+  :root {
+    /* Height of the sticky app header (D85); sticky offsets below it add this. */
+    --app-header-h: 3.5rem;
+  }
   * {
     @apply border-border outline-ring/50;
   }

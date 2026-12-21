@@ -1,7 +1,7 @@
 # Agent handoff
 
 ## App header and page frame (2026-12-21, branch `ui/page-shell`)
-- D85 (ASSUMED): `components/layout/page-container.tsx` is shared by the header, the home page, `/sessions/new` and the session workspace. Before this change the header used 1024 px and the workspace 1280 px, so their left edges differed by about 130 px. The header now has a brand mark and title linking home, a "Dữ liệu giả lập" badge (restoring the S0-UI1 synthetic-data marker) and "Phiên mới". `NewSessionLink` reads `usePathname()` inside `<Suspense>`, as Next requires for prerendering.
+- D85 (ASSUMED): `components/layout/page-container.tsx` is shared by the header, the home page, `/sessions/new` and the session workspace. Before this change the header used 1024 px and the workspace 1280 px, so their left edges differed by about 130 px. The header now has a brand mark and title linking home, a "Dữ liệu giả lập" badge (restoring the S0-UI1 synthetic-data marker) and "Phiên mới". The header is sticky: `--app-header-h` (3.5rem, in `globals.css`) offsets the report tab bar, the recorder panel and the scroll margin of section and field anchors. `NewSessionLink` reads `usePathname()` inside `<Suspense>`, as Next requires for prerendering.
 - Tests: `vitest` 148 passed, plus eslint, `tsc` and `next build`. Checked in Chrome at 1536, 1024, 640 and 380 px: edges line up, and the title, badge and button fit.
 - Left for S5-UI1: the home page still repeats the title and the "Phiên mới" button until it becomes the history page.
 

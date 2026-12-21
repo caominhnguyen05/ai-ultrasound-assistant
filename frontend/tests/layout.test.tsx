@@ -28,6 +28,12 @@ it("offers a new session from every page but the new-session page", () => {
   expect(screen.queryByRole("link", { name: "Phiên mới" })).not.toBeInTheDocument();
 });
 
+it("stays at the top while scrolling, above page content", () => {
+  render(<AppHeader />);
+  const header = screen.getByRole("banner");
+  expect(header.className.split(" ")).toEqual(expect.arrayContaining(["sticky", "top-0", "z-30", "h-14"]));
+});
+
 it("header and pages share one container", () => {
   const { container } = render(<AppHeader />);
   const page = render(<PageContainer>x</PageContainer>).container.firstElementChild!;

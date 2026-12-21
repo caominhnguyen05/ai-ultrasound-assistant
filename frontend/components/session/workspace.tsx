@@ -119,7 +119,7 @@ function ReadyWorkspace({ session }: { session: SessionDetail }) {
         </div>
       </header>
       <div className="grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
-        <Card className="min-w-0 self-start gap-0 lg:sticky lg:top-3">
+        <Card className="min-w-0 self-start gap-0 lg:sticky lg:top-[calc(var(--app-header-h)+0.75rem)]">
           <RecorderPanel onRecorded={flow.onRecorded} stage={flow.stage} />
           <CardContent>
             <UtteranceList rows={flow.rows} sessionId={session.id} playback={playback}

@@ -49,7 +49,7 @@ it("marks the section below the pinned header as the reader scrolls", async () =
   fireEvent.scroll(window);
   await waitFor(() => expect(measurements).toHaveAttribute("aria-current", "location"));
   expect(patient).not.toHaveAttribute("aria-current");
-  expect(container.firstElementChild).toHaveStyle("--report-scroll-offset: 128px");
+  expect(container.firstElementChild).toHaveStyle("--report-scroll-offset: calc(128px + var(--app-header-h))");
 
   scroll = 0;
   fireEvent.scroll(window);

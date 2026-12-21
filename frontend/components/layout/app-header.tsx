@@ -9,12 +9,12 @@ import { PageContainer } from "./page-container";
 
 const TITLE = "Trợ lý báo cáo siêu âm tim";
 
-/** App header (D85): brand link home, synthetic-data marker, "Phiên mới". Not sticky:
- *  the report panel keeps its own sticky section bar. */
+/** App header (D85): brand link home, synthetic-data marker, "Phiên mới". Sticky at the top
+ *  (height `--app-header-h`); the report tab bar and recorder panel sit below it. */
 export function AppHeader() {
   return (
-    <header className="border-b bg-background">
-      <PageContainer className="flex h-14 items-center justify-between gap-4">
+    <header className="sticky top-0 z-30 h-14 border-b bg-background">
+      <PageContainer className="flex h-full items-center justify-between gap-4">
         <Link href="/" aria-label={TITLE}
           className="flex min-w-0 items-center gap-2.5 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring/50">
           <span aria-hidden

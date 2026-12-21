@@ -79,7 +79,7 @@ function Section({ index, children }: { index: number; children: ReactNode }) {
   return (
     <section aria-labelledby={`report-${id}`} className="grid min-w-0 grid-cols-1 gap-3 border-t pt-4">
       <h3 id={`report-${id}`} tabIndex={-1}
-        className="scroll-mt-[var(--report-scroll-offset,4rem)] text-sm font-semibold">
+        className="scroll-mt-[var(--report-scroll-offset,calc(4rem+var(--app-header-h)))] text-sm font-semibold">
         {id}. {title}
       </h3>
       {children}
@@ -162,7 +162,7 @@ function RejectedNotice({
 }
 
 // Target of the finalize dialog's field links: below the pinned report header, visibly focused.
-const ANCHOR = "scroll-mt-[var(--report-scroll-offset,4rem)] rounded-md outline-none "
+const ANCHOR = "scroll-mt-[var(--report-scroll-offset,calc(4rem+var(--app-header-h)))] rounded-md outline-none "
   + "focus-visible:ring-2 focus-visible:ring-ring/50 focus:ring-2 focus:ring-ring/50";
 
 function displayValue(key: string, field: FieldValue) {
@@ -196,7 +196,7 @@ export function ReportPanel({
       frame = window.requestAnimationFrame(() => {
         frame = 0;
         const bounds = header.getBoundingClientRect();
-        panel.style.setProperty("--report-scroll-offset", `${bounds.height + 8}px`);
+        panel.style.setProperty("--report-scroll-offset", `calc(${bounds.height + 8}px + var(--app-header-h))`);
         const readingLine = bounds.bottom + 9;
         let current = headings[0];
         for (const heading of headings) {
@@ -287,7 +287,7 @@ export function ReportPanel({
   const empty = <p className="text-sm text-muted-foreground">Chưa có dữ liệu.</p>;
   return (
     <div ref={panelRef} className="min-w-0">
-      <div ref={headerRef} className="sticky top-0 z-10 rounded-t-xl border-b bg-card">
+      <div ref={headerRef} className="sticky top-[var(--app-header-h)] z-10 rounded-t-xl border-b bg-card">
         <CardHeader className="gap-2 py-3">
           <div className="flex items-center justify-between gap-2">
             <CardTitle>Báo cáo</CardTitle>
