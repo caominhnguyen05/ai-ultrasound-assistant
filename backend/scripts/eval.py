@@ -11,10 +11,12 @@ import argparse
 import json
 import logging
 import statistics
+import time
+from collections.abc import Callable
 from datetime import date
 from pathlib import Path
 
-from app.ai.asr.base import ASRProvider
+from app.ai.asr.base import ASRProvider, AsrResult
 from app.ai.extract.base import Extractor, UtteranceInput
 from app.ai.guardrails import apply_guardrails
 from app.domain.fields import Registry
@@ -25,6 +27,21 @@ from scripts.eval_metrics import score_case, wer
 
 logger = logging.getLogger("eval")
 _MIME = {".webm": "audio/webm", ".m4a": "audio/mp4", ".ogg": "audio/ogg", ".wav": "audio/wav"}
+
+
+class PacedASR:
+    """Waits between ASR calls: Groq whisper-large-v3 allows 10 requests per minute on this tier."""
+
+    def __init__(
+        self, inner: ASRProvider, pause_s: float, sleep: Callable[[float], None] = time.sleep
+    ) -> None:
+        self._inner, self._pause_s, self._sleep, self._calls = inner, pause_s, sleep, 0
+
+    def transcribe(self, audio: bytes, filename: str, content_type: str) -> AsrResult:
+        if self._calls:
+            self._sleep(self._pause_s)
+        self._calls += 1
+        return self._inner.transcribe(audio, filename, content_type)
 
 
 def _p50(values: list[int]) -> str:
@@ -89,10 +106,12 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("root", type=Path)
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--pause", type=float, default=7.0, help="seconds between ASR calls")
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO)
     settings = Settings(_env_file=".env")
-    report = run_eval(args.root, build_asr(settings), build_extractor(settings), load_registry())
+    asr = PacedASR(build_asr(settings), args.pause)
+    report = run_eval(args.root, asr, build_extractor(settings), load_registry())
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(report, encoding="utf-8")
 
