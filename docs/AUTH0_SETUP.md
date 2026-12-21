@@ -9,7 +9,8 @@ For the project owner. Do the Auth0 steps once, type every secret into the Verce
    - Connections tab: keep only "Username-Password-Authentication" enabled (no Google or other social login).
 2. **Authentication → Database → Username-Password-Authentication → Settings: turn on "Disable Sign Ups".**
 3. **Applications → APIs → Create API:** name "AI Ultrasound API", Identifier `https://ai-ultrasound-api` (a name, not a real URL), signing algorithm RS256. Leave "Allow Offline Access" off.
-4. **User Management → Users → Create User** for each doctor (email and password) and give them the login details.
+4. **Authorize the application for the API.** Open *Applications → APIs → AI Ultrasound API → Application Access*, find the application, click *Edit*, and on the *User-Delegated Access* tab click *Grant Access* (the API has no permissions, so there is nothing to select). Without this, sign-in fails at `/auth/callback` with "Client ... is not authorized to access resource server".
+5. **User Management → Users → Create User** for each doctor (email and password) and give them the login details.
 
 ## 2. Values and where they go
 
