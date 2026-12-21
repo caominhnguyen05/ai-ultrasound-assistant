@@ -187,7 +187,10 @@ def _check_number(
     value, original = cand.value, None
     spoken = next((u for u in (_spoken_unit(text, n, field) for n in bound) if u), None)
     if spoken is None:
-        warnings.append(UNIT_MISSING)  # D31: no conversion without a spoken unit
+        # D79: a single-unit field trusts the LLM's normalised unit; a field with
+        # conversions still needs the unit heard in the transcript (D31).
+        if field.conversions or cand.unit is None:
+            warnings.append(UNIT_MISSING)
     else:
         unit, factor = spoken
         if factor != 1.0:

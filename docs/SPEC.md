@@ -147,7 +147,7 @@ Each candidate ends as **pass** (applied), **uncertain** (applied with status `u
 | 4 | number: no number in the quote equals the value | reject `value_mismatch` |
 | 5 | number binding (D73): field names between the previous number and this one | only this field's names → pass; another field's name only → reject `binding`; none, or several fields' names → `uncertain` + `binding_unverified` |
 | 6 | number: stated unit is not the field's unit, an alias, or a conversion unit | reject `unit_mismatch` |
-| 7 | number: unit token right after the number | canonical → as spoken; conversion unit (e.g. cm) → converted, `original` kept (D31); none → `uncertain` + `unit_missing` |
+| 7 | number: unit token right after the number | canonical → as spoken; conversion unit (e.g. cm) → converted, `original` kept (D31); none → `uncertain` + `unit_missing`, except a single-unit field whose LLM unit is the field's unit → applied as is (D79) |
 | 8 | enum: not exactly one valid option; set: no option or an invalid one | reject `option_invalid` |
 | 9 | text/list: no text | reject `schema` |
 | 10 | text not a substring of the quote (normalized) | reject `text_not_in_quote` |

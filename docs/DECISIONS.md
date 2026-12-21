@@ -49,7 +49,7 @@ Rules for agents: never change PENDING/ASSUMED to CONFIRMED without explicit use
 | ID | Status | Decision |
 |---|---|---|
 | D30 | CONFIRMED | The system records only what the doctor says. No inferred, derived or default clinical values (except D35). |
-| D31 | CONFIRMED | Unit conversion only when the unit is spoken; keep the original value and unit. Missing unit → `uncertain`. |
+| D31 | CONFIRMED | Unit conversion only when the unit is spoken; keep the original value and unit. Missing unit → `uncertain`. (Revised by D79 for single-unit fields.) |
 | D32 | CONFIRMED | (Superseded by D72.) Group statements (e.g. "các van bình thường") apply only to valves in the configured alias list; each field keeps its own evidence. |
 | D33 | CONFIRMED | No derived fields. If dictated FS differs from FS computed from LVIDd/LVIDs, show an informational warning only. |
 | D34 | CONFIRMED | Plausibility ranges in a config file produce warnings only; any value the doctor says can be recorded. |
@@ -115,6 +115,7 @@ Rules for agents: never change PENDING/ASSUMED to CONFIRMED without explicit use
 | D73 | CONFIRMED | Numeric binding and units (user approved 2026-12-20). A number whose nearest preceding field name belongs to another field is rejected (`binding`). A number with no field name before it, or after several names listed together ("LVIDd và LVIDs lần lượt 48 và 32"), is applied as `uncertain` with warning `binding_unverified`. A missing unit is applied as `uncertain` with warning `unit_missing` (D31). Each numeric field's form label also counts as its name. Consequence: a misheard name ("Chỉ số Ế là 55%") may fill EF as "Cần xác nhận". |
 | D74 | CONFIRMED | Revises D40 (user approved 2026-12-20). Two dictated values for one field are not a conflict: the latest wins (D69) and the field gets the info warning `earlier_value_differs` ("Lượt trước có giá trị khác"); it does not block finalize. Manual-vs-dictation conflicts are decided in S3. |
 | D75 | ASSUMED | Value rules per type: number, enum, set and text fields keep the latest value. Within one utterance, set candidates for one field are united; enum candidates that disagree give the later option with status `uncertain` and both details. Conclusions accumulate across included utterances in order, without duplicates. `original` is kept only when a unit was converted. Results stored by S2a are read as they are and not re-extracted. Plausibility ranges and the FS tolerance (5 percentage points) in `fields.yaml` are PROPOSED values (D70). |
+| D79 | ASSUMED | Revises D31 (user approved 2026-12-21). The LLM returns `unit` as one of the field's catalogue units even when Whisper spells it differently ("96 lần 1 phút" → `lần/phút`). For a field with a single unit and no conversion (heart rate, EF, FS, PASP, velocity), that unit is trusted: no `unit_missing` when the transcript's unit token is not recognised. A field with a cm/mm conversion still needs the unit heard in the transcript, otherwise `uncertain` + `unit_missing` and no conversion. A null unit from the LLM still gives `unit_missing`. Number in the quote, unit belonging to the field and binding checks are unchanged. (D76–D78 are taken by the S3 branch.) |
 
 ## Repository and documentation
 | ID | Status | Decision |
