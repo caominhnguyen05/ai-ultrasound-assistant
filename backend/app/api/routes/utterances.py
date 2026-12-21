@@ -15,6 +15,7 @@ from app.core.errors import AppError
 from app.services.extraction import rebuild_locked
 from app.storage import repositories as repo
 from app.storage.models import UtteranceRow
+from app.storage.usage import take_daily_slot
 
 router = APIRouter()
 logger = logging.getLogger("app.utterance")
@@ -88,6 +89,13 @@ def upload_utterance(
         raise AppError("audio_empty", "Tệp ghi âm trống.", 422)
     if len(data) > settings.max_audio_bytes:
         raise AppError("audio_too_large", "Tệp ghi âm quá lớn.", 413)
+
+    if not take_daily_slot(db, repo.today_vn(), settings.daily_utterance_cap):
+        raise AppError(
+            "daily_cap_reached",
+            "Đã đạt giới hạn số lượt ghi âm trong ngày. Vui lòng thử lại vào ngày mai.",
+            429,
+        )
 
     utterance_id = uuid.uuid4()
     key = f"sessions/{session_id}/utterances/{utterance_id}.{ext}"
