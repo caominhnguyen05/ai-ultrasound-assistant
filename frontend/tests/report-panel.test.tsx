@@ -262,3 +262,15 @@ it("Lịch sử is collapsed until Xem tất cả", () => {
   expect(screen.getByText(/Lượt #1 — Phân suất tống máu thất trái: 60 — Sai đơn vị/)).toBeInTheDocument();
   expect(screen.getByRole("button", { name: "Ẩn" })).toHaveAttribute("aria-expanded", "true");
 });
+
+it("gives every shown field a focusable anchor for the finalize links", () => {
+  const { container } = render(
+    <ReportPanel report={report({ lvef: field(), lv_contractility: field({ status: "recorded", value: "normal" }) })}
+      rejected={[]} stale={false} seqById={seqs} onRetry={noop} onPlay={noop} />,
+  );
+  for (const key of ["lvef", "lv_contractility"]) {
+    const anchor = container.querySelector(`#field-${key}`);
+    expect(anchor).not.toBeNull();
+    expect(anchor).toHaveAttribute("tabindex", "-1");
+  }
+});
