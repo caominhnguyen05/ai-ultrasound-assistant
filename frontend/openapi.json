@@ -72,38 +72,18 @@
       }
     },
     "/api/sessions": {
-      "get": {
-        "summary": "List Sessions",
-        "operationId": "list_sessions_api_sessions_get",
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "items": {
-                    "$ref": "#/components/schemas/SessionSummary"
-                  },
-                  "type": "array",
-                  "title": "Response List Sessions Api Sessions Get"
-                }
-              }
-            }
-          }
-        }
-      },
       "post": {
         "summary": "Create Session",
         "operationId": "create_session_api_sessions_post",
         "requestBody": {
+          "required": true,
           "content": {
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/NewSessionRequest"
               }
             }
-          },
-          "required": true
+          }
         },
         "responses": {
           "201": {
@@ -112,6 +92,67 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/SessionDetail"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "summary": "List Sessions",
+        "operationId": "list_sessions_api_sessions_get",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 200
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Q"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 200,
+              "minimum": 1,
+              "default": 100,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SessionSummary"
+                  },
+                  "title": "Response List Sessions Api Sessions Get"
                 }
               }
             }
@@ -1387,6 +1428,24 @@
             "type": "string",
             "format": "date",
             "title": "Exam Date"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "draft",
+              "exported",
+              "edited_after_export"
+            ],
+            "title": "Status"
+          },
+          "utterance_count": {
+            "type": "integer",
+            "title": "Utterance Count"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
           }
         },
         "type": "object",
@@ -1395,7 +1454,10 @@
           "created_at",
           "patient_name",
           "patient_code",
-          "exam_date"
+          "exam_date",
+          "status",
+          "utterance_count",
+          "updated_at"
         ],
         "title": "SessionSummary"
       },

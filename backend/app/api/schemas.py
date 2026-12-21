@@ -56,6 +56,9 @@ class SessionSummary(BaseModel):
     patient_name: str
     patient_code: str
     exam_date: date
+    status: Literal["draft", "exported", "edited_after_export"]
+    utterance_count: int
+    updated_at: datetime
 
 
 class RejectedOut(BaseModel):

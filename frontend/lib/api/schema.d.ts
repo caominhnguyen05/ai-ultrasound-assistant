@@ -474,6 +474,18 @@ export interface components {
              * Format: date
              */
             exam_date: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "draft" | "exported" | "edited_after_export";
+            /** Utterance Count */
+            utterance_count: number;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
         };
         /** SetChange */
         SetChange: {
@@ -612,7 +624,10 @@ export interface operations {
     };
     list_sessions_api_sessions_get: {
         parameters: {
-            query?: never;
+            query?: {
+                q?: string | null;
+                limit?: number;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -626,6 +641,15 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SessionSummary"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
