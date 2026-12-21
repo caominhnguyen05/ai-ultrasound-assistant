@@ -43,8 +43,11 @@ jobs:
       - name: Lint
         run: npm run lint
 
+      # Next 16 generates the PageProps/LayoutProps types; a clean checkout does not have them yet.
       - name: Type check
-        run: npx tsc --noEmit
+        run: |
+          npx next typegen
+          npx tsc --noEmit
 
       - name: Tests
         run: npm test
