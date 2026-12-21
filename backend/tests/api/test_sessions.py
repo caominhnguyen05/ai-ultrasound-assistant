@@ -66,7 +66,9 @@ def test_get_session_detail_has_empty_utterances(db_client):
 def test_list_sessions_newest_first(db_client):
     first = create(db_client, patient_name="Một").json()["id"]
     second = create(db_client, patient_name="Hai").json()["id"]
-    items = db_client.get("/api/sessions").json()
+    page = db_client.get("/api/sessions").json()
+    assert (page["page"], page["limit"], page["total"]) == (1, 20, 2)
+    items = page["items"]
     assert [i["id"] for i in items] == [second, first]
     assert items[0]["exam_date"] == today_vn().isoformat()
 
@@ -115,7 +117,7 @@ def _upload(client, sid, seq):
 
 
 def _item(client, sid):
-    return next(i for i in client.get("/api/sessions").json() if i["id"] == sid)
+    return next(i for i in client.get("/api/sessions").json()["items"] if i["id"] == sid)
 
 
 def test_list_has_status_count_and_updated_at(db_client, db_app, tmp_path):
@@ -148,7 +150,7 @@ def test_list_has_status_count_and_updated_at(db_client, db_app, tmp_path):
 
 
 def _names(client, **params):
-    return [i["patient_name"] for i in client.get("/api/sessions", params=params).json()]
+    return [i["patient_name"] for i in client.get("/api/sessions", params=params).json()["items"]]
 
 
 def test_search_by_name_or_code_newest_first(db_client):
@@ -204,4 +206,24 @@ def test_limit_is_applied_and_validated(db_client):
     assert len(_names(db_client, limit=1)) == 1
     assert len(_names(db_client)) == 3
     assert db_client.get("/api/sessions", params={"limit": 0}).status_code == 422
-    assert db_client.get("/api/sessions", params={"limit": 201}).status_code == 422
+    assert db_client.get("/api/sessions", params={"limit": 101}).status_code == 422
+
+
+def test_pages_do_not_overlap_with_equal_timestamps(db_client, db_app):
+    ids = [create(db_client, patient_code=f"SYN-{n}").json()["id"] for n in range(25)]
+    with db_app.state.engine.begin() as conn:
+        conn.execute(text("UPDATE sessions SET created_at = '2026-12-20T00:00:00Z'"))
+    first = db_client.get("/api/sessions").json()
+    second = db_client.get("/api/sessions", params={"page": 2}).json()
+    assert first["total"] == second["total"] == 25
+    assert len(first["items"]) == 20 and len(second["items"]) == 5
+    assert [row["id"] for row in first["items"] + second["items"]] == sorted(ids, reverse=True)
+
+
+def test_total_counts_matches_only(db_client):
+    for n in range(5):
+        create(db_client, patient_name="Bình" if n < 3 else "Khác")
+    assert db_client.get("/api/sessions", params={"q": "   "}).json()["total"] == 5
+    page = db_client.get("/api/sessions", params={"q": "binh", "page": 4, "limit": 2}).json()
+    assert page == {"items": [], "total": 3, "page": 4, "limit": 2}
+    assert db_client.get("/api/sessions", params={"page": 0}).status_code == 422

@@ -67,7 +67,7 @@ def test_manual_then_new_dictation(case, choice, expected):
     assert saved["version"] == 3 and saved["utterance_basis"] == [first["id"]]
     assert ef(saved)["conflict"] is None and ef(saved)["evidence"] == []
     assert ef(saved)["reviewed"][0]["quote"] == "EF 62%"
-    assert c.get("/api/sessions").json()[0]["patient_name"] == "Synthetic B"
+    assert c.get("/api/sessions").json()["items"][0]["patient_name"] == "Synthetic B"
     second = upload(case, 2)
     conflict = ef(extract(case))
     assert conflict["value"] == 60 and conflict["conflict"][0]["value"] == 55
@@ -127,7 +127,7 @@ def test_invalid_atomic(case, change):
     error = patch(case, 1, NAME, change, status=422)
     assert "Synthetic" not in str(error)
     assert c.get(url).json()["report"]["version"] == 1
-    assert c.get("/api/sessions").json()[0]["patient_name"] == "Synthetic"
+    assert c.get("/api/sessions").json()["items"][0]["patient_name"] == "Synthetic"
 
 
 def test_late_extraction(case):

@@ -12,6 +12,8 @@ def configure_logging(level: str) -> None:
         level=level.upper(), format="%(asctime)s %(levelname)s %(name)s %(message)s"
     )
     logging.getLogger().setLevel(level.upper())
+    # Uvicorn's access logger includes the query string. Use app.request instead.
+    logging.getLogger("uvicorn.access").disabled = True
 
 
 def install_request_logging(app: FastAPI) -> None:

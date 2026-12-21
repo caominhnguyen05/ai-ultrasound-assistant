@@ -454,6 +454,17 @@ export interface components {
             /** Exports */
             exports?: components["schemas"]["ExportOut"][];
         };
+        /** SessionPage */
+        SessionPage: {
+            /** Items */
+            items: components["schemas"]["SessionSummary"][];
+            /** Total */
+            total: number;
+            /** Page */
+            page: number;
+            /** Limit */
+            limit: number;
+        };
         /** SessionSummary */
         SessionSummary: {
             /**
@@ -627,6 +638,7 @@ export interface operations {
         parameters: {
             query?: {
                 q?: string | null;
+                page?: number;
                 limit?: number;
             };
             header?: never;
@@ -641,7 +653,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["SessionSummary"][];
+                    "application/json": components["schemas"]["SessionPage"];
                 };
             };
             /** @description Validation Error */

@@ -130,7 +130,7 @@ def test_deleted_session_is_gone(world):
     sid = make_session(world, utterances=1, exports=1)
     assert client.delete(f"/api/sessions/{sid}").status_code == 204
     assert client.get(f"/api/sessions/{sid}").status_code == 404
-    assert sid not in [i["id"] for i in client.get("/api/sessions").json()]
+    assert sid not in [i["id"] for i in client.get("/api/sessions").json()["items"]]
     assert client.delete(f"/api/sessions/{sid}").status_code == 404
 
 
@@ -139,7 +139,7 @@ def test_delete_works_in_every_status(world):
     draft = make_session(world, utterances=0, exports=0, patient_code="D-1")
     exported = make_session(world, utterances=1, exports=1, patient_code="D-2")
     edited = make_session(world, utterances=1, exports=2, patient_code="D-3")
-    statuses = {i["id"]: i["status"] for i in client.get("/api/sessions").json()}
+    statuses = {i["id"]: i["status"] for i in client.get("/api/sessions").json()["items"]}
     assert statuses == {draft: "draft", exported: "exported", edited: "exported"}
     version = client.get(f"/api/sessions/{edited}").json()["report"]["version"]
     client.patch(
@@ -149,11 +149,11 @@ def test_delete_works_in_every_status(world):
             "changes": [{"op": "set", "field": "lvef", "value": 40, "unit": "%"}],
         },
     )
-    statuses = {i["id"]: i["status"] for i in client.get("/api/sessions").json()}
+    statuses = {i["id"]: i["status"] for i in client.get("/api/sessions").json()["items"]}
     assert statuses[edited] == "edited_after_export"
     for sid in (draft, exported, edited):
         assert client.delete(f"/api/sessions/{sid}").status_code == 204
-    assert client.get("/api/sessions").json() == []
+    assert client.get("/api/sessions").json()["items"] == []
 
 
 def test_delete_log_has_no_patient_data(world, caplog):
