@@ -12,6 +12,7 @@ import { Label } from "@/components/ui/label";
 import {
   Select,
   SelectContent,
+  SelectGroup,
   SelectItem,
   SelectTrigger,
   SelectValue,
@@ -101,9 +102,11 @@ export function NewSessionForm() {
               <SelectTrigger id="sex" className="w-full">
                 <SelectValue placeholder="Chọn giới tính" />
               </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="Nam">Nam</SelectItem>
-                <SelectItem value="Nữ">Nữ</SelectItem>
+              <SelectContent alignItemWithTrigger={false} className="ring-foreground/20">
+                <SelectGroup>
+                  <SelectItem value="Nam">Nam</SelectItem>
+                  <SelectItem value="Nữ">Nữ</SelectItem>
+                </SelectGroup>
               </SelectContent>
             </Select>
           </div>
