@@ -284,7 +284,31 @@ def test_not_assessed_is_not_a_candidate_property():
 
 
 @pytest.mark.parametrize(
-    "spoken", ["lần trên 1 phút", "lần trên phút", "lần một phút", "lần / phút", "nhịp/phút"]
+    "spoken",
+    [
+        "lần trên 1 phút",
+        "lần trên phút",
+        "lần một phút",
+        "lần / phút",
+        "nhịp/phút",
+        "lần 1 phút",
+        "lần/1 phút",
+        "lần mỗi phút",
+        "lần trong 1 phút",
+        "lần trong một phút",
+        "lần/ph",
+        "l/p",
+        "l/ph",
+        "nhịp trên phút",
+        "nhịp trên 1 phút",
+        "nhịp 1 phút",
+        "nhịp một phút",
+        "nhịp mỗi phút",
+        "chu kỳ/phút",
+        "chu kỳ trên phút",
+        "ck/ph",
+        "bpm",
+    ],
 )
 def test_heart_rate_whisper_unit_variants_recorded(spoken):
     quote = f"nhịp tim 78 {spoken}"
