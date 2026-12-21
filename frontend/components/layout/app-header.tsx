@@ -18,7 +18,7 @@ export function AppHeader() {
         <Link href="/" aria-label={TITLE}
           className="flex min-w-0 items-center gap-2.5 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring/50">
           <span aria-hidden
-            className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground">
+            className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-teal-700 text-white">
             <HeartPulse className="size-4" />
           </span>
           <span className="truncate font-semibold tracking-tight">{TITLE}</span>
