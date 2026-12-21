@@ -119,7 +119,7 @@ Proposed as **D87 (ASSUMED)**:
 
 ### Task 5: Manual check and records
 
-- [ ] **Step 1:** Local backend (mock providers, test DB, local storage, `DAILY_UTTERANCE_CAP=2`) + `npm run dev`; in Chrome at 1280 px and 390 px: `/` lands on the history; create two sessions; search by an accent-free name and by code; open one, record three utterances (the third shows the cap message once, no retries); finalize and edit → "Đã sửa sau khi xuất" in the history; delete a session (cancel once, then confirm) → row gone and its URL shows the not-found state. Screenshots for the user.
+- [ ] **Step 1:** Local backend (mock providers, test DB, local storage, `DAILY_UTTERANCE_CAP=2`) + `npm run dev`; in Chrome at 1280 px and 390 px: `/` lands on the history; create two sessions; search by an accent-free name and by code; open one, record three utterances (the third shows the cap message once, no retries); finalize and edit → "Đã sửa sau khi xuất" in the history; delete a session (cancel once, then confirm) → row gone and opening its URL shows the workspace's error alert with the server message. Screenshots for the user.
 - [ ] **Step 2:** `docs/DECISIONS.md` D87; `docs/TASKS.md` S5-UI1 DONE with real counts; `HANDOFF.md`; `docs/TESTING.md` history and cap UI cases.
 - [ ] **Step 3: Commit** `Record D87 and S5-UI1 status`.
 
@@ -131,5 +131,5 @@ Proposed as **D87 (ASSUMED)**:
 - The search query is not kept in the URL; going back from a session clears it (D87 item 4).
 - More than 100 sessions: only the newest 100 are listed without a search (D86 item 3, no paging).
 - The cap is global; a tester can be blocked by others' recordings (D86 item 5).
-- Opening a session deleted from another tab shows the workspace's existing not-found state; no live refresh of the list.
+- Opening a session deleted from another tab shows the workspace's existing error alert (server message); no live refresh of the list.
 - The real deletion on Neon and S3 is checked in S5-QA1.
