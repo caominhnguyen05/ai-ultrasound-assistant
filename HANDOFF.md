@@ -1,5 +1,10 @@
 # Agent handoff
 
+## Latest update — 2026-12-21 (S2b closed; next S3 doctor corrections)
+- S2 and S2b are closed on main: full form (D72–D75), unit handling (D79), default LLM `openai/gpt-5.4-mini` (D80), conclusions and "không đánh giá" prompt rules (D81), eval script and first report, audio fixtures for full-01/02. S2-QA1 (live dictation of FULL-01..03 on production) was done by the user. P07 is not complete: full-03 audio is still to be recorded, then rerun `scripts.eval`.
+- Accepted open items (user decision 2026-12-21, handled later): Whisper hears "FS" as "EF" so EF is overwritten and FS is empty; the LLM sometimes fills `method` although the doctor did not say it (value equals the default, source becomes dictation). Other deferred minors are listed below in the S2b entry.
+- Next: S3 doctor corrections (S3-BE1, S3-BE2, S3-UI1, S3-UI2). Branch `s3-doctor-corrections` (worktree `.worktrees/s3-doctor-corrections`, PR #21 open, not merged) has the pinned I–VI header and current-section highlight plus its own decisions D76–D78; it is behind main. Before continuing it: merge main into it (expect a DECISIONS.md conflict: main added D79–D81 after D75), run backend and frontend suites on the result, then write the S3 plan for approval. The next free decision id on main is D82.
+
 ## Latest update — 2026-12-20 (not_assessed removed from the LLM contract; PR #22 merged)
 - Cause of the production bug (session `d2fca357-…`, utterance 5 "…không có bất cứ một cái chỉ số nào hết cả"): the S2b prompt/schema let the LLM return `not_assessed`. It used it for 8–9 measurement fields on that sentence (4 of 4 probes); guardrails accepted it (quote was the whole sentence) and the latest statement replaced LVIDd 46.5.
 - User decision (option A): dictation never produces `not_assessed`. Removed from the prompt (an utterance with no values returns an empty list), output schema, `Candidate` and guardrails; the status stays in the report model and UI for the doctor's manual choice (S3) and the export (D54). D41 marked superseded; SPEC §5.2–5.4 and GLOSSARY updated. Stored results with `status: not_assessed` (only the QA-S2B-001 session) are dropped on load.
