@@ -34,8 +34,11 @@ def today_vn() -> date:
     return datetime.now(UTC).astimezone(VN_TZ).date()
 
 
-def create_session(db: Session, section_i: SectionI, registry: Registry) -> uuid.UUID:
+def create_session(
+    db: Session, section_i: SectionI, registry: Registry, *, owner_sub: str
+) -> uuid.UUID:
     row = SessionRow(
+        owner_sub=owner_sub,
         patient_name=section_i.patient_name,
         patient_code=section_i.patient_code,
         search_key=search_key(section_i.patient_name, section_i.patient_code),
@@ -187,11 +190,14 @@ def _status(report: ReportRow) -> Literal["draft", "exported", "edited_after_exp
     return "exported" if report.exported_version == report.version else "edited_after_export"
 
 
-def list_sessions(db: Session, q: str | None, page: int, limit: int) -> SessionPage:
+def list_sessions(
+    db: Session, q: str | None, page: int, limit: int, *, owner_sub: str
+) -> SessionPage:
+    """Only the caller's sessions (D90); a NULL owner never matches."""
     matching = (
         select(SessionRow.id)
         .join(ReportRow, ReportRow.session_id == SessionRow.id)
-        .where(SessionRow.deleted_at.is_(None))
+        .where(SessionRow.deleted_at.is_(None), SessionRow.owner_sub == owner_sub)
     )
     term = search_term(q or "")
     if term:

@@ -26,6 +26,8 @@ class SessionRow(Base):
     patient_code: Mapped[str] = mapped_column(Text)
     search_key: Mapped[str] = mapped_column(Text, default="", server_default="")
     deleted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    # Auth0 `sub` of the doctor who created it (D90); NULL for sessions made before D90.
+    owner_sub: Mapped[str | None] = mapped_column(Text, nullable=True)
 
 
 class UtteranceRow(Base):
