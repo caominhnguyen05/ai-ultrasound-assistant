@@ -48,6 +48,15 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   } catch {
     body = undefined;
   }
+  if (response.status === 401) {
+    // The Auth0 session ended (D89 item 6): sign in again and come back to this page (path only).
+    if (typeof window !== "undefined") {
+      // Full-page navigation on purpose: /auth/login is served by the Auth0 SDK, not by a Next page.
+      // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+      window.location.assign(`/auth/login?returnTo=${encodeURIComponent(window.location.pathname)}`);
+    }
+    throw new ApiError("unauthenticated", "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.", 401);
+  }
   if (!response.ok) {
     const err = body as { code?: unknown; message_vi?: unknown } | undefined;
     if (typeof err?.code === "string" && typeof err?.message_vi === "string") {
