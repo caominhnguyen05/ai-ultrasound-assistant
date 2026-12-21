@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-Status: PROPOSED 2026-12-20, awaiting user approval. Nothing is implemented.
+Status: IMPLEMENTED on `s4-docx-template-renderer` on 2026-12-21. Word layout QA follows in S4-QA1.
 
 **Goal:** Produce `backend/templates/cardiac_report.docx` (the reference form with only blanks and ☐ boxes turned into tags) and a pure function that renders a `ReportState` into DOCX bytes. Rendering an empty report reproduces the original form text exactly.
 
@@ -13,9 +13,9 @@ Status: PROPOSED 2026-12-20, awaiting user approval. Nothing is implemented.
 **Spec:** `docs/SPEC.md` §4 (report model) and §6 "Rendering"; `docs/GLOSSARY.md`; `docs/DECISIONS.md` D35, D39, D54; `docs/ARCHITECTURE.md` (`export/docx_renderer.py`, `templates/`, "DOCX placeholders break layout"). Template: `docs/templates/ultrasound_report_template.docx` (read only).
 
 ## Decisions this plan needs from the user
-The next free decision ID is D79 (D76–D78 are used by S3).
+D82 records the rendering defaults. D76–D78 cover S3 and D79–D81 cover S2b changes.
 
-- **D79 (proposed, ASSUMED): export value rules.** All are defaults the user may change.
+- **D82 (ASSUMED): export value rules.** All are defaults the user may change.
   1. Numbers print as stored, with a dot as decimal separator like the screen (`String(value)` in the UI), rounded to 6 decimals with trailing zeros removed (`46.0` → `46`, `46.5` → `46.5`).
   2. `not_assessed` (D54): number/text rows print "Không đánh giá" in the value cell. Enum/set rows leave every box ☐ and append "Không đánh giá" at the end of the cell.
   3. `uncertain` prints the value like `recorded`, without a marker. The doctor accepted the exact version in the finalize dialog (D47).
@@ -67,7 +67,7 @@ The builder (Task 1) writes `N` from the length of the original dot run it repla
 - Create `backend/app/export/__init__.py`, `backend/app/export/docx_renderer.py`: tag parsing, value formatting, zip handling.
 - Create `backend/tests/golden/__init__.py`, `docx_text.py` (text extraction helper), `test_template.py`, `test_empty_render.py`, `test_filled_render.py`.
 - Modify `backend/Dockerfile` (add `COPY templates ./templates`; the image currently copies only `app`, `config`, `alembic`).
-- Modify `docs/DECISIONS.md` (D79), `docs/ARCHITECTURE.md` (add `scripts/build_template.py`), `docs/TASKS.md`, `HANDOFF.md`.
+- Modify `docs/DECISIONS.md` (D82), `docs/ARCHITECTURE.md` (add `scripts/build_template.py`), `docs/TASKS.md`, `HANDOFF.md`.
 
 ---
 
@@ -105,16 +105,16 @@ The builder (Task 1) writes `N` from the length of the original dot run it repla
 
 Left untouched on purpose: table 0 row 0 and row 1 cell 0 (facility, report ID, address), the "Ghi chú / tham chiếu" column (table 3, cell 3), Section VI. The title, the "không phải biểu mẫu chính thức" notice and the footer stay as in the original.
 
-- [ ] **Step 1: Write the failing tests** in `tests/golden/test_template.py`:
+- [x] **Step 1: Write the failing tests** in `tests/golden/test_template.py`:
   - `test_template_exists_and_is_valid_zip`: the file opens with `zipfile`, `word/document.xml` parses with `ElementTree`.
   - `test_original_template_is_unchanged`: the SHA-256 of `docs/templates/ultrasound_report_template.docx` equals a constant recorded in the test (the read-only guarantee; record the hash from the current file).
   - `test_builder_is_reproducible`: `build_template(original, tmp_path / "t.docx")` yields a `word/document.xml` identical to the committed template's, and every other zip entry identical byte for byte to the original's.
   - `test_every_registry_field_is_tagged`: for every `f` in `load_registry().all()` at least one tag in `document.xml` references `f.key` (`val`, `box`, `detail`, `na`), and every `box` tag's CODE is one of the field's option codes.
   - `test_only_intended_blanks_remain`: after removing tags, the only remaining dot runs of 4+ are in header table 0 (facility, report ID, address), the "Ghi chú / tham chiếu" cells, and Section VI.
-- [ ] **Step 2: Run to verify they fail.** `.venv/Scripts/python -m pytest tests/golden/test_template.py -q` → FAIL (missing template and script).
-- [ ] **Step 3: Implement `paragraph_texts`, then `build_template`** following the table above. The builder works on `document.xml` as text: it locates cells via `ElementTree` for indexing, then rewrites the matching `<w:t>` strings in the raw XML so every other byte of the part is untouched. Copy all other zip entries unchanged, same order and compression. Add a CLI `if __name__ == "__main__"` with the two default paths.
-- [ ] **Step 4: Generate the template** with `PYTHONUTF8=1 .venv/Scripts/python -m scripts.build_template` and run the tests → PASS.
-- [ ] **Step 5: Commit** `git add backend/scripts/build_template.py backend/templates backend/tests/golden && git commit -m "Add tagged DOCX template and builder (S4-BE1)"`.
+- [x] **Step 2: Run to verify they fail.** `.venv/Scripts/python -m pytest tests/golden/test_template.py -q` → FAIL (missing template and script).
+- [x] **Step 3: Implement `paragraph_texts`, then `build_template`** following the table above. The builder works on `document.xml` as text: it locates cells via `ElementTree` for indexing, then rewrites the matching `<w:t>` strings in the raw XML so every other byte of the part is untouched. Copy all other zip entries unchanged, same order and compression. Add a CLI `if __name__ == "__main__"` with the two default paths.
+- [x] **Step 4: Generate the template** with `PYTHONUTF8=1 .venv/Scripts/python -m scripts.build_template` and run the tests → PASS.
+- [x] **Step 5: Commit** `git commit -m "Add tagged DOCX template and builder (S4-BE1)"` after staging the builder, template and template golden tests.
 
 ---
 
@@ -128,15 +128,15 @@ Left untouched on purpose: table 0 row 0 and row 1 cell 0 (facility, report ID, 
 - Consumes: `paragraph_texts` (Task 1); `ReportState`, `FieldValue` (`app/domain/report.py`); `Registry`, `load_registry` (`app/domain/fields.py`).
 - Produces: `class ExportError(ValueError)` and `render_docx(state: ReportState, registry: Registry | None = None, template: bytes | None = None) -> bytes` in `app/export/docx_renderer.py`. `registry` defaults to `load_registry()`; `template` defaults to `backend/templates/cardiac_report.docx` read from disk (path relative to the module, not the working directory).
 
-- [ ] **Step 1: Write the failing test** `test_empty_report_reproduces_original_text`. Build an empty state: every registry key `FieldValue()` (not `new_report_state`, whose D35 default would tick the method box), `SectionI(patient_name="", patient_code="")`, `exam_date=date(2026, 12, 20)`. Assert `paragraph_texts(render_docx(state))` equals `paragraph_texts(original)` except that the one paragraph starting `Ngày thực hiện:` ends with `20/12/2026`. Also `test_render_keeps_other_parts_identical` (every zip entry other than `word/document.xml` is byte-identical to the template's) and `test_output_is_well_formed` (`document.xml` parses).
-- [ ] **Step 2: Run to verify it fails** → FAIL (no module).
-- [ ] **Step 3: Implement `render_docx`.** One `re.sub(r"\{\{(.+?)\}\}", fn, xml)` pass so replacement text is never rescanned; `fn` dispatches on the tag kind and returns XML-escaped text (`xml.sax.saxutils.escape`; strip C0 control characters except tab). An unknown kind, unknown field key or a malformed tag raises `ExportError`. Resolution rules follow the grammar table; this task implements blanks, `box`, `na`, `date`, `s1`, `sex` and `val`/`detail` for blank values only (all other values come in Task 3). Missing keys in `state.fields` count as `FieldValue()`. When a substituted `w:t` begins or ends with a space, ensure `xml:space="preserve"` on it.
-- [ ] **Step 4: Run to verify it passes** → PASS.
-- [ ] **Step 5: Commit** `git commit -m "Add DOCX renderer core with empty-render golden (S4-BE1)"`.
+- [x] **Step 1: Write the failing test** `test_empty_report_reproduces_original_text`. Build an empty state: every registry key `FieldValue()` (not `new_report_state`, whose D35 default would tick the method box), `SectionI(patient_name="", patient_code="")`, `exam_date=date(2026, 12, 20)`. Assert `paragraph_texts(render_docx(state))` equals `paragraph_texts(original)` except that the one paragraph starting `Ngày thực hiện:` ends with `20/12/2026`. Also `test_render_keeps_other_parts_identical` (every zip entry other than `word/document.xml` is byte-identical to the template's) and `test_output_is_well_formed` (`document.xml` parses).
+- [x] **Step 2: Run to verify it fails** → FAIL (no module).
+- [x] **Step 3: Implement `render_docx`.** One `re.sub(r"\{\{(.+?)\}\}", fn, xml)` pass so replacement text is never rescanned; `fn` dispatches on the tag kind and returns XML-escaped text (`xml.sax.saxutils.escape`; remove invalid XML characters and preserve newlines and tabs as Word elements). An unknown kind, unknown field key or a malformed tag raises `ExportError`. Resolution rules follow the grammar table; this task implements blanks, `box`, `na`, `date`, `s1`, `sex` and `val`/`detail` for blank values only (all other values come in Task 3). Missing keys in `state.fields` count as `FieldValue()`. When a substituted `w:t` begins or ends with a space, ensure `xml:space="preserve"` on it.
+- [x] **Step 4: Run to verify it passes** → PASS.
+- [x] **Step 5: Commit** Commit the renderer and both sets of golden tests together with Task 3.
 
 ---
 
-### Task 3: Filled rendering rules (D79)
+### Task 3: Filled rendering rules (D82)
 
 **Files:**
 - Modify: `backend/app/export/docx_renderer.py`
@@ -146,21 +146,21 @@ Left untouched on purpose: table 0 row 0 and row 1 cell 0 (facility, report ID, 
 - Consumes: `render_docx`, `paragraph_texts`. A helper `make_state(**fields)` in the test builds a state from `FieldValue` objects.
 - Produces: no new public names; adds `format_number(value: float) -> str` (module-level, tested directly).
 
-- [ ] **Step 1: Write the failing tests** (each asserts on `paragraph_texts` of the render):
+- [x] **Step 1: Write the failing tests** (each asserts on `paragraph_texts` of the render):
   - `test_number_formatting`: `format_number(46.0) == "46"`, `46.5 → "46.5"`, `4.800000000000001 → "4.8"`, `62 → "62"`.
   - `test_filled_measurements`: `lvidd=46.5`, `lvef=62`, `heart_rate=70`, text field `lv_regional_function="Giảm động vùng thành dưới"` appear in their cells; the unit and the note column are unchanged.
   - `test_enum_and_set_boxes`: `mitral_valve` value `["regurgitation"]` with `detail="Hở nhẹ"` → `☐ Bình thường  ☒ Hở  ☐ Hẹp  Mức độ/nhận xét: Hở nhẹ`; `modalities` `["2D", "Doppler"]` ticks two boxes; `image_quality` `"good"`; the `method` default (status `recorded`, source `default`) → `☒ Siêu âm tim qua thành ngực`.
-  - `test_uncertain_prints_like_recorded` (D79 rule 3).
+  - `test_uncertain_prints_like_recorded` (D82 rule 3).
   - `test_not_assessed_each_field_kind`: one field each of number (`lvef`), text (`lv_regional_function`), enum (`lv_contractility`), set (`mitral_valve`) with status `not_assessed` and value `None`: the number/text cells read `Không đánh giá`; the enum/set cells end with `  Không đánh giá` and all boxes are ☐; the phrase occurs exactly once per cell.
   - `test_section_i_values`: name, code, address, phone, indication, referring doctor, `sex="Nữ"` → `☐ Nam   ☒ Nữ`, `birth_date="1980-03-05"` → `05/03/1980`, `birth_date="khoảng 1980"` verbatim; `exam_date` `20/12/2026`.
   - `test_conclusion_line_counts`: 0 conclusions → `1. ....` `2. ....` `3. ....` (full original dots); 3 → no extra line; 5 → lines `4. …` and `5. …` after line 3 and before the recommendations line; `["  "]` counts as blank. Recommendations text fills its line.
   - `test_markup_and_tag_syntax_in_values_print_literally`: `detail="<b>&</b> {{val:lvidd:16}}"` appears as that literal text and `document.xml` still parses.
   - `test_missing_field_keys_render_blank`: a state with only `lvidd`, `lvids`, `lvef` renders without error and matches the empty golden elsewhere.
   - `test_unknown_option_code_raises`: `lv_contractility` value `"bogus"` raises `ExportError`; so does a number field holding a string.
-- [ ] **Step 2: Run to verify they fail** → FAIL.
-- [ ] **Step 3: Implement the value rules** of D79 in the renderer: `format_number` rounds to 6 decimals via `Decimal` and removes trailing zeros; `box` ticks only when `status` is `recorded` or `uncertain`; `detail` and strings are stripped, with empty meaning blank; `concl:extra` emits `<w:br/><w:t xml:space="preserve">N. text</w:t>` per conclusion beyond three; value type checks raise `ExportError`.
-- [ ] **Step 4: Run the whole backend suite and linters:** `.venv/Scripts/python -m pytest -q`, `.venv/Scripts/python -m ruff check .`, `.venv/Scripts/python -m ruff format --check .` → no failures (DB tests stay skipped without `TEST_DATABASE_URL`).
-- [ ] **Step 5: Commit** `git commit -m "Render filled values into the DOCX template (S4-BE1)"`.
+- [x] **Step 2: Run to verify they fail** → FAIL.
+- [x] **Step 3: Implement the value rules** of D82 in the renderer: `format_number` rounds to 6 decimals via `Decimal` and removes trailing zeros; `box` ticks only when `status` is `recorded` or `uncertain`; `detail` and strings are stripped, with empty meaning blank; `concl:extra` emits `<w:br/><w:t xml:space="preserve">N. text</w:t>` per conclusion beyond three; value type checks raise `ExportError`.
+- [x] **Step 4: Run the whole backend suite and linters:** `.venv/Scripts/python -m pytest -q`, `.venv/Scripts/python -m ruff check .`, `.venv/Scripts/python -m ruff format --check .` → 272 passed, 24 real-provider tests deselected, with disposable PostgreSQL and a short local temp path. Ruff checks passed.
+- [x] **Step 5: Commit** `git commit -m "Render filled values into the DOCX template (S4-BE1)"`.
 
 ---
 
@@ -169,9 +169,9 @@ Left untouched on purpose: table 0 row 0 and row 1 cell 0 (facility, report ID, 
 **Files:**
 - Modify: `backend/Dockerfile`, `docs/DECISIONS.md`, `docs/ARCHITECTURE.md`, `docs/TASKS.md`, `HANDOFF.md`
 
-- [ ] **Step 1: Dockerfile.** Add `COPY templates ./templates` next to the other `COPY` lines. Check `.dockerignore` does not exclude `templates`. If Docker is installed, `docker build backend` succeeds and `docker run --rm <image> python -c "from app.export.docx_renderer import render_docx"` exits 0; if not, state that it was not run.
-- [ ] **Step 2: Records.** Add D79 (ASSUMED) to `docs/DECISIONS.md` with the eight rules; add `scripts/build_template.py` to the layout in `docs/ARCHITECTURE.md`; mark S4-BE1 `DONE` in `docs/TASKS.md` only after Task 3's run passes, quoting the real counts; add a short `HANDOFF.md` entry with the commands and outcomes.
-- [ ] **Step 3: Commit** `git commit -m "Package the DOCX template and record D79 (S4-BE1)"`.
+- [x] **Step 1: Dockerfile.** Add `COPY templates ./templates` next to the other `COPY` lines. Check `.dockerignore` does not exclude `templates`. If Docker is installed, `docker build backend` succeeds and `docker run --rm <image> python -c "from app.export.docx_renderer import render_docx"` exits 0; if not, state that it was not run.
+- [x] **Step 2: Records.** Add D82 (ASSUMED) to `docs/DECISIONS.md` with the eight rules; add `scripts/build_template.py` to the layout in `docs/ARCHITECTURE.md`; mark S4-BE1 `DONE` in `docs/TASKS.md` only after Task 3's run passes, quoting the real counts; add a short `HANDOFF.md` entry with the commands and outcomes.
+- [x] **Step 3: Commit** `git commit -m "Package the DOCX template and record D82 (S4-BE1)"`.
 
 ## Closing checks
 - `.venv/Scripts/python -m pytest -q` shows the real totals (new golden tests included) and still skips the DB tests only for `TEST_DATABASE_URL`.

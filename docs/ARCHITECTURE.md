@@ -60,6 +60,7 @@ ai-ultrasound-assistant/
 │   ├── config/fields.yaml         fields mirroring the template rows: types, units, options,
 │   │                              field names, plausibility ranges (D72)
 │   ├── templates/cardiac_report.docx   placeholder copy of the reference form
+│   ├── scripts/build_template.py     rebuilds the placeholder copy from the reference
 │   ├── alembic/
 │   ├── Dockerfile  .dockerignore
 │   └── tests/{unit,api,golden}/

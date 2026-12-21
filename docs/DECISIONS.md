@@ -133,6 +133,12 @@ Rules for agents: never change PENDING/ASSUMED to CONFIRMED without explicit use
 | D77 | CONFIRMED | A manual correction saves without a conflict prompt. A later differing dictation keeps the doctor's value and shows a small inline warning so the doctor can decide. |
 | D78 | CONFIRMED | The MVP assumes one doctor in one tab. Keep backend version checks to protect edits from late results. Multi-tab editing is outside the MVP. |
 
+## DOCX rendering (S4-BE1)
+
+| ID | Status | Decision |
+|---|---|---|
+| D82 | ASSUMED | Print stored measurements with a decimal point and up to six fractional digits. Print uncertain values like recorded values. For `not_assessed`, print “Không đánh giá” in numeric/text cells or after the unticked options in choice cells. Keep the note/reference column, facility, address, report ID and signature names as the original blanks. Format ISO birth dates as `dd/mm/yyyy` and keep other birth date strings as entered. Treat whitespace-only text as blank and print available details even when no option is ticked. Keep three conclusion slots and add lines for further conclusions. Fill recommendations in the supplied form. |
+
 ## Still open
 | ID | Status | Question |
 |---|---|---|
