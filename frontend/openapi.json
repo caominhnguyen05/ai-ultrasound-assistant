@@ -1236,13 +1236,16 @@
                 "type": "number"
               },
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 2000
               },
               {
                 "items": {
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 2000
                 },
-                "type": "array"
+                "type": "array",
+                "maxItems": 100
               }
             ],
             "title": "Value"
@@ -1261,7 +1264,8 @@
           "detail": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 2000
               },
               {
                 "type": "null"
@@ -1296,7 +1300,8 @@
           "value": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 2000
               },
               {
                 "type": "null"

@@ -58,6 +58,7 @@ Example of a single atomic report save using synthetic values
 }
 ```
 
+- Cap sizes (review 2026-12-21): a text value, a detail and each list item at 2000 characters, a list at 100 items (`MAX_TEXT`, `MAX_LIST_ITEMS` in `schemas.py`; the editor inputs use the same `maxLength`). Larger values get the generic 422 and persist nothing.
 - Accept only a non-empty list of distinct, allowlisted targets. Use explicit `clear`, `not_assessed` and `resolve` operations for clinical fields. A resolution chooses `keep_manual` or `use_dictation` from the locked version. A validated `set` supplies a replacement. Reject stale or missing choices and any client-supplied evidence or metadata.
 - Validate Section I using the existing `SectionI` keys. Require name and code. In the same transaction synchronize `SessionRow.patient_name` and `patient_code` with the report so the header, history and reopened form agree. Exclude all patient fields and manual notes from provider calls.
 - Use the S2b registry for finite numbers and canonical units, option codes, sets, allowed `detail`, text and ordered conclusions. Require explicit unit confirmation when a unit is missing. Preserve the combined `tricuspid_pulmonary_valve` row. Allow only Section III `<key>_note` text as manual-only notes (D42). Keep notes outside the extraction registry. Support older JSONB reports with missing keys, notes and conflict data.

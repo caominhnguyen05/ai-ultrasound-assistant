@@ -254,3 +254,34 @@ def test_missing_stored_audio(case):
     assert c.post(path).json()["error_code"] == "storage_failed"
     assert c.post(path).status_code == 404
     assert app.asr.calls == 1
+
+
+TOO_LONG = "x" * 2001
+AT_LIMIT = "x" * 2000
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        {"op": "note", "field": "lvidd_note", "value": TOO_LONG},
+        {"op": "patient", "field": "referring_doctor", "value": TOO_LONG},
+        {"op": "set", "field": "recommendations", "value": TOO_LONG},
+        {"op": "set", "field": "pericardium_other", "value": "present", "detail": TOO_LONG},
+        {"op": "set", "field": "conclusions", "value": ["a"] * 101},
+        {"op": "set", "field": "conclusions", "value": ["a", TOO_LONG]},
+    ],
+)
+def test_size_limits_reject_and_persist_nothing(case, change):
+    c, _, url = case
+    patch(case, 1, change, status=422)
+    assert c.get(url).json()["report"]["version"] == 1
+
+
+def test_values_at_the_limit_are_accepted(case):
+    report = patch(
+        case,
+        1,
+        {"op": "note", "field": "lvidd_note", "value": AT_LIMIT},
+        {"op": "set", "field": "conclusions", "value": ["a"] * 100},
+    )
+    assert report["state"]["notes"]["lvidd_note"] == AT_LIMIT

@@ -11,6 +11,9 @@ import type { FieldMeta } from "@/lib/session/labels";
 import type { InputValue, ReportEdits } from "@/lib/session/use-report-edits";
 import { emptyNewSession, validateNewSession } from "@/lib/validation/new-session";
 
+// Server limit for one text value (backend MAX_TEXT).
+const MAX_TEXT = 2000;
+
 function onEnter(event: KeyboardEvent<HTMLInputElement | HTMLTextAreaElement>) {
   if (event.key === "Enter" && !event.nativeEvent.isComposing && !event.shiftKey) {
     event.preventDefault();
@@ -64,7 +67,7 @@ function PlainEditor({ name, label, stored, edits, op }: {
         <Choice options={["Nam", "Nữ"].map((code) => ({ code, label_vi: code }))}
           label={label} value={raw} select={save} />
       ) : (
-        <Input value={raw} aria-label={label} aria-invalid={draft?.phase === "failed"}
+        <Input value={raw} maxLength={MAX_TEXT} aria-label={label} aria-invalid={draft?.phase === "failed"}
           placeholder={op === "note" ? "Ghi chú" : "—"}
           onChange={(e) => edits.edit(name, { value: e.target.value })}
           onKeyDown={onEnter} onBlur={() => { if (draft?.phase === "editing") save(raw); }} />
@@ -163,10 +166,10 @@ export function FieldEditor({ meta, field, edits }: Props) {
           })}
         </div>
       ) : (
-        <Textarea {...control} placeholder={type === "list" ? "Mỗi kết luận một dòng · Shift + Enter để xuống dòng" : "—"} />
+        <Textarea {...control} maxLength={type === "list" ? undefined : MAX_TEXT} placeholder={type === "list" ? "Mỗi kết luận một dòng · Shift + Enter để xuống dòng" : "—"} />
       )}
       {meta.detail_label && (
-        <Input aria-label={label + " · " + meta.detail_label} placeholder={meta.detail_label}
+        <Input aria-label={label + " · " + meta.detail_label} placeholder={meta.detail_label} maxLength={MAX_TEXT}
           value={detail ?? ""} onKeyDown={onEnter} onBlur={blur}
           onChange={(e) => edits.edit(key, { value, detail: e.target.value })} />
       )}

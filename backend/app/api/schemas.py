@@ -70,6 +70,12 @@ class ExtractResponse(BaseModel):
     rejected: list[RejectedOut]
 
 
+# Size caps for what the doctor can store in the report (the API is public until S5 adds auth).
+MAX_TEXT = 2000
+MAX_LIST_ITEMS = 100
+Text = Annotated[str, StringConstraints(max_length=MAX_TEXT)]
+
+
 class StrictRequest(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True, allow_inf_nan=False)
 
@@ -85,15 +91,15 @@ class InclusionRequest(Versioned):
 class TextChange(StrictRequest):
     op: Literal["patient", "note"]
     field: str
-    value: str | None
+    value: Text | None
 
 
 class SetChange(StrictRequest):
     op: Literal["set"]
     field: str
-    value: float | str | list[str]
+    value: float | Text | Annotated[list[Text], Field(max_length=MAX_LIST_ITEMS)]
     unit: str | None = None
-    detail: str | None = None
+    detail: Text | None = None
 
 
 class BlankChange(StrictRequest):

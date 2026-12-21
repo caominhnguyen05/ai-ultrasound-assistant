@@ -10,6 +10,8 @@
 
 ## S3 doctor corrections (2026-12-20, local branch `s3-doctor-corrections`)
 
+- Review of S3 against the plan (2026-12-21; the user approved the plan): code matches the plan, no Critical finding. Fixed: `PATCH /report` had no size limits (a 2 MB note and 20,000 conclusions were accepted); now 2000 characters per text, detail and list item, 100 list items, with tests and matching `maxLength` in the editor. Not fixed, minor: a default `method` value is labelled "Giá trị nhập tay" in the conflict box; an upload stuck in `pending` after a server crash cannot be retried (409); out-of-range numbers (EF -5, 1e300) are saved with only the `range` warning, to be decided for S4 finalize. S3-QA1 on production still open.
+
 - The report header now keeps the I–VI navigation in view while scrolling and highlights the current section. Anchor jumps account for the header height when the links wrap. Frontend verification passed with 110 tests, lint, build and browser checks at 390, 1024 and 1280 px.
 - Integrated S2b through `2a15e0d`. [S3 implementation](docs/plans/S3-doctor-corrections.md) covers all four development tasks. D24 and D76–D78 govern exclusion, protected blanks, inline review and one-tab editing.
 - `PATCH /report` saves versioned manual changes. Each protected field keeps reviewed quotes separately from dictated evidence. New rejected values remain visible. Inclusion changes rebuild the report from stored results. ASR retry reads the original stored audio and uses an expiring attempt ID.
