@@ -2,6 +2,7 @@ import { FlaskConical, HeartPulse } from "lucide-react";
 import Link from "next/link";
 import { Suspense } from "react";
 
+import { buttonVariants } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 
 import { HistoryLink } from "./history-link";
@@ -12,7 +13,11 @@ const TITLE = "Trợ lý báo cáo siêu âm tim";
 
 /** App header (D85): brand link home, synthetic-data marker, "Phiên mới". Sticky at the top
  *  (height `--app-header-h`); the report tab bar and recorder panel sit below it. */
-export function AppHeader() {
+export type HeaderAuth = "in" | "out" | "off" | "pending";
+
+/** `auth`: "out" shows only the sign-in link; "in" adds a sign-out link; "off" (local development
+ *  without login) shows the buttons only; "pending" shows the brand while the session is read. */
+export function AppHeader({ auth = "off" }: { auth?: HeaderAuth }) {
   return (
     <header className="sticky top-0 z-30 h-14 border-b bg-background">
       <PageContainer className="flex h-full items-center justify-between gap-4">
@@ -28,11 +33,20 @@ export function AppHeader() {
           <Badge variant="outline" className="hidden text-muted-foreground sm:inline-flex">
             <FlaskConical aria-hidden /> Dữ liệu giả lập
           </Badge>
-          {/* usePathname() must stream inside Suspense (blocking-prerender-client-hook). */}
-          <Suspense fallback={null}>
-            <HistoryLink />
-            <NewSessionLink />
-          </Suspense>
+          {(auth === "in" || auth === "off") && (
+            /* usePathname() must stream inside Suspense (blocking-prerender-client-hook). */
+            <Suspense fallback={null}>
+              <HistoryLink />
+              <NewSessionLink />
+            </Suspense>
+          )}
+          {/* Plain anchors: /auth/* is served by the Auth0 SDK, not by a page. */}
+          {auth === "out" && (
+            <a href="/auth/login?returnTo=/sessions" className={buttonVariants({ size: "sm" })}>Đăng nhập</a>
+          )}
+          {auth === "in" && (
+            <a href="/auth/logout" className={buttonVariants({ size: "sm", variant: "outline" })}>Đăng xuất</a>
+          )}
         </div>
       </PageContainer>
     </header>

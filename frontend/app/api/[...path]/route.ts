@@ -3,7 +3,7 @@ import type { NextRequest } from "next/server";
 import { auth0 } from "@/lib/auth/auth0";
 import { authDisabled, backendUrl } from "@/lib/auth/backend";
 
-export const runtime = "nodejs";
+// Node.js is the default runtime; `runtime` segment config is rejected with cacheComponents.
 export const maxDuration = 300;
 
 const REQUEST_HEADERS = ["content-type", "content-length", "range", "accept", "if-none-match", "if-modified-since"];

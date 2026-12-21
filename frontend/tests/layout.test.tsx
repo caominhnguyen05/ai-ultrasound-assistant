@@ -48,3 +48,33 @@ it("header and pages share one container", () => {
   expect(classes).toEqual(expect.arrayContaining(["mx-auto", "max-w-7xl", "px-4", "sm:px-6", "lg:px-8"]));
   expect(shell.className.split(" ")).toEqual(expect.arrayContaining(classes));
 });
+
+it("logged out: only the brand and the sign-in link", () => {
+  render(<AppHeader auth="out" />);
+  expect(screen.getByRole("link", { name: "Đăng nhập" })).toHaveAttribute("href", "/auth/login?returnTo=/sessions");
+  expect(screen.queryByRole("link", { name: "Lịch sử" })).not.toBeInTheDocument();
+  expect(screen.queryByRole("link", { name: "Phiên mới" })).not.toBeInTheDocument();
+  expect(screen.queryByRole("link", { name: "Đăng xuất" })).not.toBeInTheDocument();
+});
+
+it("logged in: the buttons plus a sign-out link", () => {
+  pathname.mockReturnValue("/sessions/abc");
+  render(<AppHeader auth="in" />);
+  expect(screen.getByRole("link", { name: "Lịch sử" })).toBeInTheDocument();
+  expect(screen.getByRole("link", { name: "Phiên mới" })).toBeInTheDocument();
+  expect(screen.getByRole("link", { name: "Đăng xuất" })).toHaveAttribute("href", "/auth/logout");
+  expect(screen.queryByRole("link", { name: "Đăng nhập" })).not.toBeInTheDocument();
+});
+
+it("without login (local development) there is no sign-in or sign-out link", () => {
+  render(<AppHeader auth="off" />);
+  expect(screen.queryByRole("link", { name: "Đăng nhập" })).not.toBeInTheDocument();
+  expect(screen.queryByRole("link", { name: "Đăng xuất" })).not.toBeInTheDocument();
+});
+
+it("while the session is read, shows the brand only", () => {
+  render(<AppHeader auth="pending" />);
+  expect(screen.getByRole("link", { name: "Trợ lý báo cáo siêu âm tim" })).toBeInTheDocument();
+  expect(screen.queryByRole("link", { name: "Đăng nhập" })).not.toBeInTheDocument();
+  expect(screen.queryByRole("link", { name: "Lịch sử" })).not.toBeInTheDocument();
+});

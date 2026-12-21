@@ -5,7 +5,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 const { getSession, getAccessToken } = vi.hoisted(() => ({ getSession: vi.fn(), getAccessToken: vi.fn() }));
 vi.mock("@/lib/auth/auth0", () => ({ auth0: { getSession, getAccessToken } }));
 
-import { DELETE, GET, HEAD, PATCH, POST, maxDuration, runtime } from "@/app/api/[...path]/route";
+import { DELETE, GET, HEAD, PATCH, POST, maxDuration } from "@/app/api/[...path]/route";
 
 const fetchMock = vi.fn();
 
@@ -28,8 +28,7 @@ const req = (path: string, init: RequestInit & { duplex?: string } = {}) =>
   new NextRequest(`https://app.test${path}`, init as ConstructorParameters<typeof NextRequest>[1]);
 const sent = () => fetchMock.mock.calls[0] as [URL | string, RequestInit & { headers: Headers }];
 
-it("declares the Node runtime and a 300 s limit", () => {
-  expect(runtime).toBe("nodejs");
+it("allows a request up to 300 s", () => {
   expect(maxDuration).toBe(300);
 });
 

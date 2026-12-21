@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 
+import { Suspense } from "react";
+
 import { AppHeader } from "@/components/layout/app-header";
+import { AuthHeader } from "@/components/layout/auth-header";
 import "./globals.css";
 
 const inter = Inter({
@@ -17,7 +20,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="vi" className={`${inter.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col">
-        <AppHeader />
+        <Suspense fallback={<AppHeader auth="pending" />}>
+          <AuthHeader />
+        </Suspense>
         {children}
       </body>
     </html>
