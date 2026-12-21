@@ -27,6 +27,7 @@ Session QA-S4-001 (synthetic). Section I was entered in the UI. The nine full-01
   - The filled values ticked the right boxes (☒) and replaced the dots.
   - Facility, report ID, the Section III note column and the signature names keep their dots (D82).
   - Text reflows only where values are longer or shorter: the address wraps to two lines, and the Section IV rows shrink, so the whole signature table now fits on page 1.
+  - **Structural check of the DOCX files:** every part other than `word/document.xml` (styles, fonts, numbering, theme, footer, settings) is byte-identical to the template. `document.xml` is identical once text runs are ignored: the same 7 tables, 30 rows and 106 paragraphs, with the same page size, margins, grids, cell widths, fonts, sizes, colours and shading. Only the text and the `xml:space="preserve"` attribute on text runs differ.
   - **PASS.**
 - **Finding, not fixed:** the template puts the pericardium detail after "☐ Có:". When "Không ghi nhận bất thường" is ticked and a detail was dictated, the line reads "☐ Có: không tràn dịch", as if the detail belonged to the unticked option. This needs a decision on where to print the detail.
 - **Observed, not S4 bugs:**
