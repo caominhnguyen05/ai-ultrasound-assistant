@@ -1,9 +1,44 @@
 import { render, screen } from "@testing-library/react";
-import { expect, it } from "vitest";
+import { beforeEach, expect, it, vi } from "vitest";
+
+const pathname = vi.fn(() => "/");
+vi.mock("next/navigation", () => ({ usePathname: () => pathname() }));
 
 import { AppHeader } from "@/components/layout/app-header";
+import { PageContainer } from "@/components/layout/page-container";
 
-it("renders the exact title", () => {
+beforeEach(() => pathname.mockReturnValue("/"));
+
+it("links the exact title to the home page", () => {
   render(<AppHeader />);
-  expect(screen.getByText("Trợ lý báo cáo siêu âm tim")).toBeInTheDocument();
+  expect(screen.getByRole("link", { name: "Trợ lý báo cáo siêu âm tim" })).toHaveAttribute("href", "/");
+});
+
+it("marks the app as synthetic-data only", () => {
+  render(<AppHeader />);
+  expect(screen.getByText("Dữ liệu giả lập")).toBeInTheDocument();
+});
+
+it("offers a new session from every page but the new-session page", () => {
+  const { unmount } = render(<AppHeader />);
+  expect(screen.getByRole("link", { name: "Phiên mới" })).toHaveAttribute("href", "/sessions/new");
+  unmount();
+  pathname.mockReturnValue("/sessions/new");
+  render(<AppHeader />);
+  expect(screen.queryByRole("link", { name: "Phiên mới" })).not.toBeInTheDocument();
+});
+
+it("stays at the top while scrolling, above page content", () => {
+  render(<AppHeader />);
+  const header = screen.getByRole("banner");
+  expect(header.className.split(" ")).toEqual(expect.arrayContaining(["sticky", "top-0", "z-30", "h-14"]));
+});
+
+it("header and pages share one container", () => {
+  const { container } = render(<AppHeader />);
+  const page = render(<PageContainer>x</PageContainer>).container.firstElementChild!;
+  const shell = container.querySelector("[data-slot=page-container]")!;
+  const classes = page.className.split(" ");
+  expect(classes).toEqual(expect.arrayContaining(["mx-auto", "max-w-7xl", "px-4", "sm:px-6", "lg:px-8"]));
+  expect(shell.className.split(" ")).toEqual(expect.arrayContaining(classes));
 });
