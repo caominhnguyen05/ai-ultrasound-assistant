@@ -2,6 +2,8 @@ import { getApiBaseUrl } from "@/lib/config";
 
 import type {
   ExtractResponse,
+  FinalizeRequest,
+  FinalizeResponse,
   NewSessionRequest,
   ReportPatch,
   ReportOut,
@@ -108,4 +110,18 @@ export function setInclusion(id: string, uid: string, body: InclusionRequest) {
 
 export function retryAsr(id: string, uid: string) {
   return request<UtteranceOut>(`/api/sessions/${id}/utterances/${uid}/retry`, { method: "POST" });
+}
+
+export function finalizeReport(id: string, body: FinalizeRequest) {
+  return request<FinalizeResponse>(`/api/sessions/${id}/finalize`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+}
+
+export function exportDownloadUrl(sessionId: string, exportId: string): string | null {
+  const base = getApiBaseUrl();
+  if (base === null) return null;
+  return `${base}/api/sessions/${encodeURIComponent(sessionId)}/exports/${encodeURIComponent(exportId)}`;
 }
