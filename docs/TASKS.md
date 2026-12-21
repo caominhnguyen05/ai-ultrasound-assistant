@@ -77,7 +77,7 @@ Status: `NOT STARTED` | `IN PROGRESS` | `BLOCKED` | `DONE`. Mark `DONE` only aft
 | ID | Layer | Task | Status |
 |---|---|---|---|
 | S4-BE1 | BE | Placeholder template + renderer | DONE on `s4-docx-template-renderer`. All 272 backend tests passed with disposable PostgreSQL, including 36 DOCX golden tests. |
-| S4-BE2 | BE | Finalize endpoint + exports | NOT STARTED |
+| S4-BE2 | BE | Finalize endpoint + exports | DONE on `s4-finalize-exports`. 301 backend tests passed with local PostgreSQL (19 finalize/export API tests); frontend tsc, eslint and 111 vitest tests passed. |
 | S4-UI1 | UI | Finalize dialog + exports menu | NOT STARTED |
 | S4-QA1 | QA | DOCX layout check in Word | NOT STARTED |
 
