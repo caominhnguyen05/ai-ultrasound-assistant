@@ -53,16 +53,21 @@ it("keeps a silence warning visible while its transcript is folded or expanded",
   expect(screen.getByText("Có thể không có lời nói")).toBeVisible();
 });
 
-it("shows the ASR failure without a retry button", () => {
-  render(
-    <UtteranceList
-      {...props}
-      rows={[row(1, u({ asr_status: "failed", asr_text: null, error_code: "asr_failed" }))]}
-      onRetryUpload={vi.fn()}
-    />,
-  );
+it("retries ASR from stored audio and keeps the same utterance", () => {
+  const retry = vi.fn();
+  const failed = u({ asr_status: "failed", asr_text: null, error_code: "asr_failed" });
+  render(<UtteranceList {...props} rows={[row(1, failed)]}
+    actions={{ toggle: vi.fn(), retry }} onRetryUpload={vi.fn()} />);
   expect(screen.getByText("Lỗi nhận dạng")).toBeInTheDocument();
-  expect(screen.getByText("Không nhận dạng được lượt nói này. Hãy ghi lại.")).toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", { name: "Thử lại" }));
+  expect(retry).toHaveBeenCalledWith(failed);
+});
+
+it("asks for a new recording only when audio is unavailable", () => {
+  const failed = u({ asr_status: "failed", asr_text: null, error_code: "storage_failed" });
+  render(<UtteranceList {...props} rows={[row(1, failed)]}
+    actions={{ toggle: vi.fn(), retry: vi.fn() }} onRetryUpload={vi.fn()} />);
+  expect(screen.getByText(/Vui lòng ghi lại/)).toBeVisible();
   expect(screen.queryByRole("button", { name: "Thử lại" })).toBeNull();
 });
 

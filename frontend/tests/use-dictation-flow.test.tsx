@@ -51,7 +51,7 @@ const utt = (seq: number, over: Record<string, unknown> = {}) => ({
   ...over,
 });
 const extract = (version: number, outcome = "applied", lvidd: number | null = 48) =>
-  ({ outcome, report: report(version, lvidd), rejected: [] }) as unknown as ExtractResponse;
+  ({ outcome, report: { ...report(version, lvidd), utterance_basis: ["u1"] }, rejected: [] }) as unknown as ExtractResponse;
 const rec = { blob: new Blob(["a"]), durationMs: 1000, mime: "audio/webm" };
 
 function deferred<T>() {
@@ -162,4 +162,46 @@ it("rejected values load from the session detail", () => {
   const withRejected = { ...initial, rejected: stored } as unknown as SessionDetail;
   const { result } = renderHook(() => useDictationFlow(withRejected));
   expect(result.current.rejected).toEqual(stored);
+});
+
+it("blocks on failed ASR or an extra basis entry", () => {
+  const failed = { ...initial, utterances: [utt(1, { asr_status: "failed", asr_text: null })] } as SessionDetail;
+  const { result } = renderHook(() => useDictationFlow(failed));
+  expect(result.current.blocked).toBe(true);
+  const extra = { ...initial, report: { ...initial.report, utterance_basis: ["u1"] } };
+  const mismatch = renderHook(() => useDictationFlow(extra));
+  expect(mismatch.result.current.reportStale).toBe(true);
+});
+
+it("ignores an extraction response older than the saved report", async () => {
+  const api = await import("@/lib/api/client");
+  const save = vi.spyOn(api, "patchReport").mockResolvedValue({ ...initial.report, version: 3 });
+  const late = deferred<ExtractResponse>();
+  runExtraction.mockReturnValueOnce(late.promise);
+  const { result } = renderHook(() => useDictationFlow(initial));
+  act(() => result.current.retryExtraction());
+  act(() => result.current.edits.commit({ op: "clear", field: "lvidd" }, { value: "" }));
+  await waitFor(() => expect(result.current.report.version).toBe(3));
+  await act(async () => late.resolve(extract(2)));
+  expect(result.current.report.version).toBe(3);
+  expect(result.current.reportStale).toBe(false);
+  save.mockRestore();
+});
+
+it("reuses a stored result on re-inclusion, extracting only when the basis lacks it", async () => {
+  const api = await import("@/lib/api/client");
+  const excluded = { ...initial, utterances: [utt(1, { included: false })] } as SessionDetail;
+  const included = { ...initial, utterances: [utt(1)] } as SessionDetail;
+  const toggle = vi.spyOn(api, "setInclusion")
+    .mockResolvedValueOnce({ ...included, report: { ...initial.report, version: 2, utterance_basis: ["u1"] } })
+    .mockResolvedValueOnce(included);
+  const first = renderHook(() => useDictationFlow(excluded));
+  act(() => first.result.current.changeInclusion(excluded.utterances[0]));
+  await waitFor(() => expect(first.result.current.rows[0].utterance?.included).toBe(true));
+  expect(runExtraction).not.toHaveBeenCalled();
+  const second = renderHook(() => useDictationFlow(excluded));
+  runExtraction.mockResolvedValueOnce(extract(2));
+  act(() => second.result.current.changeInclusion(excluded.utterances[0]));
+  await waitFor(() => expect(runExtraction).toHaveBeenCalledTimes(1));
+  toggle.mockRestore();
 });

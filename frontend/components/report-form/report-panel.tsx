@@ -1,9 +1,13 @@
 import { Loader2, Play } from "lucide-react";
-import { useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 
+import { FieldActions, FieldEditor, PatientEditor } from "./field-editor";
+import { FieldConflict } from "./field-conflict";
+import type { ReportEdits } from "@/lib/session/use-report-edits";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import type { PlaybackSelection } from "@/components/utterances/utterance-list";
 import type { FieldValue, RejectedOut, ReportOut } from "@/lib/api/types";
@@ -21,8 +25,8 @@ type EvidenceProps = {
 };
 
 function FieldDetails({
-  field, label, newerSeq, seqById, onPlay,
-}: EvidenceProps & { field: FieldValue; label: string; newerSeq?: number }) {
+  field, label, newerSeq, seqById, onPlay, children,
+}: EvidenceProps & { field: FieldValue; label: string; newerSeq?: number; children?: ReactNode }) {
   const needsCheck = field.warnings?.includes("newer_value_rejected");
   return (
     <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
@@ -47,14 +51,15 @@ function FieldDetails({
           </span>
         </div>
       )}
-      {field.source === "dictation" && field.evidence?.map((e) => {
+      {children}
+      {(field.source === "manual" ? field.reviewed : field.evidence)?.map((e, index) => {
         const seq = seqById[e.utterance_id];
         if (seq === undefined) {
-          return <p key={`${e.utterance_id}-${e.quote}`} className="w-full text-sm">“{e.quote}”</p>;
+          return <p key={`${e.utterance_id}-${index}`} className="w-full text-sm">“{e.quote}”</p>;
         }
         return (
           <Button
-            key={`${e.utterance_id}-${e.quote}`}
+            key={`${e.utterance_id}-${index}`}
             variant="ghost"
             size="sm"
             className="min-h-10 px-1.5 sm:px-2.5"
@@ -72,8 +77,9 @@ function FieldDetails({
 function Section({ index, children }: { index: number; children: ReactNode }) {
   const { id, title } = REPORT_SECTIONS[index];
   return (
-    <section aria-labelledby={`report-${id}`} className="grid gap-3 border-t pt-4">
-      <h3 id={`report-${id}`} tabIndex={-1} className="scroll-mt-4 text-sm font-semibold">
+    <section aria-labelledby={`report-${id}`} className="grid min-w-0 grid-cols-1 gap-3 border-t pt-4">
+      <h3 id={`report-${id}`} tabIndex={-1}
+        className="scroll-mt-[var(--report-scroll-offset,4rem)] text-sm font-semibold">
         {id}. {title}
       </h3>
       {children}
@@ -160,16 +166,80 @@ function displayValue(key: string, field: FieldValue) {
 }
 
 export function ReportPanel({
-  report, rejected, stale, busy = false, seqById, onRetry, onPlay,
+  report, rejected, stale, busy = false, seqById, onRetry, onPlay, edits, saveStatus,
 }: EvidenceProps & {
   report: ReportOut;
+  edits?: ReportEdits;
   rejected: RejectedOut[];
   stale: boolean;
   busy?: boolean;
+  saveStatus?: string;
   onRetry: () => void;
 }) {
+  const panelRef = useRef<HTMLDivElement>(null);
+  const headerRef = useRef<HTMLDivElement>(null);
+  const [activeSection, setActiveSection] = useState(REPORT_SECTIONS[0].id);
+
+  useEffect(() => {
+    const panel = panelRef.current;
+    const header = headerRef.current;
+    if (!panel || !header) return;
+    const headings = Array.from(panel.querySelectorAll<HTMLHeadingElement>("h3[id^='report-']"));
+    let frame = 0;
+
+    const scheduleUpdate = () => {
+      if (frame) return;
+      frame = window.requestAnimationFrame(() => {
+        frame = 0;
+        const bounds = header.getBoundingClientRect();
+        panel.style.setProperty("--report-scroll-offset", `${bounds.height + 8}px`);
+        const readingLine = bounds.bottom + 9;
+        let current = headings[0];
+        for (const heading of headings) {
+          if (heading.getBoundingClientRect().top > readingLine) break;
+          current = heading;
+        }
+
+        const page = document.scrollingElement;
+        if (page && page.scrollTop > 0 && page.scrollHeight - page.clientHeight - page.scrollTop <= 2) {
+          // Near the end, a short section may be visible without reaching the header.
+          const visible = headings.filter((heading) => {
+            const { top } = heading.getBoundingClientRect();
+            return top > readingLine && top < window.innerHeight;
+          });
+          current = visible.find((heading) => `#${heading.id}` === window.location.hash)
+            ?? visible.at(-1) ?? current;
+        }
+        if (current) setActiveSection(current.id.slice("report-".length));
+      });
+    };
+
+    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(scheduleUpdate);
+    observer?.observe(header);
+    for (const heading of headings) {
+      if (heading.parentElement) observer?.observe(heading.parentElement);
+    }
+    window.addEventListener("scroll", scheduleUpdate, { passive: true });
+    window.addEventListener("resize", scheduleUpdate);
+    window.addEventListener("hashchange", scheduleUpdate);
+    scheduleUpdate();
+    return () => {
+      window.cancelAnimationFrame(frame);
+      observer?.disconnect();
+      window.removeEventListener("scroll", scheduleUpdate);
+      window.removeEventListener("resize", scheduleUpdate);
+      window.removeEventListener("hashchange", scheduleUpdate);
+    };
+  }, []);
+
   const { fields, section_i: patient } = report.state;
-  const measurements = MEASUREMENT_FIELDS.filter(({ key }) => fields[key]);
+  const measurements = MEASUREMENT_FIELDS.filter(({ key }) => edits || fields[key]);
+  const current = (key: string): FieldValue => fields[key] ?? { status: "unrecorded" };
+  function editor(key: string) {
+    const meta = fieldMeta(key);
+    return edits && meta ? <FieldEditor meta={meta} field={current(key)} edits={edits} />
+      : displayValue(key, current(key));
+  }
   const patientDetails = [
     ["Họ và tên", patient.patient_name], ["Mã người bệnh", patient.patient_code],
     ["Ngày sinh", patient.birth_date && formatDate(patient.birth_date)],
@@ -182,19 +252,27 @@ export function ReportPanel({
       const seq = seqById[item.utterance_id];
       return item.field === key && seq !== undefined ? Math.max(latest ?? seq, seq) : latest;
     }, undefined);
-    return <FieldDetails {...{ field, label, newerSeq, seqById, onPlay }} />;
+    const meta = fieldMeta(key);
+    return (
+      <div className="min-w-0">
+        <FieldDetails {...{ field, label, newerSeq, seqById, onPlay }}>
+          {edits && meta && <FieldActions meta={meta} edits={edits} note={report.state.notes?.[key + "_note"]} />}
+        </FieldDetails>
+        {edits && meta && <FieldConflict {...{ field, meta, edits, seqById, onPlay }} />}
+      </div>
+    );
   }
 
   function textFields(group: { key: string; label: string }[]) {
-    const entries = group.filter(({ key }) => fields[key]);
+    const entries = group.filter(({ key }) => edits || fields[key]);
     if (!entries.length) return null;
     return (
       <dl className="divide-y">
         {entries.map(({ key, label }) => (
-          <div key={key} className="grid gap-1 py-2 first:pt-0">
+          <div key={key} className="grid min-w-0 grid-cols-1 gap-1 py-2 first:pt-0">
             <dt className="text-sm font-medium">{label}</dt>
-            <dd className="whitespace-pre-wrap wrap-anywhere">{displayValue(key, fields[key])}</dd>
-            <dd>{details(key, label, fields[key])}</dd>
+            <dd className="whitespace-pre-wrap wrap-anywhere">{editor(key)}</dd>
+            <dd>{details(key, label, current(key))}</dd>
           </div>
         ))}
       </dl>
@@ -203,86 +281,102 @@ export function ReportPanel({
 
   const empty = <p className="text-sm text-muted-foreground">Chưa có dữ liệu.</p>;
   return (
-    <div className="grid gap-4">
-      {busy && (
-        <div role="status" className="flex items-center gap-2 text-sm text-muted-foreground">
-          <Loader2 className="size-4 motion-safe:animate-spin" aria-hidden="true" />
-          Đang cập nhật báo cáo…
-        </div>
-      )}
-      {stale && (
-        <Alert variant="destructive">
-          <AlertTitle>Báo cáo chưa cập nhật lượt nói mới nhất</AlertTitle>
-          <AlertDescription>
-            <Button size="sm" variant="outline" onClick={onRetry}>Thử lại</Button>
-          </AlertDescription>
-        </Alert>
-      )}
-      <nav aria-label="Các mục báo cáo" className="flex flex-wrap gap-1">
-        {REPORT_SECTIONS.map(({ id, short }) => (
-          <a key={id} href={`#report-${id}`}
-            className={buttonVariants({ variant: "ghost", size: "sm", className: "min-h-10" })}>
-            {id}. {short}
-          </a>
-        ))}
-      </nav>
-      <div data-testid="report-fields" aria-busy={busy} className="grid min-w-0 gap-5">
-        <Section index={0}>
-          <dl className="grid gap-x-5 gap-y-2 text-sm sm:grid-cols-2">
-            {patientDetails.map(([label, value]) => (
-              <div key={label} className="min-w-0">
-                <dt className="text-muted-foreground">{label}</dt>
-                <dd className="wrap-anywhere">{value || "—"}</dd>
-              </div>
+    <div ref={panelRef} className="min-w-0">
+      <div ref={headerRef} className="sticky top-0 z-10 rounded-t-xl border-b bg-card">
+        <CardHeader className="gap-2 py-3">
+          <div className="flex items-center justify-between gap-2">
+            <CardTitle>Báo cáo</CardTitle>
+            {saveStatus !== undefined && (
+              <span role="status" className="text-sm text-muted-foreground">{saveStatus}</span>
+            )}
+          </div>
+          <nav aria-label="Các mục báo cáo" className="flex flex-wrap gap-1">
+            {REPORT_SECTIONS.map(({ id, short }) => (
+              <a key={id} href={`#report-${id}`} aria-current={id === activeSection ? "location" : undefined}
+                className={buttonVariants({
+                  variant: id === activeSection ? "secondary" : "ghost",
+                  size: "sm",
+                  className: "min-h-9",
+                })}>
+                {id}. {short}
+              </a>
             ))}
-          </dl>
-        </Section>
-        <Section index={1}>{textFields(TECHNICAL_FIELDS) ?? empty}</Section>
-        <Section index={2}>
-          {measurements.length > 0 && (
-            <Table className="table-fixed" aria-labelledby="report-III">
-              <TableHeader>
-                <TableRow>
-                  <TableHead className="w-[45%] whitespace-normal">Thông số</TableHead>
-                  <TableHead className="w-[22%] text-right whitespace-normal">Kết quả</TableHead>
-                  <TableHead className="whitespace-normal">Trạng thái / Nguồn</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {measurements.map(({ key, label, short }) => (
-                  <TableRow key={key}>
-                    <TableCell className="align-top whitespace-normal wrap-anywhere">
-                      {short && <span className="block font-semibold">{short}</span>}
-                      <span className={short ? "text-muted-foreground" : "font-medium"}>{label}</span>
-                    </TableCell>
-                    <TableCell className="text-right align-top font-medium tabular-nums whitespace-normal wrap-anywhere">
-                      {displayValue(key, fields[key])}
-                      {fields[key].original && (
-                        <span className="block text-xs font-normal text-muted-foreground">
-                          (đọc: {fields[key].original})
-                        </span>
-                      )}
-                    </TableCell>
-                    <TableCell className="align-top whitespace-normal wrap-anywhere">
-                      {details(key, label, fields[key])}
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          )}
-          {textFields(FUNCTION_FIELDS) ?? (measurements.length === 0 ? empty : null)}
-        </Section>
-        <Section index={3}>{textFields(ASSESSMENT_FIELDS) ?? empty}</Section>
-        <Section index={4}>{textFields(CONCLUSION_FIELDS) ?? empty}</Section>
-        <Section index={5}>
-          <dl className="grid gap-2 text-sm sm:grid-cols-2">
-            <div><dt>Bác sĩ thực hiện</dt><dd className="text-muted-foreground">—</dd></div>
-            <div><dt>Bác sĩ đọc kết quả</dt><dd className="text-muted-foreground">—</dd></div>
-          </dl>
-        </Section>
+          </nav>
+        </CardHeader>
       </div>
-      <RejectedNotice {...{ rejected, fields, seqById, onPlay }} />
+      <CardContent className="grid min-w-0 grid-cols-1 gap-4 pt-4">
+        {busy && (
+          <div role="status" className="flex items-center gap-2 text-sm text-muted-foreground">
+            <Loader2 className="size-4 motion-safe:animate-spin" aria-hidden="true" />
+            Đang cập nhật báo cáo…
+          </div>
+        )}
+        {stale && (
+          <Alert variant="destructive">
+            <AlertTitle>Báo cáo chưa cập nhật lượt nói mới nhất</AlertTitle>
+            <AlertDescription>
+              <Button size="sm" variant="outline" onClick={onRetry}>Thử lại</Button>
+            </AlertDescription>
+          </Alert>
+        )}
+        <div data-testid="report-fields" aria-busy={busy} className="grid min-w-0 grid-cols-1 gap-5">
+          <Section index={0}>
+            {edits ? <PatientEditor patient={patient} edits={edits} /> : <dl className="grid gap-x-5 gap-y-2 text-sm sm:grid-cols-2">
+              {patientDetails.map(([label, value]) => (
+                <div key={label} className="min-w-0">
+                  <dt className="text-muted-foreground">{label}</dt>
+                  <dd className="wrap-anywhere">{value || "—"}</dd>
+                </div>
+              ))}
+            </dl>}
+          </Section>
+          <Section index={1}>{textFields(TECHNICAL_FIELDS) ?? empty}</Section>
+          <Section index={2}>
+            {measurements.length > 0 && (
+              <Table className="table-fixed" aria-labelledby="report-III">
+                <TableHeader>
+                  <TableRow>
+                    <TableHead className="w-[36%] whitespace-normal">Thông số</TableHead>
+                    <TableHead className="w-[25%] text-right whitespace-normal">Kết quả</TableHead>
+                    <TableHead className="whitespace-normal">Trạng thái / Nguồn</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {measurements.map(({ key, label, short }) => (
+                    <TableRow key={key}>
+                      <TableCell className="align-top whitespace-normal wrap-anywhere">
+                        {short && <span className="block font-semibold">{short}</span>}
+                        <span className={short ? "text-muted-foreground" : "font-medium"}>{label}</span>
+                      </TableCell>
+                      <TableCell className="text-right align-top font-medium tabular-nums whitespace-normal wrap-anywhere">
+                        {editor(key)}
+                        {current(key).original && (
+                          <span className="block text-xs font-normal text-muted-foreground">
+                            (đọc: {current(key).original})
+                          </span>
+                        )}
+                      </TableCell>
+                      <TableCell className="align-top whitespace-normal wrap-anywhere">
+                        {details(key, label, current(key))}
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            )}
+            {textFields(FUNCTION_FIELDS) ?? (measurements.length === 0 ? empty : null)}
+          </Section>
+          <Section index={3}>{textFields(ASSESSMENT_FIELDS) ?? empty}</Section>
+          <Section index={4}>{textFields(CONCLUSION_FIELDS) ?? empty}</Section>
+          <Section index={5}>
+            <dl className="grid gap-2 text-sm sm:grid-cols-2">
+              <div><dt>Bác sĩ thực hiện</dt><dd className="text-muted-foreground">—</dd></div>
+              <div><dt>Bác sĩ đọc kết quả</dt><dd className="text-muted-foreground">—</dd></div>
+            </dl>
+          </Section>
+        </div>
+        <RejectedNotice {...{ rejected, fields, seqById, onPlay }} />
+      </CardContent>
     </div>
   );
 }

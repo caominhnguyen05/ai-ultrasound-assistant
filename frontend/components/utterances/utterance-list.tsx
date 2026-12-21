@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { utteranceAudioUrl } from "@/lib/api/client";
 import { formatElapsed } from "@/lib/format";
+import type { UtteranceOut } from "@/lib/api/types";
 import type { UtteranceRow } from "@/lib/session/use-dictation-flow";
 
 import { RecordingPlayer } from "./recording-player";
@@ -41,7 +42,7 @@ function Status({ row, onRetryUpload }: { row: UtteranceRow; onRetryUpload: (seq
     return (
       <div className="grid gap-1">
         <Badge variant="destructive">Lỗi nhận dạng</Badge>
-        <p className="text-sm text-destructive">Không nhận dạng được lượt nói này. Hãy ghi lại.</p>
+        <p className="text-sm text-destructive">{u.error_code === "storage_failed" ? "Không tìm thấy bản ghi âm. Vui lòng ghi lại." : "Không nhận dạng được lượt nói này."}</p>
       </div>
     );
   }
@@ -62,6 +63,12 @@ function Status({ row, onRetryUpload }: { row: UtteranceRow; onRetryUpload: (seq
   );
 }
 
+type Actions = {
+  toggle: (row: UtteranceOut) => void;
+  retry: (row: UtteranceOut) => void;
+  busy?: string;
+};
+
 function RecordingRow({
   row,
   newest,
@@ -69,7 +76,9 @@ function RecordingRow({
   playback,
   onPlay,
   onRetryUpload,
+  actions,
 }: {
+  actions?: Actions;
   row: UtteranceRow;
   newest: boolean;
   sessionId: string;
@@ -154,12 +163,30 @@ function RecordingRow({
         ) : (
           <p role="status" className="text-sm text-destructive">Không phát được bản ghi âm.</p>
         ))}
+        <div className="flex flex-wrap items-center gap-1">
         {!playback && canPlay && (
           <Button variant="ghost" size="sm" className="min-h-10 justify-self-start"
             onClick={() => onPlay({ utteranceId: u.id })}>
             <Play aria-hidden /> Nghe lượt #{row.seq}
           </Button>
         )}
+        {actions && u && u.asr_status !== "pending" && (
+          <>
+            {!u.included && !u.no_speech_flag && <Badge variant="outline">Đã loại khỏi báo cáo</Badge>}
+            {u.asr_status === "failed" && canPlay && (
+              <Button size="sm" variant="outline" disabled={Boolean(actions.busy)}
+                onClick={() => actions.retry(u)}>Thử lại</Button>
+            )}
+            {(u.included || transcript) && (
+              <Button size="sm" variant="ghost" className="min-h-9 text-muted-foreground"
+                disabled={Boolean(actions.busy)} onClick={() => actions.toggle(u)}>
+                {u.included ? "Loại khỏi báo cáo" : "Đưa lại vào báo cáo"}
+              </Button>
+            )}
+            {actions.busy === u.id && <span role="status" className="text-xs">Đang xử lý…</span>}
+          </>
+        )}
+        </div>
       </div>
     </li>
   );
@@ -171,7 +198,9 @@ export function UtteranceList({
   playback,
   onPlay,
   onRetryUpload,
+  actions,
 }: {
+  actions?: Actions;
   rows: UtteranceRow[];
   sessionId: string;
   playback: ActivePlayback | null;
@@ -204,6 +233,7 @@ export function UtteranceList({
               .map((row) => (
                 <RecordingRow
                   key={row.seq}
+                  actions={actions}
                   row={row}
                   newest={row.seq === newest}
                   sessionId={sessionId}

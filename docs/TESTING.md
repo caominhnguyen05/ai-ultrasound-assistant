@@ -18,6 +18,14 @@ Status after S2b (2026-12-20, branch `s2b-full-form`): backend 174 passed, 12 de
 ### CI (GitHub Actions)
 `.github/workflows/backend.yml` (ruff check and format, `pytest -q` against a throw-away Postgres 16 service, `fields.json` and `openapi.json` must match the code, backend image builds) and `.github/workflows/frontend.yml` (`npm ci`, lint, `tsc --noEmit`, vitest, `next build`, `schema.d.ts` must match `openapi.json`). Both run on every pull request and on every push to `main` (no path filter, so a required check never stays pending). CI holds no secrets: real-provider tests (`-m real`) and `scripts.eval` stay manual. To make a failing check block merging, require the checks `backend-check`, `backend-docker` and `frontend-check` in the GitHub ruleset for `main`.
 
+### S3 offline verification (2026-12-20)
+
+- Backend on a separate disposable PostgreSQL 17 cluster, `python -m pytest -q --tb=short --basetemp=.pytest_cache/s3tests` with `TEST_DATABASE_URL` pointing only to that cluster. **199 passed, 12 real-provider tests deselected**. The fixture truncates its database. Ruff check and format check passed.
+- Frontend `npm.cmd test -- --configLoader runner` reported **109 passed across 17 files**. The recorder test now waits for the waveform effect to attach to the stream. Lint and the production build passed. Generated OpenAPI and TypeScript types were refreshed.
+- Local production build, FastAPI, synthetic clips and mock providers. Headless Chrome and Edge at 1024 and 1280 px each passed the following scenario. Edit the patient name and sex, inspect the highlighted EF quote, reject invalid numeric input, force a 409 and retry, edit 62% to 60%, add a note and reload. Dictate 55%, retain 60%, clear it, add an unrelated utterance and reload. Check the blank persists. Exclude and restore a recording. Edit a valve option and a conclusion, then reopen.
+- Separate Chrome run with simulated API failures verified retry for ASR and extraction and the missing-unit prompt. These checks cover UI behavior. They do not measure provider accuracy or real S3 access.
+- S3-QA1 remains open. After S2-QA1 and a compatible deployment, repeat the correction and exclusion scenarios with synthetic data on production, including browser audio playback, and record actual results.
+
 ## 2. Test layers
 | Layer | Tool | Scope |
 |---|---|---|

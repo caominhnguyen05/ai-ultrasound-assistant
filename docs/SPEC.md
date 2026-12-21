@@ -65,7 +65,7 @@ Each requirement has an acceptance check used by tests ([TESTING.md](TESTING.md)
 | F08 | Doctor can exclude/include an utterance (D24). Transcript text is never editable (D23). | Excluding the only evidence of a field returns it to `unrecorded` unless manually set. |
 | F09 | Manual edit of any field, including Section I and notes. Text inputs save on blur or Enter when the value changed; selects/checkboxes save immediately (D48). Manual values are never overwritten by extraction. | One save per committed change; extraction after a manual edit keeps the manual value; a differing dictated value sets `conflict`. |
 | F10 | Validation warnings: plausibility ranges (D34), FS mismatch (D33), unit missing (D31), binding unverified and not reconfirmed (§5). Warnings never block finalize. | Warnings shown inline and in the finalize dialog. |
-| F11 | Conflict handling per D40; resolution by choosing a candidate or entering a value (stored as manual). | Finalize blocked until resolved. |
+| F11 | Review a new dictation differing from a manual value or intentional blank (D76, D77). Keep, accept or replace the value. Store the result as manual. | Finalize blocked until resolved. |
 | F12 | Finalize (D47): request carries `expected_version` and `blank_fields_acknowledged`; server checks §6 preconditions, renders DOCX from a snapshot, stores export, returns download URL. | Each failed precondition returns a specific error; success creates exactly one export. |
 | F13 | Export history: all exports downloadable; older ones labelled "Bản cũ" (D59). | Download of an old export returns the file rendered at that time. |
 | F14 | Audio playback for every utterance (D26). | Audio plays via short-lived presigned URL. |
@@ -87,6 +87,8 @@ Every clinical field is a `FieldValue`:
 | `status` | `unrecorded` · `recorded` · `uncertain` · `not_assessed` |
 | `source` | `dictation` · `manual` · `default` |
 | `evidence` | List of `{utterance_id, quote}`; empty for manual/default |
+| `reviewed` | Prior accepted quotes retained separately for manual field playback and conflict suppression |
+| `reviewed_rejections` | IDs of rejected utterances for this field already covered by a manual edit |
 | `conflict` | Null, or list of candidate `{value, unit, evidence}` for manual-vs-dictation conflicts (S3, D74) |
 | `warnings` | Codes: `range`, `fs_mismatch`, `unit_missing`, `binding_unverified`, `earlier_value_differs` (D74), `newer_value_rejected` (D64) |
 
@@ -156,7 +158,7 @@ Stored text is the utterance's own characters; conclusions get a capital first l
 
 ### 5.4 Merge rules
 - **Rebuild (D69):** per field the accepted value from the utterance with the highest seq wins; within one utterance the value whose quote appears later in the transcript wins ("EF 60%, à nhầm, EF 58%" → 58).
-- Manual and confirmed default fields keep their value; a differing dictated candidate sets `conflict`.
+- Manual and default fields keep their value. A new, differing dictated candidate sets `conflict`. Clearing a value saves `source=manual` and `status=unrecorded`.
 - Multiple distinct dictated values for one field → the latest wins and the field gets the info warning `earlier_value_differs`; not a conflict, does not block finalize (D74).
 - Dictation never produces `not_assessed` (user decision 2026-12-20): the LLM returns only what the doctor said, and "không đánh giá" leaves the field unrecorded. The status stays in the model for the doctor's manual choice (S3) and the export (D54).
 - Per type (D75): within one utterance set candidates are united; enum candidates that disagree give the later option as `uncertain`; conclusions accumulate across included utterances in order without duplicates.
@@ -197,4 +199,4 @@ Old exports are re-downloaded from S3 as stored; they are never re-rendered.
 | N07 | Desktop Chrome and Edge (latest). HTTPS required for microphone. |
 
 ## 8. Assumptions for user review
-ASSUMED in DECISIONS.md: D05 timeline, D13 hosting, D18 cost guard, D24 exclude utterance, D25 60 s limit, D36 verbatim severity, D39 extra conclusions, D41 not assessed (not enforced by code, D72), D75 value rules per type. Field names, plausibility ranges and the FS tolerance in `config/fields.yaml` are PROPOSED and not clinically validated (D70). No keyword, negation or valve group lists are configured (D72).
+ASSUMED in DECISIONS.md: D05 timeline, D13 hosting, D18 cost guard, D25 60 s limit, D36 verbatim severity, D39 extra conclusions, D41 not assessed (not enforced by code, D72), D75 value rules per type. Field names, plausibility ranges and the FS tolerance in `config/fields.yaml` are PROPOSED and not clinically validated (D70). No keyword, negation or valve group lists are configured (D72).

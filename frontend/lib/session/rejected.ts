@@ -18,7 +18,7 @@ export function splitRejected(
     const superseded =
       field !== undefined &&
       fieldMeta(item.field)?.type !== "list" &&
-      (field.source === "manual" ||
+      ((field.source === "manual" && field.reviewed_rejections?.includes(item.utterance_id)) ||
         (seq !== undefined &&
           (field.evidence ?? []).some((e) => (seqById[e.utterance_id] ?? -1) > seq)));
     (superseded ? history : review).push(item);

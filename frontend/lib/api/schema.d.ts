@@ -21,6 +21,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/sessions/{session_id}/report": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Patch Report */
+        patch: operations["patch_report_api_sessions__session_id__report_patch"];
+        trace?: never;
+    };
     "/api/sessions": {
         parameters: {
             query?: never;
@@ -90,6 +107,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/sessions/{session_id}/utterances/{utterance_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Set Inclusion */
+        patch: operations["set_inclusion_api_sessions__session_id__utterances__utterance_id__patch"];
+        trace?: never;
+    };
+    "/api/sessions/{session_id}/utterances/{utterance_id}/retry": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Retry Asr */
+        post: operations["retry_asr_api_sessions__session_id__utterances__utterance_id__retry_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/sessions/{session_id}/extract": {
         parameters: {
             query?: never;
@@ -111,6 +162,39 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** Alternative */
+        Alternative: {
+            /** Value */
+            value?: number | string | string[] | null;
+            /** Unit */
+            unit?: string | null;
+            /** Original */
+            original?: string | null;
+            /** Detail */
+            detail?: string | null;
+            /**
+             * Status
+             * @default unrecorded
+             * @enum {string}
+             */
+            status: "unrecorded" | "recorded" | "uncertain" | "not_assessed";
+            /** Source */
+            source?: ("dictation" | "manual" | "default") | null;
+            /** Evidence */
+            evidence?: components["schemas"]["Evidence"][];
+            /** Warnings */
+            warnings?: string[];
+        };
+        /** BlankChange */
+        BlankChange: {
+            /**
+             * Op
+             * @enum {string}
+             */
+            op: "clear" | "not_assessed";
+            /** Field */
+            field: string;
+        };
         /** Body_upload_utterance_api_sessions__session_id__utterances_post */
         Body_upload_utterance_api_sessions__session_id__utterances_post: {
             /** Seq */
@@ -159,15 +243,26 @@ export interface components {
             source?: ("dictation" | "manual" | "default") | null;
             /** Evidence */
             evidence?: components["schemas"]["Evidence"][];
-            /** Conflict */
-            conflict?: null;
             /** Warnings */
             warnings?: string[];
+            /** Conflict */
+            conflict?: components["schemas"]["Alternative"][] | null;
+            /** Reviewed */
+            reviewed?: components["schemas"]["Evidence"][];
+            /** Reviewed Rejections */
+            reviewed_rejections?: string[];
         };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
+        };
+        /** InclusionRequest */
+        InclusionRequest: {
+            /** Expected Version */
+            expected_version: number;
+            /** Included */
+            included: boolean;
         };
         /** NewSessionRequest */
         NewSessionRequest: {
@@ -215,6 +310,13 @@ export interface components {
             /** Utterance Basis */
             utterance_basis: string[];
         };
+        /** ReportPatch */
+        ReportPatch: {
+            /** Expected Version */
+            expected_version: number;
+            /** Changes */
+            changes: (components["schemas"]["TextChange"] | components["schemas"]["SetChange"] | components["schemas"]["BlankChange"] | components["schemas"]["Resolution"])[];
+        };
         /** ReportState */
         ReportState: {
             section_i: components["schemas"]["SectionI"];
@@ -227,6 +329,25 @@ export interface components {
             fields: {
                 [key: string]: components["schemas"]["FieldValue"];
             };
+            /** Notes */
+            notes?: {
+                [key: string]: string;
+            };
+        };
+        /** Resolution */
+        Resolution: {
+            /**
+             * Op
+             * @constant
+             */
+            op: "resolve";
+            /** Field */
+            field: string;
+            /**
+             * Choice
+             * @enum {string}
+             */
+            choice: "keep_manual" | "use_dictation";
         };
         /** SectionI */
         SectionI: {
@@ -286,6 +407,34 @@ export interface components {
              * Format: date
              */
             exam_date: string;
+        };
+        /** SetChange */
+        SetChange: {
+            /**
+             * Op
+             * @constant
+             */
+            op: "set";
+            /** Field */
+            field: string;
+            /** Value */
+            value: number | string | string[];
+            /** Unit */
+            unit?: string | null;
+            /** Detail */
+            detail?: string | null;
+        };
+        /** TextChange */
+        TextChange: {
+            /**
+             * Op
+             * @enum {string}
+             */
+            op: "patient" | "note";
+            /** Field */
+            field: string;
+            /** Value */
+            value: string | null;
         };
         /** UtteranceOut */
         UtteranceOut: {
@@ -355,6 +504,41 @@ export interface operations {
                 };
                 content: {
                     "application/json": unknown;
+                };
+            };
+        };
+    };
+    patch_report_api_sessions__session_id__report_patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReportPatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -497,6 +681,74 @@ export interface operations {
         responses: {
             /** @description Successful Response */
             201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UtteranceOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    set_inclusion_api_sessions__session_id__utterances__utterance_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: string;
+                utterance_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InclusionRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SessionDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    retry_asr_api_sessions__session_id__utterances__utterance_id__retry_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: string;
+                utterance_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };

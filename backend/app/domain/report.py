@@ -11,7 +11,7 @@ class Evidence(BaseModel):
     quote: str
 
 
-class FieldValue(BaseModel):
+class Alternative(BaseModel):
     value: float | str | list[str] | None = None
     unit: str | None = None
     original: str | None = None  # spoken value and unit, only when converted (D75)
@@ -19,8 +19,14 @@ class FieldValue(BaseModel):
     status: Literal["unrecorded", "recorded", "uncertain", "not_assessed"] = "unrecorded"
     source: Literal["dictation", "manual", "default"] | None = None
     evidence: list[Evidence] = Field(default_factory=list)
-    conflict: None = None
     warnings: list[str] = Field(default_factory=list)
+
+
+class FieldValue(Alternative):
+    conflict: list[Alternative] | None = None
+    # Separate from the provenance of the manual value, for playback and D77.
+    reviewed: list[Evidence] = Field(default_factory=list)
+    reviewed_rejections: list[str] = Field(default_factory=list)
 
 
 class SectionI(BaseModel):
@@ -38,6 +44,7 @@ class ReportState(BaseModel):
     section_i: SectionI
     exam_date: date
     fields: dict[str, FieldValue]
+    notes: dict[str, str] = Field(default_factory=dict)
 
 
 def new_report_state(section_i: SectionI, exam_date: date, registry: Registry) -> ReportState:

@@ -87,6 +87,31 @@ def _response(db: Session, session_id: uuid.UUID, outcome: str) -> ExtractRespon
     )
 
 
+def rebuild_locked(
+    db: Session, report: ReportRow, registry: Registry, *, force_version: bool = False
+) -> bool:
+    """Caller holds the report lock. Always use the latest inclusion flags."""
+    db.flush()
+    current = [r for r in _included(db, report.session_id) if r.extract_status == "done"]
+    results = [
+        result_from_json(
+            r.extract_result or {}, utterance_id=str(r.id), seq=r.seq, text=r.asr_text or ""
+        )
+        for r in current
+    ]
+    old_state = ReportState.model_validate(report.state)
+    new_state = rebuild_report(old_state, results, registry)
+    basis = sorted(r.id for r in current)
+    changed = (
+        force_version or new_state != old_state or basis != sorted(report.utterance_basis or [])
+    )
+    if changed:
+        report.state = new_state.model_dump(mode="json")
+        report.version += 1
+        report.utterance_basis = basis
+    return changed
+
+
 def run_extraction(
     factory: sessionmaker[Session],
     extractor: Extractor,
@@ -115,34 +140,17 @@ def run_extraction(
 
     # 3. Short transaction: store results, rebuild the report from all included results
     with factory() as db:
-        report = db.execute(
-            select(ReportRow).where(ReportRow.session_id == session_id).with_for_update()
-        ).scalar_one()
+        report = repo.lock_report(db, session_id)
         for call in calls:
             row = db.get(UtteranceRow, call.utterance_id)
-            if row is None:
+            if row is None or row.extract_status == "done":
                 continue
             if call.outcome == "applied":
                 row.extract_status = "done"
                 row.extract_result = call.result
             else:
                 row.extract_status = "failed"
-        db.flush()
-        current = [r for r in _included(db, session_id) if r.extract_status == "done"]
-        results = [
-            result_from_json(
-                r.extract_result or {}, utterance_id=str(r.id), seq=r.seq, text=r.asr_text or ""
-            )
-            for r in current
-        ]
-        old_state = ReportState.model_validate(report.state)
-        new_state = rebuild_report(old_state, results, registry)
-        basis = sorted(r.id for r in current)
-        changed = new_state != old_state or basis != sorted(report.utterance_basis or [])
-        if changed:
-            report.state = new_state.model_dump(mode="json")
-            report.version = report.version + 1
-            report.utterance_basis = basis
+        changed = rebuild_locked(db, report, registry)
         for call in calls:
             db.add(
                 ExtractionRunRow(
@@ -160,7 +168,7 @@ def run_extraction(
                     latency_ms=call.latency_ms,
                 )
             )
-        db.commit()
+        db.flush()
 
         outcomes = {c.outcome for c in calls}
         if "failed_provider" in outcomes:
@@ -177,4 +185,6 @@ def run_extraction(
             sum(c.outcome != "applied" for c in calls),
             sum(c.latency_ms for c in calls),
         )
-        return _response(db, session_id, outcome)
+        response = _response(db, session_id, outcome)
+        db.commit()
+        return response

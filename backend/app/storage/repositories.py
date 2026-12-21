@@ -1,3 +1,4 @@
+import time
 import uuid
 from datetime import UTC, date, datetime, timedelta, timezone
 
@@ -39,15 +40,22 @@ def create_session(db: Session, section_i: SectionI, registry: Registry) -> uuid
     return row.id
 
 
+def retry_expired(row: UtteranceRow) -> bool:
+    return (
+        row.asr_status == "pending" and row.asr_meta.get("retry_until", float("inf")) <= time.time()
+    )
+
+
 def utterance_out(row: UtteranceRow) -> UtteranceOut:
+    expired = retry_expired(row)
     return UtteranceOut(
         id=row.id,
         seq=row.seq,
-        asr_status=row.asr_status,  # type: ignore[arg-type]
+        asr_status="failed" if expired else row.asr_status,  # type: ignore[arg-type]
         asr_text=row.asr_text,
         included=row.included,
         no_speech_flag=row.no_speech_flag,
-        error_code=row.error_code,
+        error_code="asr_failed" if expired else row.error_code,
         duration_ms=row.duration_ms,
         created_at=row.created_at,
     )
@@ -135,3 +143,22 @@ def list_sessions(db: Session) -> list[SessionSummary]:
         )
         for s, r in rows
     ]
+
+
+def lock_report(
+    db: Session, session_id: uuid.UUID, expected_version: int | None = None
+) -> ReportRow:
+    row = db.scalar(
+        select(ReportRow)
+        .where(ReportRow.session_id == session_id)
+        .with_for_update()
+        .execution_options(populate_existing=True)
+    )
+    if row is None:
+        raise session_not_found()
+    get_session_row(db, session_id)
+    if expected_version is not None and row.version != expected_version:
+        raise AppError(
+            "stale_version", "Báo cáo đã cập nhật. Vui lòng kiểm tra lại trước khi lưu.", 409
+        )
+    return row

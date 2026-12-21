@@ -90,3 +90,17 @@ it("plays the selected evidence once and uses the matching recording URL", async
   unmount();
   expect(pause).toHaveBeenCalledTimes(2);
 });
+
+it("drops old session responses when navigating during load", async () => {
+  let release!: (session: typeof detail) => void;
+  getSession.mockImplementationOnce(() => new Promise((resolve) => { release = resolve; }));
+  getSession.mockResolvedValueOnce({ ...detail, id: "s2", report: {
+    ...detail.report, state: { ...detail.report.state, section_i: { patient_name: "Synthetic B", patient_code: "B" } },
+  } });
+  const { rerender } = render(<Workspace sessionId="s1" />);
+  rerender(<Workspace sessionId="s2" />);
+  await screen.findByRole("heading", { name: "Synthetic B" });
+  release(detail);
+  await Promise.resolve();
+  expect(screen.queryByText("Mã: BN001")).toBeNull();
+});

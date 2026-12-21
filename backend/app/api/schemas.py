@@ -2,7 +2,7 @@ import uuid
 from datetime import date, datetime
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, StringConstraints
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
 from app.ai.guardrails import RejectReason
 from app.domain.report import ReportState
@@ -68,3 +68,50 @@ class ExtractResponse(BaseModel):
     outcome: Literal["applied", "noop", "discarded_stale", "failed_provider", "failed_schema"]
     report: ReportOut
     rejected: list[RejectedOut]
+
+
+# Size caps for what the doctor can store in the report (the API is public until S5 adds auth).
+MAX_TEXT = 2000
+MAX_LIST_ITEMS = 100
+Text = Annotated[str, StringConstraints(max_length=MAX_TEXT)]
+
+
+class StrictRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True, allow_inf_nan=False)
+
+
+class Versioned(StrictRequest):
+    expected_version: int = Field(ge=1)
+
+
+class InclusionRequest(Versioned):
+    included: bool
+
+
+class TextChange(StrictRequest):
+    op: Literal["patient", "note"]
+    field: str
+    value: Text | None
+
+
+class SetChange(StrictRequest):
+    op: Literal["set"]
+    field: str
+    value: float | Text | Annotated[list[Text], Field(max_length=MAX_LIST_ITEMS)]
+    unit: str | None = None
+    detail: Text | None = None
+
+
+class BlankChange(StrictRequest):
+    op: Literal["clear", "not_assessed"]
+    field: str
+
+
+class Resolution(StrictRequest):
+    op: Literal["resolve"]
+    field: str
+    choice: Literal["keep_manual", "use_dictation"]
+
+
+class ReportPatch(Versioned):
+    changes: list[TextChange | SetChange | BlankChange | Resolution] = Field(min_length=1)

@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { expect, it, vi } from "vitest";
 
 import { ReportPanel } from "@/components/report-form/report-panel";
@@ -25,6 +25,36 @@ const report = (fields: Record<string, unknown>): ReportOut =>
 const empty = report({ lvidd: field(), lvids: field(), lvef: field() });
 const seqs = { u1: 1 };
 const noop = vi.fn();
+
+it("marks the section below the pinned header as the reader scrolls", async () => {
+  const { container } = render(
+    <ReportPanel report={empty} rejected={[]} stale={false} seqById={seqs}
+      onRetry={noop} onPlay={noop} saveStatus="Đã lưu" />,
+  );
+  const nav = screen.getByRole("navigation", { name: "Các mục báo cáo" });
+  const header = nav.closest(".sticky")!;
+  expect(header).toContainElement(screen.getByText("Đã lưu"));
+  vi.spyOn(header, "getBoundingClientRect").mockReturnValue({ height: 120, bottom: 120 } as DOMRect);
+  let scroll = 0;
+  Array.from(container.querySelectorAll("h3")).forEach((heading, index) => {
+    vi.spyOn(heading, "getBoundingClientRect").mockImplementation(
+      () => ({ top: 140 + index * 180 - scroll }) as DOMRect,
+    );
+  });
+  const patient = screen.getByRole("link", { name: "I. Người bệnh" });
+  const measurements = screen.getByRole("link", { name: "III. Thông số" });
+  expect(patient).toHaveAttribute("aria-current", "location");
+
+  scroll = 400;
+  fireEvent.scroll(window);
+  await waitFor(() => expect(measurements).toHaveAttribute("aria-current", "location"));
+  expect(patient).not.toHaveAttribute("aria-current");
+  expect(container.firstElementChild).toHaveStyle("--report-scroll-offset: 128px");
+
+  scroll = 0;
+  fireEvent.scroll(window);
+  await waitFor(() => expect(patient).toHaveAttribute("aria-current", "location"));
+});
 
 it("shows unrecorded fields as a dash with the chip", () => {
   render(<ReportPanel report={empty} rejected={[]} stale={false} seqById={seqs} onRetry={noop} onPlay={noop} />);

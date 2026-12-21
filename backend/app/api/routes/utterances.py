@@ -1,4 +1,5 @@
 import logging
+import time
 import uuid
 from typing import Annotated
 
@@ -7,10 +8,11 @@ from fastapi.responses import FileResponse, RedirectResponse
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 
-from app.ai.asr.base import ASRError
-from app.api.deps import AsrDep, AudioStoreDep, Db, SettingsDep
-from app.api.schemas import UtteranceOut
+from app.ai.asr.base import ASRError, AsrResult
+from app.api.deps import AsrDep, AudioStoreDep, Db, RegistryDep, SettingsDep
+from app.api.schemas import InclusionRequest, SessionDetail, UtteranceOut
 from app.core.errors import AppError
+from app.services.extraction import rebuild_locked
 from app.storage import repositories as repo
 from app.storage.models import UtteranceRow
 
@@ -125,6 +127,18 @@ def upload_utterance(
         logger.warning("utterance seq=%s asr failed code=%s", seq, exc.code)
         return repo.utterance_out(row)
 
+    _finish_asr(row, result)
+    db.commit()
+    logger.info(
+        "utterance seq=%s asr done latency_ms=%s no_speech=%s",
+        seq,
+        result.latency_ms,
+        row.no_speech_flag,
+    )
+    return repo.utterance_out(row)
+
+
+def _finish_asr(row: UtteranceRow, result: AsrResult) -> None:
     flagged = result.text.strip() == "" or (
         result.max_no_speech_prob is not None and result.max_no_speech_prob >= NO_SPEECH_THRESHOLD
     )
@@ -138,9 +152,85 @@ def upload_utterance(
     }
     row.duration_ms = int(result.duration_s * 1000) if result.duration_s is not None else None
     row.no_speech_flag = flagged
-    row.included = not flagged
-    db.commit()
-    logger.info(
-        "utterance seq=%s asr done latency_ms=%s no_speech=%s", seq, result.latency_ms, flagged
+    row.included = row.included and not flagged
+
+
+def _locked_utterance(db: Db, session_id: uuid.UUID, uid: uuid.UUID) -> UtteranceRow:
+    row = db.scalar(
+        select(UtteranceRow)
+        .where(UtteranceRow.session_id == session_id, UtteranceRow.id == uid)
+        .with_for_update()
+        .execution_options(populate_existing=True)
     )
-    return repo.utterance_out(row)
+    if row is None:
+        raise AppError("utterance_not_found", "Không tìm thấy lượt ghi âm.", 404)
+    return row
+
+
+@router.patch("/sessions/{session_id}/utterances/{utterance_id}")
+def set_inclusion(
+    session_id: uuid.UUID,
+    utterance_id: uuid.UUID,
+    patch: InclusionRequest,
+    db: Db,
+    registry: RegistryDep,
+) -> SessionDetail:
+    with db.begin():
+        report = repo.lock_report(db, session_id, patch.expected_version)
+        row = _locked_utterance(db, session_id, utterance_id)
+        if row.included != patch.included:
+            if patch.included and (row.asr_status != "done" or not (row.asr_text or "").strip()):
+                raise AppError("missing_transcript", "Chưa có lời đọc để đưa vào báo cáo.", 409)
+            row.included = patch.included
+            rebuild_locked(db, report, registry, force_version=True)
+        return repo.load_detail(db, session_id)
+
+
+RETRY_LEASE_SECONDS = 120
+
+
+@router.post("/sessions/{session_id}/utterances/{utterance_id}/retry")
+def retry_asr(
+    session_id: uuid.UUID,
+    utterance_id: uuid.UUID,
+    db: Db,
+    asr: AsrDep,
+    store: AudioStoreDep,
+    settings: SettingsDep,
+) -> UtteranceOut:
+    attempt = str(uuid.uuid4())
+    with db.begin():
+        repo.get_session_row(db, session_id)
+        row = _locked_utterance(db, session_id, utterance_id)
+        expired = repo.retry_expired(row)
+        if row.error_code == "storage_failed":
+            raise AppError("audio_not_found", "Không tìm thấy bản ghi âm. Vui lòng ghi lại.", 404)
+        if row.asr_status != "failed" and not expired:
+            raise AppError("retry_unavailable", "Không thể thử lại lượt này ngay bây giờ.", 409)
+        row.asr_status = "pending"
+        row.error_code = None
+        row.asr_meta = {"retry_id": attempt, "retry_until": time.time() + RETRY_LEASE_SECONDS}
+        key, mime = row.audio_key, row.mime
+
+    # No database transaction held while downloading or calling the provider.
+    result = None
+    try:
+        data = store.read(key, settings.max_audio_bytes)
+    except (FileNotFoundError, ValueError):
+        failure = "storage_failed"
+    except Exception:
+        failure = "audio_read_failed"
+    else:
+        try:
+            result = asr.transcribe(data, key.rsplit("/", 1)[-1], mime)
+        except ASRError:
+            failure = "asr_failed"
+    with db.begin():
+        row = _locked_utterance(db, session_id, utterance_id)
+        if row.asr_meta.get("retry_id") != attempt:
+            raise AppError("retry_superseded", "Lượt ghi âm đã được xử lý lại.", 409)
+        if result is None:
+            row.asr_status, row.error_code, row.asr_meta = "failed", failure, {}
+        else:
+            _finish_asr(row, result)
+        return repo.utterance_out(row)

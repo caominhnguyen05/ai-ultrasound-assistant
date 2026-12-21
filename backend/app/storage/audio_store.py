@@ -15,6 +15,8 @@ class AudioStore(Protocol):
 
     def playback(self, key: str) -> Path | str: ...
 
+    def read(self, key: str, limit: int) -> bytes: ...
+
 
 class LocalAudioStore:
     def __init__(self, root: Path) -> None:
@@ -34,6 +36,10 @@ class LocalAudioStore:
     def delete(self, key: str) -> None:
         self._path(key).unlink(missing_ok=True)
 
+    def read(self, key: str, limit: int) -> bytes:
+        with self.playback(key).open("rb") as stream:
+            return _bounded(stream, limit)
+
     def playback(self, key: str) -> Path:
         path = self._path(key)
         if not path.is_file():
@@ -52,6 +58,22 @@ class S3AudioStore:
     def delete(self, key: str) -> None:
         self._client.delete_object(Bucket=self._bucket, Key=key)
 
+    def read(self, key: str, limit: int) -> bytes:
+        from botocore.exceptions import ClientError
+
+        try:
+            body = self._client.get_object(Bucket=self._bucket, Key=key, Range=f"bytes=0-{limit}")[
+                "Body"
+            ]
+        except ClientError as error:
+            if error.response["Error"]["Code"] in ("NoSuchKey", "404"):
+                raise FileNotFoundError from None
+            raise
+        try:
+            return _bounded(body, limit)
+        finally:
+            body.close()
+
     def playback(self, key: str) -> str:
         return self._client.generate_presigned_url(
             "get_object",
@@ -62,6 +84,13 @@ class S3AudioStore:
             },
             ExpiresIn=AUDIO_URL_TTL_SECONDS,
         )
+
+
+def _bounded(stream, limit: int) -> bytes:
+    data = stream.read(limit + 1)
+    if not data or len(data) > limit:
+        raise ValueError("invalid audio size")
+    return data
 
 
 def build_audio_store(settings: Settings) -> AudioStore:
