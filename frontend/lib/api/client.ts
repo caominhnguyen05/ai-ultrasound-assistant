@@ -9,6 +9,7 @@ import type {
   ReportOut,
   InclusionRequest,
   SessionDetail,
+  SessionPage,
   UtteranceOut,
 } from "./types";
 
@@ -17,6 +18,7 @@ export class ApiError extends Error {
     public code: string,
     public message_vi: string,
     public status: number,
+    public fromServer = true,
   ) {
     super(code);
     this.name = "ApiError";
@@ -28,15 +30,18 @@ const REQUEST_TIMEOUT_MS = 60_000; // Render free tier can need up to a minute t
 async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   const base = getApiBaseUrl();
   if (base === null) {
-    throw new ApiError("config_error", "Chưa cấu hình địa chỉ máy chủ.", 0);
+    throw new ApiError("config_error", "Chưa cấu hình địa chỉ máy chủ.", 0, false);
   }
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+  const signal = init.signal
+    ? AbortSignal.any([controller.signal, init.signal])
+    : controller.signal;
   let response: Response;
   try {
-    response = await fetch(`${base}${path}`, { ...init, signal: controller.signal });
+    response = await fetch(`${base}${path}`, { ...init, signal });
   } catch {
-    throw new ApiError("network_error", "Không kết nối được máy chủ.", 0);
+    throw new ApiError("network_error", "Không kết nối được máy chủ.", 0, false);
   } finally {
     clearTimeout(timer);
   }
@@ -51,7 +56,7 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
     if (typeof err?.code === "string" && typeof err?.message_vi === "string") {
       throw new ApiError(err.code, err.message_vi, response.status);
     }
-    throw new ApiError("http_error", "Máy chủ trả về lỗi. Vui lòng thử lại.", response.status);
+    throw new ApiError("http_error", "Máy chủ trả về lỗi. Vui lòng thử lại.", response.status, false);
   }
   return body as T;
 }
@@ -62,6 +67,27 @@ export function createSession(req: NewSessionRequest): Promise<SessionDetail> {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(req),
   });
+}
+
+export function listSessions(
+  params: { q?: string; page?: number; limit?: number },
+  signal?: AbortSignal,
+): Promise<SessionPage> {
+  const search = new URLSearchParams();
+  const q = params.q?.trim();
+  if (q) search.set("q", q);
+  if (params.page !== undefined) search.set("page", String(params.page));
+  if (params.limit !== undefined) search.set("limit", String(params.limit));
+  return request<SessionPage>(`/api/sessions${search.size ? `?${search}` : ""}`, { signal, cache: "no-store" }).then((page) => {
+    if (!Array.isArray(page?.items)) {
+      throw new ApiError("session_list_format", "Máy chủ chưa hỗ trợ phân trang lịch sử. Vui lòng thử lại.", 0, false);
+    }
+    return page;
+  });
+}
+
+export function deleteSession(id: string): Promise<void> {
+  return request<void>(`/api/sessions/${encodeURIComponent(id)}`, { method: "DELETE" });
 }
 
 export function getSession(id: string): Promise<SessionDetail> {

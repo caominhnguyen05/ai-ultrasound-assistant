@@ -9,7 +9,7 @@ import { ReportPanel } from "@/components/report-form/report-panel";
 import { RecorderPanel } from "@/components/recorder/recorder-panel";
 import { UtteranceList, type PlaybackSelection } from "@/components/utterances/utterance-list";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Badge } from "@/components/ui/badge";
+import { StatusBadge } from "@/components/session/status-badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -108,9 +108,7 @@ function ReadyWorkspace({ session }: { session: SessionDetail }) {
           <span className="text-sm text-muted-foreground">
             Ngày thực hiện: {formatDate(exam_date)}
           </span>
-          <Badge variant={status === "Đã xuất" ? "secondary" : "outline"} className="self-center">
-            {status}
-          </Badge>
+          <StatusBadge status={status} className="self-center" />
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <ExportsMenu sessionId={session.id} exports={flow.exports} currentVersion={flow.report.version} />

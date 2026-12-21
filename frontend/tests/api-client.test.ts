@@ -99,3 +99,24 @@ it("exportDownloadUrl encodes ids and needs a base URL", async () => {
   vi.stubEnv("NEXT_PUBLIC_API_BASE_URL", "");
   expect(exportDownloadUrl("s1", "e1")).toBeNull();
 });
+
+
+it("encodes the query, forwards cancellation and deletes a session with no response body", async () => {
+  const { listSessions, deleteSession } = await import("@/lib/api/client");
+  const fetchMock = vi.fn()
+    .mockResolvedValueOnce(json({ items: [], total: 0, page: 2, limit: 20 }))
+    .mockResolvedValueOnce(json({ items: [], total: 0, page: 1, limit: 20 }))
+    .mockResolvedValueOnce(new Response(null, { status: 204 }))
+    .mockResolvedValueOnce(json({ code: "delete_storage_failed", message_vi: "Lỗi lưu trữ." }, 502));
+  vi.stubGlobal("fetch", fetchMock);
+  const controller = new AbortController();
+  await listSessions({ q: "  Đặng ", page: 2 }, controller.signal);
+  expect(fetchMock.mock.calls[0][0]).toBe(BASE + "/api/sessions?q=%C4%90%E1%BA%B7ng&page=2");
+  controller.abort();
+  expect(fetchMock.mock.calls[0][1].signal.aborted).toBe(true);
+  await listSessions({ q: "  " });
+  expect(fetchMock.mock.calls[1][0]).toBe(BASE + "/api/sessions");
+  await expect(deleteSession("a/b")).resolves.toBeUndefined();
+  expect(fetchMock).toHaveBeenNthCalledWith(3, BASE + "/api/sessions/a%2Fb", expect.objectContaining({ method: "DELETE" }));
+  await expect(deleteSession("a/b")).rejects.toMatchObject({ status: 502, code: "delete_storage_failed" });
+});
