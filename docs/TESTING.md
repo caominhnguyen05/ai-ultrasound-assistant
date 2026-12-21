@@ -15,6 +15,9 @@ Frontend (in `frontend/`):
 
 Status after S2b (2026-12-20, branch `s2b-full-form`): backend 174 passed, 12 deselected (real-provider tests, run with `RUN_REAL=1 PYTHONUTF8=1 pytest -m real -s`); frontend 97 passed (the pre-existing flaky `use-recorder.test.tsx` "shares one microphone stream…" test may still fail about 1 in 3 full runs; passes alone). On Windows run Vitest from a `C:\` (uppercase drive) working directory, e.g. PowerShell `Set-Location C:\...\frontend; npx vitest run`: from Git Bash's `c:/` path every file fails with "failed to find the current suite" (Vitest loaded twice by drive-letter case). Otherwise delete `frontend/.next` and `frontend/node_modules/.vite` and rerun. Evaluation script: `python -m scripts.eval ../fixtures/synthetic --out ../docs/eval/<date>-s2.md` (needs the P07 audio fixtures).
 
+### CI (GitHub Actions)
+`.github/workflows/backend.yml` (ruff check and format, `pytest -q` against a throw-away Postgres 16 service, `fields.json` and `openapi.json` must match the code, backend image builds) and `.github/workflows/frontend.yml` (`npm ci`, lint, `tsc --noEmit`, vitest, `next build`, `schema.d.ts` must match `openapi.json`). Both run on pull requests and on pushes to `main` that touch their paths. CI holds no secrets: real-provider tests (`-m real`) and `scripts.eval` stay manual. To make a failing check block merging, require the checks `backend / check`, `backend / docker` and `frontend / check` in the GitHub branch rules for `main`.
+
 ## 2. Test layers
 | Layer | Tool | Scope |
 |---|---|---|
