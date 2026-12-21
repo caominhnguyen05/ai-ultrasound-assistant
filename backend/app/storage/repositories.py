@@ -16,6 +16,7 @@ from app.api.schemas import (
 from app.core.errors import AppError
 from app.domain.fields import Registry
 from app.domain.report import ReportState, SectionI, new_report_state
+from app.domain.search import search_key
 from app.domain.utterance_result import result_from_json
 from app.export.filename import export_filename
 from app.storage.models import ExportRow, ReportRow, SessionRow, UtteranceRow
@@ -32,7 +33,11 @@ def today_vn() -> date:
 
 
 def create_session(db: Session, section_i: SectionI, registry: Registry) -> uuid.UUID:
-    row = SessionRow(patient_name=section_i.patient_name, patient_code=section_i.patient_code)
+    row = SessionRow(
+        patient_name=section_i.patient_name,
+        patient_code=section_i.patient_code,
+        search_key=search_key(section_i.patient_name, section_i.patient_code),
+    )
     db.add(row)
     db.flush()
     state = new_report_state(section_i, today_vn(), registry)

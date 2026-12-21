@@ -67,3 +67,31 @@ def test_list_sessions_newest_first(db_client):
     items = db_client.get("/api/sessions").json()
     assert [i["id"] for i in items] == [second, first]
     assert items[0]["exam_date"] == today_vn().isoformat()
+
+
+def _search_key(db_app, session_id):
+    with db_app.state.engine.connect() as conn:
+        return conn.execute(
+            text("SELECT search_key FROM sessions WHERE id = :i"), {"i": session_id}
+        ).scalar_one()
+
+
+def test_create_session_stores_search_key(db_client, db_app):
+    sid = create(db_client).json()["id"]
+    key = _search_key(db_app, sid)
+    assert "nguyen van thu" in key and "bn001" in key
+
+
+def test_section_i_edit_updates_search_key(db_client, db_app):
+    body = create(db_client).json()
+    sid, version = body["id"], body["report"]["version"]
+    r = db_client.patch(
+        f"/api/sessions/{sid}/report",
+        json={
+            "expected_version": version,
+            "changes": [{"op": "patient", "field": "patient_name", "value": "Trần Đức Mới"}],
+        },
+    )
+    assert r.status_code == 200, r.text
+    key = _search_key(db_app, sid)
+    assert "tran duc moi" in key and "nguyen" not in key

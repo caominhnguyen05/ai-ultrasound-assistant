@@ -11,6 +11,7 @@ from app.core.errors import AppError
 from app.domain.fields import FieldDef, Registry
 from app.domain.merge import refresh_value_warnings
 from app.domain.report import Evidence, FieldValue, ReportState, SectionI
+from app.domain.search import search_key
 from app.domain.utterance_result import result_from_json
 from app.storage import repositories as repo
 from app.storage.models import ReportRow, UtteranceRow
@@ -160,6 +161,7 @@ def apply_changes(
         session = repo.get_session_row(db, session_id)
         session.patient_name = state.section_i.patient_name
         session.patient_code = state.section_i.patient_code
+        session.search_key = search_key(session.patient_name, session.patient_code)
         report.state = state.model_dump(mode="json")
         report.version += 1
     return report

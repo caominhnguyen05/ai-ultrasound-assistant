@@ -40,3 +40,12 @@ def test_default_llm_model_is_gpt_5_4_mini(monkeypatch):
     monkeypatch.delenv("OPENROUTER_MODEL", raising=False)
     s = Settings(database_url="postgres://u:p@h/db", _env_file=None)
     assert s.openrouter_model == "openai/gpt-5.4-mini"  # D80
+
+
+def test_daily_cap_defaults_and_accepts_empty(monkeypatch):
+    monkeypatch.delenv("DAILY_UTTERANCE_CAP", raising=False)
+    assert Settings(database_url="postgres://u:p@h/db", _env_file=None).daily_utterance_cap == 200
+    monkeypatch.setenv("DAILY_UTTERANCE_CAP", "")
+    assert Settings(database_url="postgres://u:p@h/db", _env_file=None).daily_utterance_cap == 200
+    monkeypatch.setenv("DAILY_UTTERANCE_CAP", "5")
+    assert Settings(database_url="postgres://u:p@h/db", _env_file=None).daily_utterance_cap == 5
