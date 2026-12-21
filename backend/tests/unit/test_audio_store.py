@@ -76,3 +76,9 @@ def test_local_download_returns_the_file(tmp_path):
     assert store.download("sessions/a/exports/b.docx", "x.docx").read_bytes() == b"doc"
     with pytest.raises(FileNotFoundError):
         store.download("sessions/a/exports/missing.docx", "x.docx")
+
+
+def test_s3_client_uses_short_timeouts():
+    config = S3AudioStore("b", "ap-southeast-2")._client.meta.config
+    assert (config.connect_timeout, config.read_timeout) == (5, 15)
+    assert config.retries["total_max_attempts"] == 2

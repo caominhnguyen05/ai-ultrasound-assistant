@@ -1,5 +1,6 @@
 """Finalize: check SPEC §6, store a snapshot export and its DOCX in one transaction (D47, D83)."""
 
+import copy
 import logging
 import uuid
 
@@ -76,7 +77,7 @@ def finalize(
         id=uuid.uuid4(),
         session_id=session_id,
         version=report.version,
-        snapshot=report.state,
+        snapshot=copy.deepcopy(report.state),
         file_key="",
     )
     row.file_key = export_key(session_id, row.id)

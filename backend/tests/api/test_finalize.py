@@ -301,3 +301,24 @@ def test_missing_stored_file_is_not_found(case):
     (root / export_rows(case)[0].file_key).unlink()
     r = download(case, export["id"])
     assert (r.status_code, r.json()["code"]) == (404, "export_not_found")
+
+
+def test_snapshot_does_not_share_the_report_state(case, monkeypatch):
+    """Changing the report state in place before the flush must not change the export."""
+    import app.services.finalize as service
+
+    locked = {}
+    real_lock, real_render = service.repo.lock_report, service.render_docx
+
+    def lock(*args, **kwargs):
+        locked["row"] = real_lock(*args, **kwargs)
+        return locked["row"]
+
+    def render(*args, **kwargs):
+        locked["row"].state["fields"]["lvef"]["value"] = 1
+        return real_render(*args, **kwargs)
+
+    monkeypatch.setattr(service.repo, "lock_report", lock)
+    monkeypatch.setattr(service, "render_docx", render)
+    finalize(case, ready(case))
+    assert export_rows(case)[0].snapshot["fields"]["lvef"]["value"] == 62

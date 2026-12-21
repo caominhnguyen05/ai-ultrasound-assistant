@@ -2,10 +2,13 @@ from pathlib import Path
 from typing import Protocol
 
 import boto3
+from botocore.config import Config
 
 from app.core.config import Settings
 
 AUDIO_URL_TTL_SECONDS = 300
+# Finalize holds the report row lock during the upload: fail fast instead of boto3's 60 s defaults.
+S3_CLIENT_CONFIG = Config(connect_timeout=5, read_timeout=15, retries={"total_max_attempts": 2})
 
 
 class AudioStore(Protocol):
@@ -56,7 +59,7 @@ class LocalAudioStore:
 class S3AudioStore:
     def __init__(self, bucket: str, region: str, client=None) -> None:
         self._bucket = bucket
-        self._client = client or boto3.client("s3", region_name=region)
+        self._client = client or boto3.client("s3", region_name=region, config=S3_CLIENT_CONFIG)
 
     def put(self, key: str, data: bytes, content_type: str) -> None:
         self._client.put_object(Bucket=self._bucket, Key=key, Body=data, ContentType=content_type)

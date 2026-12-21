@@ -4,8 +4,8 @@
 
 - [Plan](docs/plans/S4-BE2-finalize-exports.md) approved with D83 (ASSUMED). Migration `0004_exports`; `POST /api/sessions/{id}/finalize` checks SPEC §6 in order inside one transaction, stores the snapshot, renders and uploads the DOCX, then sets `exported_version`. A render or upload failure leaves no row. A repeat finalize of an exported version returns the same export.
 - `GET /api/sessions/{id}/exports/{eid}` redirects to a presigned S3 URL (local: streams the file). `GET /api/sessions/{id}` now returns `exports` (newest first) and `report.exported_version`, so the UI derives Nháp / Đã xuất / Đã sửa sau khi xuất. `frontend/openapi.json` and `schema.d.ts` regenerated; no frontend code yet (S4-UI1).
-- Tests: backend `pytest -q` 301 passed (24 real-provider deselected) with local PostgreSQL; ruff clean. Frontend `tsc`, `eslint`, `vitest` 111 passed.
-- Known limits: an S3 object stays orphaned if the commit fails after upload; the report row stays locked during render and upload; deleting export objects with a session is S5-BE1. **Deploy order (user):** run `alembic upgrade head` against Neon before merging (`0003_utterance_extraction -> 0004_exports`, a new table only, so the running code is unaffected), then merge and let Render deploy. Next: S4-UI1, then S4-QA1 on production.
+- Tests: backend `pytest -q` 303 passed (24 real-provider deselected) with local PostgreSQL; ruff clean. Frontend `tsc`, `eslint`, `vitest` 111 passed.
+- Known limits: an S3 object stays orphaned if the commit fails after upload; the report row stays locked during render and upload (S3 client: 5 s connect, 15 s read, 2 attempts); deleting export objects with a session is S5-BE1. **Deploy order (user):** run `alembic upgrade head` against Neon before merging (`0003_utterance_extraction -> 0004_exports`, a new table only, so the running code is unaffected), then merge and let Render deploy. Next: S4-UI1, then S4-QA1 on production.
 
 ## S4-BE1 DOCX template and renderer (2026-12-21, branch `s4-docx-template-renderer`)
 
