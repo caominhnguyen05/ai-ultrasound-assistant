@@ -30,7 +30,7 @@ function Status({ row, onRetryUpload }: { row: UtteranceRow; onRetryUpload: (seq
   if (row.state === "upload_failed") {
     return (
       <div className="grid gap-2">
-        <p className="text-sm text-destructive">Không tải lên được lượt ghi âm này.</p>
+        <p className="text-sm text-destructive">{row.errorMessage || "Không tải lên được lượt ghi âm này."}</p>
         <Button size="sm" variant="outline" onClick={() => onRetryUpload(row.seq)}>
           Thử lại
         </Button>

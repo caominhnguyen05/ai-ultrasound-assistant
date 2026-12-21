@@ -1,4 +1,4 @@
-import type { ApiError } from "@/lib/api/client";
+import { ApiError } from "@/lib/api/client";
 import type { UtteranceOut } from "@/lib/api/types";
 
 export type QueueStatus = "queued" | "uploading" | "retrying" | "failed" | "done";
@@ -62,7 +62,8 @@ export class UploadQueue {
         this.opts.onChange?.(item.seq, "done", result);
         return;
       } catch (error) {
-        if (attempt >= this.delays.length) {
+        const clientError = error instanceof ApiError && error.status >= 400 && error.status < 500;
+        if (clientError || attempt >= this.delays.length) {
           this.failed.set(item.seq, item);
           this.opts.onChange?.(item.seq, "failed", undefined, error as ApiError);
           return;
