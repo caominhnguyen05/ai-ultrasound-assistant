@@ -46,6 +46,20 @@ def retry_expired(row: UtteranceRow) -> bool:
     )
 
 
+def included_for_report(db: Session, session_id: uuid.UUID) -> list[UtteranceRow]:
+    """Included utterances with a non-blank transcript: the set the report must reflect."""
+    rows = db.scalars(
+        select(UtteranceRow)
+        .where(
+            UtteranceRow.session_id == session_id,
+            UtteranceRow.included.is_(True),
+            UtteranceRow.asr_status == "done",
+        )
+        .order_by(UtteranceRow.seq)
+    ).all()
+    return [r for r in rows if (r.asr_text or "").strip()]
+
+
 def utterance_out(row: UtteranceRow) -> UtteranceOut:
     expired = retry_expired(row)
     return UtteranceOut(

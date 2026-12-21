@@ -10,7 +10,6 @@ import time
 import uuid
 from dataclasses import dataclass
 
-from sqlalchemy import select
 from sqlalchemy.orm import Session, sessionmaker
 
 from app.ai.extract.base import PROMPT_VERSION, Extractor, ExtractorError, UtteranceInput
@@ -36,19 +35,6 @@ class _Call:
     latency_ms: int
     result: dict | None = None
     raw_output: dict | None = None
-
-
-def _included(db: Session, session_id: uuid.UUID) -> list[UtteranceRow]:
-    rows = db.scalars(
-        select(UtteranceRow)
-        .where(
-            UtteranceRow.session_id == session_id,
-            UtteranceRow.included.is_(True),
-            UtteranceRow.asr_status == "done",
-        )
-        .order_by(UtteranceRow.seq)
-    ).all()
-    return [r for r in rows if (r.asr_text or "").strip()]
 
 
 def _call_one(
@@ -92,7 +78,9 @@ def rebuild_locked(
 ) -> bool:
     """Caller holds the report lock. Always use the latest inclusion flags."""
     db.flush()
-    current = [r for r in _included(db, report.session_id) if r.extract_status == "done"]
+    current = [
+        r for r in repo.included_for_report(db, report.session_id) if r.extract_status == "done"
+    ]
     results = [
         result_from_json(
             r.extract_result or {}, utterance_id=str(r.id), seq=r.seq, text=r.asr_text or ""
@@ -124,7 +112,7 @@ def run_extraction(
         report = db.get(ReportRow, session_id)
         assert report is not None
         base_version = report.version
-        included = _included(db, session_id)
+        included = repo.included_for_report(db, session_id)
         todo = [(r.id, r.seq, r.asr_text or "") for r in included if r.extract_status != "done"]
         done_ids = sorted(r.id for r in included if r.extract_status == "done")
         in_sync = done_ids == sorted(report.utterance_basis or [])

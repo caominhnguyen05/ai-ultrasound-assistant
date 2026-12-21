@@ -115,3 +115,19 @@ class Resolution(StrictRequest):
 
 class ReportPatch(Versioned):
     changes: list[TextChange | SetChange | BlankChange | Resolution] = Field(min_length=1)
+
+
+class FinalizeRequest(Versioned):
+    blank_fields_acknowledged: bool
+
+
+class ExportOut(BaseModel):
+    id: uuid.UUID
+    version: int
+    created_at: datetime
+    filename: str
+
+
+class FinalizeResponse(BaseModel):
+    export: ExportOut
+    report: ReportOut

@@ -414,6 +414,56 @@
           }
         }
       }
+    },
+    "/api/sessions/{session_id}/finalize": {
+      "post": {
+        "summary": "Finalize Report",
+        "operationId": "finalize_report_api_sessions__session_id__finalize_post",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Session Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FinalizeRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinalizeResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -580,6 +630,36 @@
         ],
         "title": "Evidence"
       },
+      "ExportOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "version": {
+            "type": "integer",
+            "title": "Version"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "filename": {
+            "type": "string",
+            "title": "Filename"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "version",
+          "created_at",
+          "filename"
+        ],
+        "title": "ExportOut"
+      },
       "ExtractResponse": {
         "properties": {
           "outcome": {
@@ -739,6 +819,42 @@
         },
         "type": "object",
         "title": "FieldValue"
+      },
+      "FinalizeRequest": {
+        "properties": {
+          "expected_version": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Expected Version"
+          },
+          "blank_fields_acknowledged": {
+            "type": "boolean",
+            "title": "Blank Fields Acknowledged"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "expected_version",
+          "blank_fields_acknowledged"
+        ],
+        "title": "FinalizeRequest"
+      },
+      "FinalizeResponse": {
+        "properties": {
+          "export": {
+            "$ref": "#/components/schemas/ExportOut"
+          },
+          "report": {
+            "$ref": "#/components/schemas/ReportOut"
+          }
+        },
+        "type": "object",
+        "required": [
+          "export",
+          "report"
+        ],
+        "title": "FinalizeResponse"
       },
       "HTTPValidationError": {
         "properties": {
