@@ -12,25 +12,15 @@ from fastapi.testclient import TestClient
 from app.auth.verifier import Auth0Verifier
 from app.core.config import Settings
 from app.main import create_app
+from tests.auth_helpers import AUDIENCE, DOMAIN, token
 
-DOMAIN = "tenant.example.auth0.com"
-AUDIENCE = "https://ai-ultrasound-api"
 URL = "postgresql+psycopg://u:p@127.0.0.1:1/none"
+_token = token
 
 
 @pytest.fixture(scope="module")
 def key():
     return rsa.generate_private_key(public_exponent=65537, key_size=2048)
-
-
-def _token(key, **over) -> str:
-    now = int(time.time())
-    claims = {"iss": f"https://{DOMAIN}/", "aud": AUDIENCE, "sub": "auth0|1", "exp": now + 600}
-    claims.update(over)
-    pem = key.private_bytes(
-        serialization.Encoding.PEM, serialization.PrivateFormat.PKCS8, serialization.NoEncryption()
-    )
-    return jwt.encode(claims, pem, algorithm="RS256")
 
 
 def _auth0_app(key):
@@ -136,3 +126,48 @@ def test_auth0_without_domain_stops_startup():
     settings = Settings(database_url=URL, auth_provider="auth0", _env_file=None)
     with pytest.raises(RuntimeError, match="AUTH0_DOMAIN"):
         create_app(settings)
+
+
+@pytest.mark.parametrize("sub", [None, "", "   ", 123], ids=["missing", "empty", "blank", "number"])
+def test_token_without_a_usable_sub_is_rejected(client, key, sub):
+    over = {"sub": sub} if sub is not None else {}
+    token = _token(key, **over)
+    if sub is None:
+        claims = jwt.decode(token, options={"verify_signature": False})
+        claims.pop("sub")
+        pem = key.private_bytes(
+            serialization.Encoding.PEM,
+            serialization.PrivateFormat.PKCS8,
+            serialization.NoEncryption(),
+        )
+        token = jwt.encode(claims, pem, algorithm="RS256")
+    response = client.get("/api/sessions", headers={"Authorization": f"Bearer {token}"})
+    assert response.status_code == 401
+    assert response.json() == {"code": "unauthenticated", "message_vi": "Cần đăng nhập."}
+    assert response.headers["www-authenticate"] == "Bearer"
+
+
+def test_owner_is_the_token_sub(app, key):
+    from app.api.deps import Owner
+
+    @app.get("/test-owner")
+    def _owner(owner: Owner) -> dict[str, str]:
+        return {"owner": owner}
+
+    client = TestClient(app)
+    response = client.get(
+        "/test-owner", headers={"Authorization": f"Bearer {_token(key, sub='auth0|42')}"}
+    )
+    assert response.json() == {"owner": "auth0|42"}
+
+
+def test_disabled_provider_acts_as_local_dev():
+    from app.api.deps import Owner
+
+    app = create_app(Settings(database_url=URL, auth_provider="disabled", _env_file=None))
+
+    @app.get("/test-owner")
+    def _owner(owner: Owner) -> dict[str, str]:
+        return {"owner": owner}
+
+    assert TestClient(app).get("/test-owner").json() == {"owner": "local|dev"}

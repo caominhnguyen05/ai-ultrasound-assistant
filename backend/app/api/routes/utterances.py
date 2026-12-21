@@ -9,7 +9,7 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 
 from app.ai.asr.base import ASRError, AsrResult
-from app.api.deps import AsrDep, AudioStoreDep, Db, RegistryDep, SettingsDep
+from app.api.deps import AsrDep, AudioStoreDep, Db, Owner, RegistryDep, SettingsDep
 from app.api.schemas import InclusionRequest, SessionDetail, UtteranceOut
 from app.core.errors import AppError
 from app.services.extraction import rebuild_locked
@@ -45,8 +45,9 @@ def _existing(db: Db, session_id: uuid.UUID, seq: int) -> UtteranceRow | None:
     },
 )
 def play_utterance(
-    session_id: uuid.UUID, utterance_id: uuid.UUID, db: Db, store: AudioStoreDep
+    session_id: uuid.UUID, utterance_id: uuid.UUID, db: Db, store: AudioStoreDep, owner: Owner
 ) -> Response:
+    repo.get_session_row(db, session_id, owner_sub=owner)
     row = db.scalar(
         select(UtteranceRow).where(
             UtteranceRow.session_id == session_id, UtteranceRow.id == utterance_id
@@ -74,8 +75,9 @@ def upload_utterance(
     asr: AsrDep,
     store: AudioStoreDep,
     settings: SettingsDep,
+    owner: Owner,
 ) -> UtteranceOut:
-    repo.get_session_row(db, session_id)
+    repo.get_session_row(db, session_id, owner_sub=owner)
     if (row := _existing(db, session_id, seq)) is not None:
         response.status_code = 200
         return repo.utterance_out(row)
@@ -182,16 +184,17 @@ def set_inclusion(
     patch: InclusionRequest,
     db: Db,
     registry: RegistryDep,
+    owner: Owner,
 ) -> SessionDetail:
     with db.begin():
-        report = repo.lock_report(db, session_id, patch.expected_version)
+        report = repo.lock_report(db, session_id, patch.expected_version, owner_sub=owner)
         row = _locked_utterance(db, session_id, utterance_id)
         if row.included != patch.included:
             if patch.included and (row.asr_status != "done" or not (row.asr_text or "").strip()):
                 raise AppError("missing_transcript", "Chưa có lời đọc để đưa vào báo cáo.", 409)
             row.included = patch.included
             rebuild_locked(db, report, registry, force_version=True)
-        return repo.load_detail(db, session_id)
+        return repo.load_detail(db, session_id, owner_sub=owner)
 
 
 RETRY_LEASE_SECONDS = 120
@@ -205,10 +208,11 @@ def retry_asr(
     asr: AsrDep,
     store: AudioStoreDep,
     settings: SettingsDep,
+    owner: Owner,
 ) -> UtteranceOut:
     attempt = str(uuid.uuid4())
     with db.begin():
-        repo.get_session_row(db, session_id)
+        repo.get_session_row(db, session_id, owner_sub=owner)
         row = _locked_utterance(db, session_id, utterance_id)
         expired = repo.retry_expired(row)
         if row.error_code == "storage_failed":

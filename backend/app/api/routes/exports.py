@@ -4,7 +4,7 @@ from fastapi import APIRouter, Response
 from fastapi.responses import FileResponse, RedirectResponse
 from sqlalchemy import select
 
-from app.api.deps import AudioStoreDep, Db, RegistryDep
+from app.api.deps import AudioStoreDep, Db, Owner, RegistryDep
 from app.api.schemas import FinalizeRequest, FinalizeResponse
 from app.core.errors import AppError
 from app.services.finalize import DOCX_MIME, finalize
@@ -25,9 +25,10 @@ def finalize_report(
     db: Db,
     store: AudioStoreDep,
     registry: RegistryDep,
+    owner: Owner,
 ) -> FinalizeResponse:
     with db.begin():
-        export, report = finalize(db, store, registry, session_id, request)
+        export, report = finalize(db, store, registry, session_id, request, owner_sub=owner)
         return FinalizeResponse(export=export_out(export), report=report_out(report))
 
 
@@ -40,9 +41,9 @@ def finalize_report(
     },
 )
 def download_export(
-    session_id: uuid.UUID, export_id: uuid.UUID, db: Db, store: AudioStoreDep
+    session_id: uuid.UUID, export_id: uuid.UUID, db: Db, store: AudioStoreDep, owner: Owner
 ) -> Response:
-    get_session_row(db, session_id)
+    get_session_row(db, session_id, owner_sub=owner)
     row = db.scalar(
         select(ExportRow).where(ExportRow.session_id == session_id, ExportRow.id == export_id)
     )

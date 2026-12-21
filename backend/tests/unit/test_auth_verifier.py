@@ -130,7 +130,7 @@ def test_error_message_never_contains_the_token(verifier, private_key):
 
 
 def test_disabled_verifier_accepts_anything():
-    assert DisabledVerifier().verify("") == {}
+    assert DisabledVerifier().verify("") == {"sub": "local|dev"}
 
 
 def _settings(**kw) -> Settings:

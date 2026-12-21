@@ -34,8 +34,11 @@ def today_vn() -> date:
     return datetime.now(UTC).astimezone(VN_TZ).date()
 
 
-def create_session(db: Session, section_i: SectionI, registry: Registry) -> uuid.UUID:
+def create_session(
+    db: Session, section_i: SectionI, registry: Registry, *, owner_sub: str
+) -> uuid.UUID:
     row = SessionRow(
+        owner_sub=owner_sub,
         patient_name=section_i.patient_name,
         patient_code=section_i.patient_code,
         search_key=search_key(section_i.patient_name, section_i.patient_code),
@@ -99,15 +102,17 @@ def report_out(row: ReportRow) -> ReportOut:
     )
 
 
-def get_session_row(db: Session, session_id: uuid.UUID) -> SessionRow:
+def get_session_row(db: Session, session_id: uuid.UUID, *, owner_sub: str) -> SessionRow:
+    """The one ownership check (D90): another doctor's session, a session with no owner and a
+    missing session all answer the same 404."""
     row = db.get(SessionRow, session_id)
-    if row is None or row.deleted_at is not None:
+    if row is None or row.deleted_at is not None or row.owner_sub != owner_sub:
         raise session_not_found()
     return row
 
 
-def load_detail(db: Session, session_id: uuid.UUID) -> SessionDetail:
-    session = get_session_row(db, session_id)
+def load_detail(db: Session, session_id: uuid.UUID, *, owner_sub: str) -> SessionDetail:
+    session = get_session_row(db, session_id, owner_sub=owner_sub)
     report = db.get(ReportRow, session_id)
     utterances = db.scalars(
         select(UtteranceRow).where(UtteranceRow.session_id == session_id).order_by(UtteranceRow.seq)
@@ -187,11 +192,14 @@ def _status(report: ReportRow) -> Literal["draft", "exported", "edited_after_exp
     return "exported" if report.exported_version == report.version else "edited_after_export"
 
 
-def list_sessions(db: Session, q: str | None, page: int, limit: int) -> SessionPage:
+def list_sessions(
+    db: Session, q: str | None, page: int, limit: int, *, owner_sub: str
+) -> SessionPage:
+    """Only the caller's sessions (D90); a NULL owner never matches."""
     matching = (
         select(SessionRow.id)
         .join(ReportRow, ReportRow.session_id == SessionRow.id)
-        .where(SessionRow.deleted_at.is_(None))
+        .where(SessionRow.deleted_at.is_(None), SessionRow.owner_sub == owner_sub)
     )
     term = search_term(q or "")
     if term:
@@ -235,7 +243,7 @@ def list_sessions(db: Session, q: str | None, page: int, limit: int) -> SessionP
 
 
 def lock_report(
-    db: Session, session_id: uuid.UUID, expected_version: int | None = None
+    db: Session, session_id: uuid.UUID, expected_version: int | None = None, *, owner_sub: str
 ) -> ReportRow:
     row = db.scalar(
         select(ReportRow)
@@ -245,7 +253,7 @@ def lock_report(
     )
     if row is None:
         raise session_not_found()
-    get_session_row(db, session_id)
+    get_session_row(db, session_id, owner_sub=owner_sub)
     if expected_version is not None and row.version != expected_version:
         raise AppError(
             "stale_version", "Báo cáo đã cập nhật. Vui lòng kiểm tra lại trước khi lưu.", 409

@@ -73,7 +73,7 @@ The report is overwritten in place with a version counter (D49). History needed 
 
 | Table | Key columns |
 |---|---|
-| `sessions` | id (uuid), created_at, patient_name, patient_code (copies for the history list only), search_key (normalised name and code for search, D86), deleted_at (unused: deletes are hard) |
+| `sessions` | id (uuid), created_at, owner_sub (Auth0 `sub` of the creating doctor, D90; NULL only for sessions created before D90), patient_name, patient_code (copies for the history list only), search_key (normalised name and code for search, D86), deleted_at (unused: deletes are hard) |
 | `utterances` | id, session_id, seq (unique per session), audio_key, mime, duration_ms, asr_status (`pending`/`done`/`failed`), asr_text, asr_meta (jsonb: segments, no_speech_prob, model), included (bool), no_speech_flag, error_code, extract_status (`pending`/`done`/`failed`, D69), extract_result (jsonb: guardrail-checked accepted and rejected candidates), created_at |
 | `reports` | session_id (PK), version (int), state (jsonb: Section I, exam date, all fields), utterance_basis (uuid[], sorted), exported_version (int, null), updated_at |
 | `exports` | id, session_id, version, snapshot (jsonb, full state), file_key (S3 key `sessions/{sid}/exports/{eid}.docx`, ids only), created_at |
@@ -86,6 +86,8 @@ The report is overwritten in place with a version counter (D49). History needed 
 
 ## 4. API
 Errors use `{code, message_vi}` with proper HTTP status. Writes that change the report carry `expected_version` and return 409 when stale.
+
+Ownership (D90): every `/api/sessions/{id}/...` route loads the session through `get_session_row(..., owner_sub=...)`, which answers 404 `session_not_found` for another doctor's session, a session without an owner, or a missing one; the list and search return only the caller's sessions. The owner is the token's `sub` (`current_owner` in `app/api/deps.py`).
 
 | Method & path | Purpose |
 |---|---|

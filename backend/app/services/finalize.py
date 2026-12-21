@@ -59,9 +59,11 @@ def finalize(
     registry: Registry,
     session_id: uuid.UUID,
     request: FinalizeRequest,
+    *,
+    owner_sub: str,
 ) -> tuple[ExportRow, ReportRow]:
     """Caller runs this inside one transaction; any exception rolls everything back."""
-    report = repo.lock_report(db, session_id, request.expected_version)
+    report = repo.lock_report(db, session_id, request.expected_version, owner_sub=owner_sub)
     _check(db, report, request, registry)
     if report.exported_version == report.version:
         existing = db.scalar(

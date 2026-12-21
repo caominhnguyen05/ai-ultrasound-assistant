@@ -6,7 +6,7 @@ from sqlalchemy.orm import Session, sessionmaker
 
 from app.ai.asr.base import ASRProvider
 from app.ai.extract.base import Extractor
-from app.auth.verifier import TokenError, TokenVerifier
+from app.auth.verifier import LOCAL_DEV_SUB, TokenError, TokenVerifier
 from app.core.config import Settings
 from app.core.errors import AppError
 from app.domain.fields import Registry
@@ -62,18 +62,31 @@ def get_verifier(request: Request) -> TokenVerifier:
 def current_user(
     request: Request, verifier: Annotated[TokenVerifier, Depends(get_verifier)]
 ) -> dict[str, Any]:
-    """Requires `Authorization: Bearer <valid access token>` (D88). Returns the token's claims;
-    nothing about the user is stored or logged."""
+    """Requires `Authorization: Bearer <valid access token>` (D88) whose `sub` is a non-empty
+    string (D90: the session owner). Returns the claims; nothing about the user is logged."""
     if not verifier.requires_token:
-        return {}
+        return {"sub": LOCAL_DEV_SUB}
     scheme, _, token = request.headers.get("authorization", "").partition(" ")
     token = token.strip()
     if scheme.lower() != "bearer" or not token:
         raise _unauthenticated()
     try:
-        return verifier.verify(token)
+        claims = verifier.verify(token)
     except TokenError:
         raise _unauthenticated() from None
+    sub = claims.get("sub")
+    if not isinstance(sub, str) or not sub.strip():
+        raise _unauthenticated()
+    return claims
+
+
+def current_owner(claims: Annotated[dict[str, Any], Depends(current_user)]) -> str:
+    """The Auth0 `sub` that owns the caller's sessions (D90). `current_user` already checked it;
+    FastAPI caches that dependency per request, so the token is verified once."""
+    return claims["sub"]
+
+
+Owner = Annotated[str, Depends(current_owner)]
 
 
 def _unauthenticated() -> AppError:
