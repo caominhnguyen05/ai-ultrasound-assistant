@@ -7,8 +7,9 @@ import { guardDecision, isNavigation } from "@/lib/auth/guard";
 /** Mounts /auth/login, /auth/callback, /auth/logout (Auth0 SDK) and keeps every page and API
  *  address behind a login (D89). Logged-out fetches get 401 JSON; address-bar visits go to /login. */
 export async function proxy(request: NextRequest) {
+  // Local development without login: no Auth0 values exist, so the SDK must not be touched.
+  if (authDisabled()) return NextResponse.next();
   const authResponse = await auth0.middleware(request);
-  if (authDisabled()) return authResponse;
 
   const { pathname } = request.nextUrl;
   if (pathname.startsWith("/auth/")) return authResponse;

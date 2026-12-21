@@ -67,6 +67,8 @@ async function forward(request: NextRequest, { params }: Ctx): Promise<Response>
     const value = upstream.headers.get(name);
     if (value !== null) out.set(name, value);
   }
+  // fetch() already decoded a compressed body, so the upstream length no longer matches it.
+  if (upstream.headers.has("content-encoding")) out.delete("content-length");
   const nullBody = upstream.status === 204 || upstream.status === 304 || upstream.status < 200 || (upstream.status >= 300 && upstream.status < 400);
   return new Response(nullBody || request.method === "HEAD" ? null : upstream.body, {
     status: upstream.status,

@@ -169,3 +169,12 @@ it("exports the remaining methods", async () => {
   await HEAD(req("/api/sessions/1", { method: "HEAD" }), ctx(["sessions", "1"]));
   expect(fetchMock.mock.calls.map((c) => c[1].method)).toEqual(["DELETE", "PATCH", "HEAD"]);
 });
+
+it("drops content-length when the backend body was compressed in transit", async () => {
+  fetchMock.mockResolvedValue(
+    new Response("{}", { status: 200, headers: { "content-type": "application/json", "content-length": "20", "content-encoding": "gzip" } }),
+  );
+  const res = await GET(req("/api/sessions"), ctx(["sessions"]));
+  expect(res.headers.get("content-length")).toBeNull();
+  expect(res.headers.get("content-encoding")).toBeNull();
+});
