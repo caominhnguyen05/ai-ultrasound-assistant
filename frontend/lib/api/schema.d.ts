@@ -158,6 +158,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/sessions/{session_id}/finalize": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Finalize Report */
+        post: operations["finalize_report_api_sessions__session_id__finalize_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/sessions/{session_id}/exports/{export_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Download Export */
+        get: operations["download_export_api_sessions__session_id__exports__export_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -212,6 +246,23 @@ export interface components {
             /** Quote */
             quote: string;
         };
+        /** ExportOut */
+        ExportOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Version */
+            version: number;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Filename */
+            filename: string;
+        };
         /** ExtractResponse */
         ExtractResponse: {
             /**
@@ -251,6 +302,18 @@ export interface components {
             reviewed?: components["schemas"]["Evidence"][];
             /** Reviewed Rejections */
             reviewed_rejections?: string[];
+        };
+        /** FinalizeRequest */
+        FinalizeRequest: {
+            /** Expected Version */
+            expected_version: number;
+            /** Blank Fields Acknowledged */
+            blank_fields_acknowledged: boolean;
+        };
+        /** FinalizeResponse */
+        FinalizeResponse: {
+            export: components["schemas"]["ExportOut"];
+            report: components["schemas"]["ReportOut"];
         };
         /** HTTPValidationError */
         HTTPValidationError: {
@@ -309,6 +372,8 @@ export interface components {
             state: components["schemas"]["ReportState"];
             /** Utterance Basis */
             utterance_basis: string[];
+            /** Exported Version */
+            exported_version?: number | null;
         };
         /** ReportPatch */
         ReportPatch: {
@@ -385,6 +450,8 @@ export interface components {
             report: components["schemas"]["ReportOut"];
             /** Rejected */
             rejected: components["schemas"]["RejectedOut"][];
+            /** Exports */
+            exports?: components["schemas"]["ExportOut"][];
         };
         /** SessionSummary */
         SessionSummary: {
@@ -786,6 +853,78 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["ExtractResponse"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    finalize_report_api_sessions__session_id__finalize_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FinalizeRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FinalizeResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    download_export_api_sessions__session_id__exports__export_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: string;
+                export_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description DOCX from local storage */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description S3 URL */
+            307: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {

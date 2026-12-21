@@ -2,10 +2,13 @@ from pathlib import Path
 from typing import Protocol
 
 import boto3
+from botocore.config import Config
 
 from app.core.config import Settings
 
 AUDIO_URL_TTL_SECONDS = 300
+# Finalize holds the report row lock during the upload: fail fast instead of boto3's 60 s defaults.
+S3_CLIENT_CONFIG = Config(connect_timeout=5, read_timeout=15, retries={"total_max_attempts": 2})
 
 
 class AudioStore(Protocol):
@@ -16,6 +19,8 @@ class AudioStore(Protocol):
     def playback(self, key: str) -> Path | str: ...
 
     def read(self, key: str, limit: int) -> bytes: ...
+
+    def download(self, key: str, filename: str) -> Path | str: ...
 
 
 class LocalAudioStore:
@@ -46,11 +51,15 @@ class LocalAudioStore:
             raise FileNotFoundError
         return path
 
+    def download(self, key: str, filename: str) -> Path:
+        # The route sets the attachment filename for local files.
+        return self.playback(key)
+
 
 class S3AudioStore:
     def __init__(self, bucket: str, region: str, client=None) -> None:
         self._bucket = bucket
-        self._client = client or boto3.client("s3", region_name=region)
+        self._client = client or boto3.client("s3", region_name=region, config=S3_CLIENT_CONFIG)
 
     def put(self, key: str, data: bytes, content_type: str) -> None:
         self._client.put_object(Bucket=self._bucket, Key=key, Body=data, ContentType=content_type)
@@ -75,12 +84,21 @@ class S3AudioStore:
             body.close()
 
     def playback(self, key: str) -> str:
+        return self._presign({"Key": key})
+
+    def download(self, key: str, filename: str) -> str:
+        return self._presign(
+            {"Key": key, "ResponseContentDisposition": f'attachment; filename="{filename}"'}
+        )
+
+    def _presign(self, params: dict[str, str]) -> str:
         return self._client.generate_presigned_url(
             "get_object",
             Params={
                 "Bucket": self._bucket,
-                "Key": key,
+                "Key": params["Key"],
                 "ResponseCacheControl": "private, no-store",
+                **{k: v for k, v in params.items() if k != "Key"},
             },
             ExpiresIn=AUDIO_URL_TTL_SECONDS,
         )

@@ -38,6 +38,7 @@ class ReportOut(BaseModel):
     version: int
     state: ReportState
     utterance_basis: list[uuid.UUID]
+    exported_version: int | None = None
 
 
 class SessionDetail(BaseModel):
@@ -46,6 +47,7 @@ class SessionDetail(BaseModel):
     utterances: list[UtteranceOut]
     report: ReportOut
     rejected: list["RejectedOut"]
+    exports: list["ExportOut"] = Field(default_factory=list)
 
 
 class SessionSummary(BaseModel):
@@ -115,3 +117,19 @@ class Resolution(StrictRequest):
 
 class ReportPatch(Versioned):
     changes: list[TextChange | SetChange | BlankChange | Resolution] = Field(min_length=1)
+
+
+class FinalizeRequest(Versioned):
+    blank_fields_acknowledged: bool
+
+
+class ExportOut(BaseModel):
+    id: uuid.UUID
+    version: int
+    created_at: datetime
+    filename: str
+
+
+class FinalizeResponse(BaseModel):
+    export: ExportOut
+    report: ReportOut

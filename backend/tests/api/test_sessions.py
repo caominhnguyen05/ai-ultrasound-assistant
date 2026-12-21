@@ -17,6 +17,7 @@ def test_create_session_creates_report_v1(db_client, db_app):
     assert r.status_code == 201
     body = r.json()
     assert body["report"]["version"] == 1
+    assert body["exports"] == [] and body["report"]["exported_version"] is None
     assert body["report"]["utterance_basis"] == []
     state = body["report"]["state"]
     assert state["section_i"]["patient_name"] == "Nguyễn Văn Thử"
@@ -57,6 +58,7 @@ def test_get_session_detail_has_empty_utterances(db_client):
     body = db_client.get(f"/api/sessions/{sid}").json()
     assert body["id"] == sid and body["utterances"] == []
     assert body["report"]["version"] == 1
+    assert body["exports"] == [] and body["report"]["exported_version"] is None
 
 
 def test_list_sessions_newest_first(db_client):
