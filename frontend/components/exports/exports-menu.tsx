@@ -1,11 +1,13 @@
 "use client";
 
 import { ChevronDown, History } from "lucide-react";
+import { Fragment } from "react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
-  DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuTrigger,
+  DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuSeparator,
+  DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { exportDownloadUrl } from "@/lib/api/client";
 import type { ExportOut } from "@/lib/api/types";
@@ -27,12 +29,15 @@ export function ExportsMenu({
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-auto min-w-56">
         <DropdownMenuGroup>
-          {exports.map((e) => (
-            <DropdownMenuItem key={e.id} className="justify-between gap-3 whitespace-nowrap tabular-nums"
-              render={<a href={exportDownloadUrl(sessionId, e.id) ?? undefined} />}>
-              {formatExportTime(e.created_at)} · v{e.version}
-              {e.version !== currentVersion && <Badge variant="outline">Bản cũ</Badge>}
-            </DropdownMenuItem>
+          {exports.map((e, i) => (
+            <Fragment key={e.id}>
+              {i > 0 && <DropdownMenuSeparator />}
+              <DropdownMenuItem className="justify-between gap-3 whitespace-nowrap tabular-nums"
+                render={<a href={exportDownloadUrl(sessionId, e.id) ?? undefined} />}>
+                {formatExportTime(e.created_at)} · v{e.version}
+                {e.version !== currentVersion && <Badge variant="outline">Bản cũ</Badge>}
+              </DropdownMenuItem>
+            </Fragment>
           ))}
         </DropdownMenuGroup>
       </DropdownMenuContent>

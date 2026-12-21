@@ -31,3 +31,10 @@ it("labels every export old after an edit", async () => {
   fireEvent.click(screen.getByRole("button", { name: /Các bản đã xuất/ }));
   expect(await screen.findAllByText("Bản cũ")).toHaveLength(2);
 });
+
+it("separates exports with a line between each pair", async () => {
+  render(<ExportsMenu sessionId="s1" exports={exports} currentVersion={5} />);
+  fireEvent.click(screen.getByRole("button", { name: /Các bản đã xuất/ }));
+  await screen.findAllByRole("menuitem");
+  expect(screen.getAllByRole("separator")).toHaveLength(exports.length - 1);
+});
