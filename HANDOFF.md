@@ -1,9 +1,11 @@
 # Agent handoff
 
-## Auth0 login, backend part (2026-12-21, branch `auth0`)
-- [Plan](docs/plans/AUTH0-login.md): D88 (CONFIRMED) and D89 (ASSUMED) in `docs/DECISIONS.md`; D17 is superseded. Backend done (plan tasks 1–3): `PyJWT[crypto]`, `app/auth/` (`TokenVerifier`, `Auth0Verifier`, `DisabledVerifier`, `build_verifier`), `current_user` dependency on every router except health, 401 `unauthenticated` with `WWW-Authenticate: Bearer`, settings `AUTH_PROVIDER` (default `auth0`, fail closed), `AUTH0_DOMAIN`, `AUTH0_AUDIENCE`; `render.yaml` updated; `docs/AUTH0_SETUP.md` lists where each Auth0 value goes.
-- Tests: backend 373 passed (24 real-provider deselected), ruff clean. `tests/conftest.py` sets `AUTH_PROVIDER=disabled` for the suite; a local `backend/.env` needs `AUTH_PROVIDER=disabled` too.
-- **Do not merge or deploy the backend part alone:** the frontend (tasks 4–8: same-origin proxy that adds the token, `/login`, route protection) starts after the S5-UI1 PR is merged. Production steps and the order (set every Vercel and Render value before merging) are in `docs/AUTH0_SETUP.md`.
+## Auth0 login (2026-12-21, branch `auth0`, rebased on main after PR #41)
+- [Plan](docs/plans/AUTH0-login.md): D88 (CONFIRMED), D89 (ASSUMED); D17 is superseded. Backend (tasks 1-3): `app/auth/`, a token required on every router except health, `AUTH_PROVIDER` fails closed.
+- Frontend (tasks 4-7): `@auth0/nextjs-auth0` ^4 (`lib/auth/auth0.ts`, 12 h absolute session, no access-token endpoint); same-origin proxy `app/api/[...path]/route.ts` (adds the bearer token, `redirect: "manual"`, drops cookies and `Set-Cookie`, unsafe paths refused by `lib/auth/backend.ts`); `proxy.ts` + `lib/auth/guard.ts` (logged-out pages and API address-bar visits go to `/login`, `fetch` gets 401 JSON); `/login` page; header shows "Đăng nhập" or "Đăng xuất"; the client turns a 401 into a redirect to `/auth/login?returnTo=<path>`. `getApiBaseUrl()` is now empty (relative URLs); `NEXT_PUBLIC_API_BASE_URL` is retired in favour of server-only `BACKEND_API_URL`.
+- Ruling: the plan's `export const runtime = "nodejs"` is rejected by Next with `cacheComponents`; Node.js is already the default, so only `maxDuration = 300` remains.
+- Tests: frontend `npx vitest run --configLoader runner` 228 passed; eslint, `tsc --noEmit` clean; `next build` passes (it prints Auth0 "Missing" warnings when the AUTH0_* values are not set). Vitest sometimes fails every file with "failed to find the current suite" on the first run after new files are added; running it again passes.
+- **Not deployable in pieces:** one PR. Before merging set every value in `docs/AUTH0_SETUP.md` on Vercel and Render, and remove `NEXT_PUBLIC_API_BASE_URL` from Vercel. Vercel preview URLs cannot log in.
 
 ## S5-UI1 paged history (2026-12-21, branch `s5-ui1-history-page`)
 

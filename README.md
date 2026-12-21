@@ -66,7 +66,7 @@ Python 3.12, [uv](https://docs.astral.sh/uv/), Node.js 22 with npm, PostgreSQL 1
 ### Environment files
 `.env.example` lists every variable name (never values). Real values live only in git-ignored files or in the hosting dashboards.
 - `backend/.env`: `DATABASE_URL`, `TEST_DATABASE_URL`, optionally `CORS_ORIGINS` (e.g. `http://localhost:3000`).
-- `frontend/.env.local`: `NEXT_PUBLIC_API_BASE_URL=http://localhost:8000`.
+- `frontend/.env.local`: `AUTH_PROVIDER=disabled` and `BACKEND_API_URL=http://localhost:8000` (no Auth0 account needed locally; `backend/.env` also needs `AUTH_PROVIDER=disabled`). The browser only calls its own origin; the Next.js route `app/api/[...path]` forwards to `BACKEND_API_URL`.
 
 ### Local database
 Create a role and two databases (for example `ultrasound_dev` and `ultrasound_test`) in your local PostgreSQL and put their URLs in `backend/.env`:
@@ -117,7 +117,7 @@ docker run --rm -p 8000:8000 -e DATABASE_URL=postgresql://<user>:<password>@host
 
 Environment variables per service (values only in the dashboards):
 - Render: `ASR_PROVIDER=groq`, `LLM_PROVIDER=openrouter`, `AUDIO_STORE=s3`, `AWS_REGION`, `GROQ_ASR_MODEL`, `OPENROUTER_MODEL` are set in `render.yaml`; secrets `GROQ_API_KEY`, `OPENROUTER_API_KEY`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` and `AWS_S3_BUCKET` are entered in the dashboard; plus `DATABASE_URL` (Neon URL), `CORS_ORIGINS` (the Vercel production URL), `CORS_ORIGIN_REGEX` (matches Vercel preview URLs, e.g. `https://<project>-[a-z0-9-]+-<team>\.vercel\.app`); `LOG_LEVEL=INFO` is set in `render.yaml`.
-- Vercel: `NEXT_PUBLIC_API_BASE_URL` (the Render URL) for Production and Preview. Redeploy after changing it, because it is baked in at build time.
+- Vercel (Production): `AUTH0_DOMAIN`, `AUTH0_CLIENT_ID`, `AUTH0_CLIENT_SECRET`, `AUTH0_SECRET`, `AUTH0_AUDIENCE`, `APP_BASE_URL`, `BACKEND_API_URL`; Render: `AUTH0_DOMAIN`, `AUTH0_AUDIENCE`. Set them before merging; the full table and the Auth0 dashboard steps are in `docs/AUTH0_SETUP.md`. `NEXT_PUBLIC_API_BASE_URL` is no longer read.
 
 Migrations are run manually, never on container start. With `DATABASE_URL` set to the Neon URL in your shell only (do not save it to a file):
 ```

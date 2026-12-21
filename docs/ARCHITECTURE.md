@@ -116,7 +116,7 @@ Errors use `{code, message_vi}` with proper HTTP status. Writes that change the 
 ## 6. Deployment
 | Part | Where | Notes |
 |---|---|---|
-| Frontend | Vercel project (root `frontend/`) | Auth0 session cookie; a same-origin proxy `/api/*` adds the access token and forwards to `BACKEND_API_URL` (D88, D89; the frontend part is built in the AUTH0 branch tasks 4–8) |
+| Frontend | Vercel project (root `frontend/`) | Auth0 session cookie; a same-origin proxy `/api/*` adds the access token and forwards to `BACKEND_API_URL` (D88, D89) |
 | Backend | Render web service, Docker (`backend/Dockerfile`), Singapore region, defined in `render.yaml`; health check `/api/health` | Long-running uvicorn process; normal DB connection pool. Free tier sleeps when idle (first request can take up to about a minute); paid always-on instance for demos (D13). The same image runs anywhere Docker runs. |
 | Database | Neon PostgreSQL (Singapore) | Alembic migrations run explicitly (not on container start); local dev uses local PostgreSQL |
 | Audio/exports | AWS S3 bucket, private, SSE enabled | IAM user limited to the bucket; short-lived presigned GET URLs |
