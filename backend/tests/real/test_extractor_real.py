@@ -58,7 +58,11 @@ def test_every_utterance_with_a_measurement_yields_accepted_values(run):
     for u in inputs:
         out = ex.extract([u], registry)
         result = apply_guardrails(out.candidates, {u.id: u.text}, registry)
-        got |= {(a.utterance_id, a.field, int(a.value)) for a in result.accepted}
+        got |= {
+            (a.utterance_id, a.field, int(a.value))
+            for a in result.accepted
+            if isinstance(a.value, (int, float))
+        }
     missing = [
         (f"u{i + 1}", field, value)
         for i, (_, expected) in enumerate(BROWSER_CHECK)
@@ -168,3 +172,57 @@ def test_full_cases_per_utterance(case):
     wrong |= {k: fields[k].value for k, v in choices.items() if fields[k].value != v}
     print(f"  missing={missing} wrong={wrong}")
     assert not missing and not wrong
+
+
+# Whisper output of the recorded full-01/full-02 audio (2026-12-21): the conclusion keyword may be
+# misheard ("Cách luận") or written without a colon. Each conclusion must still be a [list] item.
+MISHEARD_CONCLUSIONS = [
+    (
+        "Kết luận Giãn nhẹ thất trái Giảm nhẹ chức năng tâm thu thất trái Hở văn 2 là nhẹ",
+        3,
+    ),
+    (
+        "Cách luận bệnh cơ tim giãn, giảm nặng chức năng tâm thu tất trái, hở văn hai lá vừa, "
+        "tăng áp động mạch phổi",
+        4,
+    ),
+]
+
+
+@pytest.mark.parametrize("run", [1, 2, 3])
+@pytest.mark.parametrize(("text", "count"), MISHEARD_CONCLUSIONS)
+def test_conclusions_found_when_keyword_misheard(text, count, run):
+    from app.ai.guardrails import apply_guardrails
+
+    s = Settings(_env_file=".env")
+    ex = OpenRouterExtractor(s.openrouter_api_key or "", s.openrouter_model, timeout_s=60)
+    registry = load_registry()
+    u = UtteranceInput(id="u1", seq=1, text=text)
+    checked = apply_guardrails(ex.extract([u], registry).candidates, {u.id: text}, registry)
+    items = [a.value for a in checked.accepted if a.field == "conclusions"]
+    print(f"\nrun {run}: {items} rejected={[(r.field, r.reason.value) for r in checked.rejected]}")
+    assert len(items) == count
+
+
+# "Not assessed" is never recorded from dictation (D41 superseded): the field stays empty, and in
+# particular an enum row must not become "Có" with the words "không đánh giá" as its detail.
+NOT_ASSESSED = [
+    "Màng ngoài tim không đánh giá.",
+    "Van hai lá hở vừa. Van ba lá hở vừa. Màng ngoài tim không đánh giá.",
+    "Màng ngoài tim không khảo sát được do cửa sổ siêu âm kém.",
+]
+
+
+@pytest.mark.parametrize("run", [1, 2])
+@pytest.mark.parametrize("text", NOT_ASSESSED)
+def test_not_assessed_statement_fills_nothing(text, run):
+    from app.ai.guardrails import apply_guardrails
+
+    s = Settings(_env_file=".env")
+    ex = OpenRouterExtractor(s.openrouter_api_key or "", s.openrouter_model, timeout_s=60)
+    registry = load_registry()
+    u = UtteranceInput(id="u1", seq=1, text=text)
+    checked = apply_guardrails(ex.extract([u], registry).candidates, {u.id: text}, registry)
+    got = [(a.field, a.value, a.detail) for a in checked.accepted if a.field == "pericardium_other"]
+    print(f"\nrun {run}: {got}")
+    assert not got

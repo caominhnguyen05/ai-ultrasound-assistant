@@ -11,7 +11,7 @@ Status: `NOT STARTED` | `IN PROGRESS` | `BLOCKED` | `DONE`. Mark `DONE` only aft
 | P04 | SPEC, ARCHITECTURE, IMPLEMENTATION_PLAN | DONE | Revised after external review (D43–D49, D59); plan restructured into vertical slices |
 | P05 | User approval of SPEC/ARCHITECTURE/plan | DONE (user approved in chat 2026-12-19) | Blocks all S0+ tasks |
 | P06 | Accounts and keys (Groq, OpenRouter with spending limit, AWS S3 bucket + IAM user, Vercel, Render, Neon) | DONE (2026-12-19; all accounts and keys set up) | User |
-| P07 | Synthetic fixtures recorded | NOT STARTED | User; 3 utterances before S1-AI1, full set before S2-AI4 (TESTING.md §3) |
+| P07 | Synthetic fixtures recorded | IN PROGRESS | User; full-01 and full-02 recorded (2026-12-21), full-03 still to record (TESTING.md §3) |
 
 ## S0 — Foundation
 | ID | Layer | Task | Status |
@@ -57,9 +57,9 @@ Status: `NOT STARTED` | `IN PROGRESS` | `BLOCKED` | `DONE`. Mark `DONE` only aft
 | S2-BE2 | BE | Wire v2 extraction; session detail returns stored rejections (S2b-7; audio route done in PR #16, no-speech exclusion done in S1) | DONE (2026-12-20, branch s2b-full-form) |
 | S2-UI1 | UI | Report form renders every field type from the registry (S2b-8; Sections I–VI layout done in PR #16) | DONE (2026-12-20, branch s2b-full-form) |
 | S2-UI2 | UI | Rejected values "Cần xem / Lịch sử" (S2b-9; evidence playback done in PR #16) | DONE (2026-12-20, branch s2b-full-form) |
-| S2b-10 | AI | Real-provider check on FULL-01..03 | DONE (2026-12-20): numbers and choices correct in every run; conclusions of FULL-01 missed in 2 of 3 runs (open, see HANDOFF) |
-| S2-AI4 | AI | Evaluation script (S2b-11; report needs P07 audio) | IN PROGRESS — script and tests done; report waits for P07 audio |
-| S2-QA1 | QA | FULL-01..03 dictated live on production (user) | NOT STARTED |
+| S2b-10 | AI | Real-provider check on FULL-01..03 | DONE (2026-12-20; re-run 2026-12-21 with gpt-5.4-mini: 19 real tests passed, conclusions complete) |
+| S2-AI4 | AI | Evaluation script (S2b-11; report needs P07 audio) | DONE for S2 (2026-12-21): script, `--pause` pacing (Groq 10 requests/min) and first report `docs/eval/2026-12-21-s2.md` for full-01/02. Rerun with full-03 once recorded (P07) |
+| S2-QA1 | QA | FULL-01..03 dictated live on production (user) | DONE (2026-12-21, reported by the user) |
 
 ## S3 — Doctor corrections
 

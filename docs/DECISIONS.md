@@ -49,14 +49,14 @@ Rules for agents: never change PENDING/ASSUMED to CONFIRMED without explicit use
 | ID | Status | Decision |
 |---|---|---|
 | D30 | CONFIRMED | The system records only what the doctor says. No inferred, derived or default clinical values (except D35). |
-| D31 | CONFIRMED | Unit conversion only when the unit is spoken; keep the original value and unit. Missing unit → `uncertain`. |
+| D31 | CONFIRMED | Unit conversion only when the unit is spoken; keep the original value and unit. Missing unit → `uncertain`. (Revised by D79 for single-unit fields.) |
 | D32 | CONFIRMED | (Superseded by D72.) Group statements (e.g. "các van bình thường") apply only to valves in the configured alias list; each field keeps its own evidence. |
 | D33 | CONFIRMED | No derived fields. If dictated FS differs from FS computed from LVIDd/LVIDs, show an informational warning only. |
 | D34 | CONFIRMED | Plausibility ranges in a config file produce warnings only; any value the doctor says can be recorded. |
 | D35 | CONFIRMED | Section II method "Siêu âm tim qua thành ngực" pre-ticked with a visible "mặc định" badge; image quality, modalities and heart rate only from dictation or manual entry. |
 | D36 | ASSUMED | Valve severity recorded verbatim in "Mức độ/nhận xét"; only the regurgitation/stenosis/normal/abnormal checkbox is structured. A valve may have both regurgitation and stenosis. |
 | D37 | CONFIRMED | "Không tràn dịch" is recorded as "Có: không tràn dịch" text; it does not tick "Không ghi nhận bất thường". Not enforced by code (D72). |
-| D38 | CONFIRMED | Conclusions verbatim after ASR with sentence-initial capitalization only; "kết luận" keyword switches to conclusions. |
+| D38 | CONFIRMED | Conclusions verbatim after ASR with sentence-initial capitalization only; "kết luận" keyword switches to conclusions. (Revised by D81: the LLM decides from meaning, also when the keyword is misheard.) |
 | D39 | ASSUMED | More than three conclusions allowed; the export adds lines after line 3. |
 | D40 | ASSUMED | Same field dictated with different values → latest value shown, field flagged `conflict` with all evidence; doctor must resolve before finalize. (Revised by D74.) |
 | D41 | ASSUMED | `not_assessed` only when the doctor explicitly says a structure was not assessed. **Superseded 2026-12-20 (user decision):** dictation never produces `not_assessed`; the LLM returns only what the doctor said and "không đánh giá" leaves the field unrecorded. The doctor can choose "Không đánh giá" manually (S3). |
@@ -115,6 +115,9 @@ Rules for agents: never change PENDING/ASSUMED to CONFIRMED without explicit use
 | D73 | CONFIRMED | Numeric binding and units (user approved 2026-12-20). A number whose nearest preceding field name belongs to another field is rejected (`binding`). A number with no field name before it, or after several names listed together ("LVIDd và LVIDs lần lượt 48 và 32"), is applied as `uncertain` with warning `binding_unverified`. A missing unit is applied as `uncertain` with warning `unit_missing` (D31). Each numeric field's form label also counts as its name. Consequence: a misheard name ("Chỉ số Ế là 55%") may fill EF as "Cần xác nhận". |
 | D74 | CONFIRMED | Revises D40 (user approved 2026-12-20). Two dictated values for one field are not a conflict: the latest wins (D69) and the field gets the info warning `earlier_value_differs` ("Lượt trước có giá trị khác"); it does not block finalize. Manual-vs-dictation conflicts are decided in S3. |
 | D75 | ASSUMED | Value rules per type: number, enum, set and text fields keep the latest value. Within one utterance, set candidates for one field are united; enum candidates that disagree give the later option with status `uncertain` and both details. Conclusions accumulate across included utterances in order, without duplicates. `original` is kept only when a unit was converted. Results stored by S2a are read as they are and not re-extracted. Plausibility ranges and the FS tolerance (5 percentage points) in `fields.yaml` are PROPOSED values (D70). |
+| D79 | ASSUMED | Revises D31 (user approved 2026-12-21). The LLM returns `unit` as one of the field's catalogue units even when Whisper spells it differently ("96 lần 1 phút" → `lần/phút`). For a field with a single unit and no conversion (heart rate, EF, FS, PASP, velocity), that unit is trusted: no `unit_missing` when the transcript's unit token is not recognised. A field with a cm/mm conversion still needs the unit heard in the transcript, otherwise `uncertain` + `unit_missing` and no conversion. A null unit from the LLM still gives `unit_missing`. Number in the quote, unit belonging to the field and binding checks are unchanged. (D76–D78 are taken by the S3 branch.) |
+| D80 | ASSUMED | Interim default LLM `openai/gpt-5.4-mini` (user approved 2026-12-21), replacing `openai/gpt-4.1-mini`, until S6-AI1 settles D71. Compared on the real-provider tests: gpt-4.1-mini found 1 of 4 conclusions after a misheard "Cách luận"; gpt-4.1 found all but also put non-conclusion statements into conclusions; gpt-5.4-mini found exactly the 4 conclusions, kept all FULL-01..03 numbers and options right, gave shorter quotes, about 1.8–2.1 s per utterance. Price per 1M tokens in/out: 4.1-mini $0.40/$1.60, 5.4-mini $0.75/$4.50, 4.1 $2/$8. ZDR routing and strict JSON schema work. Set by `OPENROUTER_MODEL` (config default, `render.yaml`). |
+| D81 | ASSUMED | Prompt rules (user approved 2026-12-21). Conclusions: if the doctor states a conclusion, the LLM fills conclusions, deciding from meaning even when "kết luận" is misheard ("cách luận"); one item per finding, verbatim, also when the finding fills another field. A structure the doctor says was not examined ("không đánh giá", "không khảo sát") gets no candidate: never "Có" or "Không ghi nhận bất thường" with those words as detail. Revises D38. |
 
 ## Repository and documentation
 | ID | Status | Decision |
@@ -134,4 +137,4 @@ Rules for agents: never change PENDING/ASSUMED to CONFIRMED without explicit use
 | ID | Status | Question |
 |---|---|---|
 | D70 | PENDING | Clinical validation of field rules, field names and plausibility ranges (no clinician reviewer available; MVP is labelled unvalidated). |
-| D71 | PENDING | Exact OpenRouter default model id (chosen in S6-AI1 by evaluation on synthetic fixtures). |
+| D71 | PENDING | Exact OpenRouter default model id (chosen in S6-AI1 by evaluation on synthetic fixtures). Interim default: D80. |
