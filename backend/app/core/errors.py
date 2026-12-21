@@ -9,21 +9,34 @@ logger = logging.getLogger("app.error")
 
 
 class AppError(Exception):
-    def __init__(self, code: str, message_vi: str, status_code: int = 400) -> None:
+    def __init__(
+        self,
+        code: str,
+        message_vi: str,
+        status_code: int = 400,
+        headers: dict[str, str] | None = None,
+    ) -> None:
         super().__init__(code)
         self.code = code
         self.message_vi = message_vi
         self.status_code = status_code
+        self.headers = headers
 
 
-def _body(code: str, message_vi: str, status_code: int) -> JSONResponse:
-    return JSONResponse(status_code=status_code, content={"code": code, "message_vi": message_vi})
+def _body(
+    code: str, message_vi: str, status_code: int, headers: dict[str, str] | None = None
+) -> JSONResponse:
+    return JSONResponse(
+        status_code=status_code,
+        content={"code": code, "message_vi": message_vi},
+        headers=headers,
+    )
 
 
 def register_error_handlers(app: FastAPI) -> None:
     @app.exception_handler(AppError)
     async def _app_error(_: Request, exc: AppError) -> JSONResponse:
-        return _body(exc.code, exc.message_vi, exc.status_code)
+        return _body(exc.code, exc.message_vi, exc.status_code, exc.headers)
 
     @app.exception_handler(StarletteHTTPException)
     async def _http_error(_: Request, exc: StarletteHTTPException) -> JSONResponse:

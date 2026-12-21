@@ -1,5 +1,5 @@
-export function getApiBaseUrl(): string | null {
-  const raw = process.env.NEXT_PUBLIC_API_BASE_URL?.trim() ?? "";
-  const url = raw.replace(/\/+$/, "");
-  return url === "" ? null : url;
+/** The browser calls its own origin: the Next.js route handler `app/api/[...path]` adds the Auth0
+ *  token and forwards to BACKEND_API_URL (D89). So API URLs are relative. */
+export function getApiBaseUrl(): string {
+  return "";
 }

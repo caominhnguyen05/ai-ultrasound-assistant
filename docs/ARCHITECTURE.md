@@ -116,13 +116,13 @@ Errors use `{code, message_vi}` with proper HTTP status. Writes that change the 
 ## 6. Deployment
 | Part | Where | Notes |
 |---|---|---|
-| Frontend | Vercel project (root `frontend/`) | `NEXT_PUBLIC_API_BASE_URL` → backend |
+| Frontend | Vercel project (root `frontend/`) | Auth0 session cookie; a same-origin proxy `/api/*` adds the access token and forwards to `BACKEND_API_URL` (D88, D89) |
 | Backend | Render web service, Docker (`backend/Dockerfile`), Singapore region, defined in `render.yaml`; health check `/api/health` | Long-running uvicorn process; normal DB connection pool. Free tier sleeps when idle (first request can take up to about a minute); paid always-on instance for demos (D13). The same image runs anywhere Docker runs. |
 | Database | Neon PostgreSQL (Singapore) | Alembic migrations run explicitly (not on container start); local dev uses local PostgreSQL |
 | Audio/exports | AWS S3 bucket, private, SSE enabled | IAM user limited to the bucket; short-lived presigned GET URLs |
 
 ## 7. Configuration (`.env.example`, names only)
-`DATABASE_URL`, `ASR_PROVIDER` (`groq`/`mock`), `GROQ_API_KEY`, `GROQ_ASR_MODEL`, `LLM_PROVIDER` (`openrouter`/`mock`), `OPENROUTER_API_KEY`, `OPENROUTER_MODEL`, `AWS_REGION`, `AWS_S3_BUCKET`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AUDIO_STORE` (`s3`/`local`), `MAX_UTTERANCE_SECONDS` (60), `DAILY_UTTERANCE_CAP`, `CORS_ORIGINS`, `NEXT_PUBLIC_API_BASE_URL`.
+`DATABASE_URL`, `ASR_PROVIDER` (`groq`/`mock`), `GROQ_API_KEY`, `GROQ_ASR_MODEL`, `LLM_PROVIDER` (`openrouter`/`mock`), `OPENROUTER_API_KEY`, `OPENROUTER_MODEL`, `AWS_REGION`, `AWS_S3_BUCKET`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AUDIO_STORE` (`s3`/`local`), `MAX_UTTERANCE_SECONDS` (60), `DAILY_UTTERANCE_CAP`, `CORS_ORIGINS`, `AUTH_PROVIDER` (`auth0`/`disabled`, default `auth0`), `AUTH0_DOMAIN`, `AUTH0_AUDIENCE`; frontend: `AUTH0_CLIENT_ID`, `AUTH0_CLIENT_SECRET`, `AUTH0_SECRET`, `APP_BASE_URL`, `BACKEND_API_URL` (replaces `NEXT_PUBLIC_API_BASE_URL`). Where each value goes in production: `docs/AUTH0_SETUP.md`.
 
 ## 8. Key technical risks
 | Risk | Mitigation |

@@ -49,3 +49,15 @@ def test_daily_cap_defaults_and_accepts_empty(monkeypatch):
     assert Settings(database_url="postgres://u:p@h/db", _env_file=None).daily_utterance_cap == 200
     monkeypatch.setenv("DAILY_UTTERANCE_CAP", "5")
     assert Settings(database_url="postgres://u:p@h/db", _env_file=None).daily_utterance_cap == 5
+
+
+def test_auth_provider_defaults_to_auth0_so_a_forgotten_setting_fails_closed(monkeypatch):
+    monkeypatch.delenv("AUTH_PROVIDER", raising=False)
+    s = Settings(database_url="postgres://u:p@h/db", _env_file=None)
+    assert s.auth_provider == "auth0"
+    assert s.auth0_domain is None and s.auth0_audience is None
+
+
+def test_auth_provider_rejects_unknown_values():
+    with pytest.raises(ValidationError):
+        Settings(database_url="postgres://u:p@h/db", auth_provider="none", _env_file=None)

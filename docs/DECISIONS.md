@@ -27,7 +27,7 @@ Rules for agents: never change PENDING/ASSUMED to CONFIRMED without explicit use
 | D14 | CONFIRMED | Audio storage: AWS S3. Bucket region `ap-southeast-2` (Sydney), because the AWS account is restricted to Sydney (2026-12-19); private, SSE-S3, IAM user limited to the bucket. |
 | D15 | CONFIRMED | ASR: Groq `whisper-large-v3` (request/response API, no streaming). `MockASR` always available for tests. |
 | D16 | CONFIRMED | LLM: cloud via OpenRouter (mandatory). Model set by environment variable; default a current Claude Sonnet or GPT model with structured output. Prefer zero-data-retention providers. `MockExtractor` for tests. S0 spike (2026-12-19): ZDR routing (`provider.zdr=true`) accepted with `openai/gpt-4.1-mini`, strict JSON schema works. |
-| D17 | CONFIRMED | Public demo link without authentication, shared only with invited testers. The user accepted the risks of shared history and possible misuse. The new-session form requires synthetic-data confirmation. The user requested removal of the persistent banner after S1. |
+| D17 | SUPERSEDED | Public demo link without authentication, shared only with invited testers. The user accepted the risks of shared history and possible misuse. The new-session form requires synthetic-data confirmation. The user requested removal of the persistent banner after S1. | **Superseded by D88 (2026-12-21): the app now requires an Auth0 login.**
 | D18 | ASSUMED | Cost guard without auth: provider spending limits (Groq, OpenRouter) plus a configurable daily utterance cap enforced in the database. |
 
 ## Capture and processing
@@ -149,3 +149,9 @@ Rules for agents: never change PENDING/ASSUMED to CONFIRMED without explicit use
 |---|---|---|
 | D70 | PENDING | Clinical validation of field rules, field names and plausibility ranges (no clinician reviewer available; MVP is labelled unvalidated). |
 | D71 | PENDING | Exact OpenRouter default model id (chosen in S6-AI1 by evaluation on synthetic fixtures). Interim default: D80. |
+
+## Authentication (2026-12-21)
+| ID | Status | Decision |
+|---|---|---|
+| D88 | CONFIRMED | Login with Auth0 replaces "no authentication" (D17). (1) Login only, no sign-up in the app: the project owner creates the doctors' accounts in the Auth0 dashboard and hands out the login details. (2) No per-user data in the MVP: every signed-in user sees the same history. (3) New dependencies: `@auth0/nextjs-auth0` (frontend) and `PyJWT[crypto]` (backend). (4) Secrets only in environment variables, entered by the user in the Vercel and Render dashboards; the value-to-place table is in `docs/AUTH0_SETUP.md`. (5) Tests run offline. |
+| D89 | ASSUMED | Auth design (user approved 2026-12-21). The browser calls the Vercel origin only: a same-origin proxy `/api/*` adds the access token and forwards to `BACKEND_API_URL`, so audio and downloads need no custom headers. `/login` is the logged-out screen with one "Đăng nhập" button (Auth0 hosted login); the header shows "Đăng xuất" when signed in and no email. Application session: absolute 12 hours, no refresh tokens, access token never exposed to the browser. The API validates RS256 JWTs (issuer, audience, expiry) on every route except `/api/health`. Fail closed: `AUTH_PROVIDER` defaults to `auth0` and the app refuses to start without `AUTH0_DOMAIN` and `AUTH0_AUDIENCE`; `AUTH_PROVIDER=disabled` is for tests and local use and is ignored by a production frontend build. A browser navigation to an `/api/*` address while logged out is redirected to `/login` (detected by `Sec-Fetch-Mode: navigate`); the app's own `fetch` and `<audio>` calls get 401 JSON and the client sends the user to login. Vercel preview URLs cannot log in. |

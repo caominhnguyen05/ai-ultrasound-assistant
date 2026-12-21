@@ -39,9 +39,6 @@ it("maps timeout to unreachable", async () => {
   expect(await fetchHealth("https://api.test", hang, 20)).toEqual({ kind: "unreachable" });
 });
 
-it("getApiBaseUrl strips trailing slash and treats blank as null", () => {
-  vi.stubEnv("NEXT_PUBLIC_API_BASE_URL", " https://api.test/ ");
-  expect(getApiBaseUrl()).toBe("https://api.test");
-  vi.stubEnv("NEXT_PUBLIC_API_BASE_URL", "");
-  expect(getApiBaseUrl()).toBeNull();
+it("getApiBaseUrl is empty: the browser calls its own origin", () => {
+  expect(getApiBaseUrl()).toBe("");
 });

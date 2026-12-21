@@ -66,7 +66,6 @@ it("shows the error message and retries", async () => {
 });
 
 it("plays the selected evidence once and uses the matching recording URL", async () => {
-  vi.stubEnv("NEXT_PUBLIC_API_BASE_URL", "https://api.example.test");
   const play = vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue(undefined);
   const pause = vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(() => {});
   getSession.mockResolvedValue({
@@ -90,7 +89,7 @@ it("plays the selected evidence once and uses the matching recording URL", async
   fireEvent.click(await screen.findByRole("button", { name: /Nghe lượt #1, .*LVIDd 48 mm/ }));
   expect(play).toHaveBeenCalledTimes(1);
   expect(container.querySelector("audio")).toHaveAttribute(
-    "src", "https://api.example.test/api/sessions/s1/utterances/u1/audio",
+    "src", "/api/sessions/s1/utterances/u1/audio",
   );
   expect(screen.getByText("LVIDd 48 mm")).toHaveFocus();
 
@@ -99,7 +98,7 @@ it("plays the selected evidence once and uses the matching recording URL", async
   expect(play).toHaveBeenCalledTimes(2);
   expect(container.querySelectorAll("audio")).toHaveLength(1);
   expect(container.querySelector("audio")).toHaveAttribute(
-    "src", "https://api.example.test/api/sessions/s1/utterances/u2/audio",
+    "src", "/api/sessions/s1/utterances/u2/audio",
   );
   unmount();
   expect(pause).toHaveBeenCalledTimes(2);
@@ -128,7 +127,6 @@ it("shows the draft status and no exports menu for a new session", async () => {
 });
 
 it("status and old label follow the version", async () => {
-  vi.stubEnv("NEXT_PUBLIC_API_BASE_URL", "https://api.example.test");
   const lvef = { value: 60, unit: "%", status: "recorded", source: "manual", evidence: [], warnings: [] };
   const fields = { lvef, lvidd: { status: "not_assessed" } };
   const base = { ...detail, report: { ...detail.report, version: 3, exported_version: null,
@@ -141,7 +139,7 @@ it("status and old label follow the version", async () => {
   fireEvent.click(screen.getByRole("checkbox", { name: /xác nhận các mục để trống/ }));
   fireEvent.click(screen.getAllByRole("button", { name: "Hoàn tất & tải DOCX" }).at(-1)!);
   await waitFor(() => expect(startDownload).toHaveBeenCalledWith(
-    "https://api.example.test/api/sessions/s1/exports/e1"));
+    "/api/sessions/s1/exports/e1"));
   expect(await screen.findByText("Đã xuất")).toBeInTheDocument();
 
   patchReport.mockResolvedValue({ ...base.report, version: 4, exported_version: 3,

@@ -1,12 +1,9 @@
-import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { afterEach, expect, it, vi } from "vitest";
 
 import { ApiError, createSession, runExtraction, uploadUtterance } from "@/lib/api/client";
 
-const BASE = "http://api.test";
+const BASE = ""; // same origin (D89)
 
-beforeEach(() => {
-  vi.stubEnv("NEXT_PUBLIC_API_BASE_URL", BASE);
-});
 afterEach(() => {
   vi.unstubAllEnvs();
   vi.unstubAllGlobals();
@@ -93,11 +90,9 @@ it("finalizeReport posts the request and maps a 409 to ApiError", async () => {
   });
 });
 
-it("exportDownloadUrl encodes ids and needs a base URL", async () => {
+it("exportDownloadUrl encodes ids and is relative to the same origin", async () => {
   const { exportDownloadUrl } = await import("@/lib/api/client");
   expect(exportDownloadUrl("s 1", "e/1")).toBe(`${BASE}/api/sessions/s%201/exports/e%2F1`);
-  vi.stubEnv("NEXT_PUBLIC_API_BASE_URL", "");
-  expect(exportDownloadUrl("s1", "e1")).toBeNull();
 });
 
 
@@ -119,4 +114,31 @@ it("encodes the query, forwards cancellation and deletes a session with no respo
   await expect(deleteSession("a/b")).resolves.toBeUndefined();
   expect(fetchMock).toHaveBeenNthCalledWith(3, BASE + "/api/sessions/a%2Fb", expect.objectContaining({ method: "DELETE" }));
   await expect(deleteSession("a/b")).rejects.toMatchObject({ status: 502, code: "delete_storage_failed" });
+});
+
+it("a 401 becomes an expired-session error and sends the browser to login with the current path", async () => {
+  const assign = vi.fn();
+  vi.stubGlobal("location", { pathname: "/sessions/s 1", search: "?secret=1", assign });
+  vi.stubGlobal("fetch", vi.fn().mockResolvedValue(json({ code: "unauthenticated", message_vi: "Cần đăng nhập." }, 401)));
+  await expect(runExtraction("s1")).rejects.toMatchObject({
+    code: "unauthenticated",
+    message_vi: "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.",
+    status: 401,
+  });
+  expect(assign).toHaveBeenCalledTimes(1);
+  expect(assign).toHaveBeenCalledWith("/auth/login?returnTo=%2Fsessions%2Fs%201");
+});
+
+it("a 401 without a JSON body is still an expired session", async () => {
+  vi.stubGlobal("location", { pathname: "/sessions", assign: vi.fn() });
+  vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response("", { status: 401 })));
+  await expect(runExtraction("s1")).rejects.toMatchObject({ code: "unauthenticated" });
+});
+
+it.each([403, 500])("a %i does not redirect to login", async (status) => {
+  const assign = vi.fn();
+  vi.stubGlobal("location", { pathname: "/sessions", assign });
+  vi.stubGlobal("fetch", vi.fn().mockResolvedValue(json({ code: "x", message_vi: "y" }, status)));
+  await expect(runExtraction("s1")).rejects.toMatchObject({ status });
+  expect(assign).not.toHaveBeenCalled();
 });

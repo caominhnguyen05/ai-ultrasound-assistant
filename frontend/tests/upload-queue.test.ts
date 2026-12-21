@@ -112,3 +112,16 @@ it("retries server errors with the existing delays", async () => {
   expect(upload).toHaveBeenCalledTimes(4);
   expect(delays).toEqual([1000, 2000, 4000]);
 });
+
+it("does not retry a 401 (expired session)", async () => {
+  let calls = 0;
+  const { queue, log, delays, idle } = setup(async () => {
+    calls += 1;
+    throw new ApiError("unauthenticated", "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.", 401);
+  });
+  queue.enqueue(item(1));
+  await idle();
+  expect(calls).toBe(1);
+  expect(delays).toEqual([]);
+  expect(log.at(-1)?.[1]).toBe("failed");
+});

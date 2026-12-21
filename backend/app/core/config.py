@@ -36,6 +36,9 @@ class Settings(BaseSettings):
     max_audio_bytes: int = 10_000_000
     max_utterance_seconds: int = 60
     daily_utterance_cap: int = 200
+    auth_provider: Literal["auth0", "disabled"] = "auth0"
+    auth0_domain: str | None = None
+    auth0_audience: str | None = None
 
     @field_validator("daily_utterance_cap", mode="before")
     @classmethod

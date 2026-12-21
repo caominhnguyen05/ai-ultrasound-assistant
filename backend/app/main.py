@@ -1,12 +1,15 @@
+import logging
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI
+from fastapi import Depends, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.orm import sessionmaker
 
 from app.ai.factory import build_asr, build_extractor
+from app.api.deps import current_user
 from app.api.routes import exports, extraction, health, reports, sessions, utterances
+from app.auth.factory import build_verifier
 from app.core.config import Settings, get_settings
 from app.core.errors import register_error_handlers
 from app.core.logging import configure_logging, install_request_logging
@@ -18,6 +21,11 @@ from app.storage.db import create_db_engine
 def create_app(settings: Settings | None = None) -> FastAPI:
     settings = settings or get_settings()
     configure_logging(settings.log_level)
+    verifier = build_verifier(settings)  # raises when auth0 is selected but not configured
+    if settings.auth_provider == "disabled":
+        logging.getLogger("app.auth").warning(
+            "AUTH_PROVIDER=disabled: API requests are NOT authenticated (tests and local use only)"
+        )
     engine = create_db_engine(settings.database_url)
 
     @asynccontextmanager
@@ -29,6 +37,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         title="AI Ultrasound Reporting Assistant", version=settings.app_version, lifespan=lifespan
     )
     app.state.settings = settings
+    app.state.verifier = verifier
     app.state.engine = engine
     app.state.session_factory = sessionmaker(engine, expire_on_commit=False)
     app.state.registry = load_registry()
@@ -44,10 +53,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         allow_headers=["*"],
     )
     register_error_handlers(app)
+    protected = [Depends(current_user)]
     app.include_router(health.router, prefix="/api")
-    app.include_router(reports.router, prefix="/api")
-    app.include_router(sessions.router, prefix="/api")
-    app.include_router(utterances.router, prefix="/api")
-    app.include_router(extraction.router, prefix="/api")
-    app.include_router(exports.router, prefix="/api")
+    app.include_router(reports.router, prefix="/api", dependencies=protected)
+    app.include_router(sessions.router, prefix="/api", dependencies=protected)
+    app.include_router(utterances.router, prefix="/api", dependencies=protected)
+    app.include_router(extraction.router, prefix="/api", dependencies=protected)
+    app.include_router(exports.router, prefix="/api", dependencies=protected)
     return app

@@ -3,15 +3,15 @@
 Next.js (App Router) + TypeScript strict + Tailwind + shadcn/ui. Layout follows `docs/ARCHITECTURE.md` §2: `app/` routes, `components/ui` (shadcn only), `components/layout`, `lib/` (config, `lib/api` clients), `tests/`.
 
 ## Commands (run in `frontend/`)
-- Dev: `npm run dev` (needs `frontend/.env.local` with `NEXT_PUBLIC_API_BASE_URL=http://localhost:8000`)
+- Dev: `npm run dev` (needs `frontend/.env.local` with `AUTH_PROVIDER=disabled` and `BACKEND_API_URL=http://localhost:8000`; the backend also runs with `AUTH_PROVIDER=disabled`)
 - Build: `npm run build` (also type-checks tests)
 - Lint: `npm run lint`
-- Test: `npm test` (Vitest + Testing Library, offline, mocked fetch)
+- Test: `npm test -- --configLoader runner` (Vitest + Testing Library, offline, mocked fetch)
 - Add a UI component: `npx shadcn@latest add <name>`; build UI only from shadcn/ui components (also https://www.shadcn.io/ when shadcn/ui lacks one).
 
 ## Conventions
 - All user-facing text is Vietnamese, using the exact strings in the plan; code and docs in English.
-- Backend base URL only via `getApiBaseUrl()` (`NEXT_PUBLIC_API_BASE_URL`); never hard-code it.
+- The browser calls only its own origin (`getApiBaseUrl()` is empty): `app/api/[...path]/route.ts` adds the Auth0 token and forwards to `BACKEND_API_URL` (server-only). Never hard-code a backend URL and never expose the access token to the browser (D89). `AUTH_PROVIDER=disabled` works only when `NODE_ENV !== "production"`.
 - No patient data or transcript text in logs.
 - Dependency notes: `@types/node` ^22, `vite` ^7 and `@vitejs/plugin-react` ^5 are pinned to avoid peer conflicts with shadcn's Babel 7.
 
