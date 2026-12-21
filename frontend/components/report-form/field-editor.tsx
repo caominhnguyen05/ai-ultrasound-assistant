@@ -4,7 +4,7 @@ import { useState, type KeyboardEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import type { FieldValue, ReportState } from "@/lib/api/types";
 import type { FieldMeta } from "@/lib/session/labels";
@@ -41,9 +41,11 @@ function Choice({ options, label, value, select }: {
       <SelectTrigger className="w-full" aria-label={label}>
         <SelectValue placeholder="Chọn…">{options.find((o) => o.code === value)?.label_vi}</SelectValue>
       </SelectTrigger>
-      <SelectContent>
-        <SelectItem value="">Để trống</SelectItem>
-        {options.map((o) => <SelectItem key={o.code} value={o.code}>{o.label_vi}</SelectItem>)}
+      <SelectContent alignItemWithTrigger={false} className="ring-foreground/20">
+        <SelectGroup>
+          <SelectItem value="">Để trống</SelectItem>
+          {options.map((o) => <SelectItem key={o.code} value={o.code}>{o.label_vi}</SelectItem>)}
+        </SelectGroup>
       </SelectContent>
     </Select>
   );
