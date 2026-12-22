@@ -150,6 +150,7 @@ Rules for agents: never change PENDING/ASSUMED to CONFIRMED without explicit use
 | D95 | CONFIRMED | The session patient bar (name, code, date, status, exports, "Hoàn tất & tải DOCX") stays pinned under the app header. At the top of the page it looks as before; once scrolled it becomes a rounded box with a very light grey background (user, 2026-12-22). |
 | D96 | CONFIRMED | Left panel of the session page (user chose option B, 2026-12-22; replaces the grey-blue panel and large microphone of D91). White panel with very light grey recording cards; the playing recording has a blue outline. The microphone is 56 px with its hint beside it; the title, timer and waveform show only while recording. The recorder stays in place and only the recordings list scrolls. |
 | D97 | CONFIRMED | A field opened from the finalize dialog gets a light blue background with a blue line on its left until focus leaves it; clicking a report row shows nothing (user, 2026-12-22). Report layout is unchanged. |
+| D98 | CONFIRMED | Finalize dialog restyled for readability (user asked, 2026-12-22): wider, divided header, blank fields grouped by report section in one bordered list with a count per section and field chips, and the acknowledgement in its own band. Added hint "Chọn một mục để đến vị trí đó trong báo cáo." Behaviour is unchanged. |
 
 ## Still open
 | ID | Status | Question |
