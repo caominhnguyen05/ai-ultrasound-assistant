@@ -2,7 +2,7 @@ import { Loader2, Play } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import { FieldActions, FieldEditor, PatientEditor } from "./field-editor";
-import { FieldConflict, LISTEN_BUTTON } from "./field-conflict";
+import { FieldConflict } from "./field-conflict";
 import type { ReportEdits } from "@/lib/session/use-report-edits";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
@@ -30,7 +30,7 @@ function FieldDetails({
   const needsCheck = field.warnings?.includes("newer_value_rejected");
   return (
     <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-      <Badge className="h-auto min-h-5 max-w-full whitespace-normal"
+      <Badge className="h-auto min-h-5 max-w-full border-foreground/20 whitespace-normal"
         variant={field.status === "recorded" ? "secondary" : "outline"}>
         {STATUS_CHIP_VI[field.status ?? "unrecorded"]}
       </Badge>
@@ -62,7 +62,7 @@ function FieldDetails({
             key={`${e.utterance_id}-${index}`}
             variant="ghost"
             size="sm"
-            className={`min-h-10 px-1.5 sm:px-2.5 ${LISTEN_BUTTON}`}
+            className="min-h-10 px-1.5 sm:px-2.5"
             aria-label={`Nghe lượt #${seq}, ${label}, “${e.quote}”`}
             onClick={() => onPlay({ utteranceId: e.utterance_id, quote: e.quote })}
           >
@@ -120,7 +120,7 @@ function RejectedNotice({
                       <Button
                         variant="ghost"
                         size="sm"
-                        className={`min-h-10 px-1.5 sm:px-2.5 ${LISTEN_BUTTON}`}
+                        className="min-h-10 px-1.5 sm:px-2.5"
                         aria-label={`Nghe lượt #${seq}, ${fieldLabel(r.field)}, “${r.quote}”`}
                         onClick={() => onPlay({ utteranceId: r.utterance_id, quote: r.quote })}
                       >
@@ -300,9 +300,9 @@ export function ReportPanel({
             {REPORT_SECTIONS.map(({ id, short }) => (
               <a key={id} href={`#report-${id}`} aria-current={id === activeSection ? "location" : undefined}
                 className={buttonVariants({
-                  variant: id === activeSection ? "secondary" : "ghost",
+                  variant: "ghost",
                   size: "sm",
-                  className: "min-h-9",
+                  className: "min-h-9 aria-[current=location]:bg-action-soft aria-[current=location]:text-action",
                 })}>
                 {id}. {short}
               </a>

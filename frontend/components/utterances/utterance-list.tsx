@@ -117,7 +117,7 @@ function RecordingRow({
       {transcript ? (
         <Button
           variant="ghost"
-          className="h-7 w-full cursor-pointer gap-2.5 px-0 hover:bg-transparent aria-expanded:bg-transparent"
+          className="-mx-2 h-7 w-[calc(100%+1rem)] gap-2.5 px-2 hover:border-transparent hover:bg-action-soft hover:text-foreground aria-expanded:bg-transparent aria-expanded:text-foreground aria-expanded:hover:bg-action-soft"
           aria-expanded={open}
           aria-controls={id}
           aria-describedby={u?.duration_ms != null ? `${id}-duration` : undefined}
@@ -163,7 +163,7 @@ function RecordingRow({
           <div className="flex flex-wrap items-center gap-x-[18px] gap-y-1">
             {!playback && canPlay && (
               <Button variant="ghost" size="sm"
-                className="h-7 gap-1.5 px-0 text-[13px] font-semibold text-action hover:bg-transparent hover:text-action-hover"
+                className="-mx-2 h-7 gap-1.5 px-2 text-[13px] font-semibold text-action"
                 aria-label={`Nghe lại lượt #${row.seq}`}
                 onClick={() => onPlay({ utteranceId: u.id })}>
                 <Play aria-hidden className="fill-current" /> Nghe lại
@@ -178,7 +178,7 @@ function RecordingRow({
                 )}
                 {(u.included || transcript) && (
                   <Button size="sm" variant="ghost"
-                    className="h-7 px-0 text-[13px] text-panel-muted hover:bg-transparent"
+                    className="h-7 px-0 text-[13px] text-panel-muted hover:border-transparent hover:bg-transparent hover:text-foreground"
                     disabled={Boolean(actions.busy)}
                     onClick={() => {
                       // A recording put back into the report opens, so its text and controls stay in view.

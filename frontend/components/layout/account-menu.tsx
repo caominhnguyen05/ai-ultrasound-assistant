@@ -48,7 +48,7 @@ export function AccountMenu({ user }: { user?: HeaderUser }) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
-        render={<Button variant="ghost" className="h-10 cursor-pointer gap-2.5 rounded-full py-1 pr-1 pl-1 sm:pl-3" aria-label={`Tài khoản của ${displayName}`} />}
+        render={<Button variant="ghost" className="h-10 gap-2.5 rounded-full py-1 pr-1 pl-1 hover:border-transparent hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground sm:pl-3" aria-label={`Tài khoản của ${displayName}`} />}
       >
         <span title={displayName} className="hidden max-w-45 truncate sm:block">{displayName}</span>
         <Avatar initial={initial} className="size-8 text-sm" />
