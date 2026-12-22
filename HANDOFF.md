@@ -1,5 +1,10 @@
 # Agent handoff
 
+## Account menu (2026-12-22, branch `s6-ui1-states`)
+- `components/layout/account-menu.tsx` restyled after the Auth0 menu (D101). `main` (with PR #50) is merged into the branch.
+- Checked locally with a temporary preview page (long name, email as name, 390 px); not checked on production.
+- PR #49 is merged with the skeleton commit only; the later commits on this branch need a new pull request.
+
 ## S6-UI1 loading states (2026-12-22, branch `s6-ui1-states`)
 - The exam screen skeleton (`components/session/workspace-skeleton.tsx`) has the loaded screen's frame: patient bar, recorder column, report column. The route fallback and the data loading use the same one. The history skeleton is the table with its real headings.
 - No paper-form report (D100).
