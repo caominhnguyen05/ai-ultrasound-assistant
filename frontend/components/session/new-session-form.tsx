@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState, useSyncExternalStore } from "react";
 
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Button } from "@/components/ui/button";
+import { Button, CANCEL_STYLE } from "@/components/ui/button";
 import { PrimaryButton } from "@/components/common/primary-button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -158,7 +158,7 @@ export function NewSessionForm() {
             </Alert>
           )}
           <div className="grid grid-cols-2 gap-3 md:col-span-2">
-            <Button type="button" variant="outline" className="h-10 rounded-[6px] text-sm font-semibold"
+            <Button type="button" variant="outline" className={CANCEL_STYLE}
               disabled={submitting} onClick={onCancel}>
               Hủy/Quay lại
             </Button>

@@ -4,6 +4,8 @@ import * as React from "react"
 import { AlertDialog as AlertDialogPrimitive } from "@base-ui/react/alert-dialog"
 import { cn } from "cn"
 
+import { XIcon } from "lucide-react"
+import { DIALOG_CLOSE_CLASS } from "@/components/ui/dialog"
 import { Button } from "@/components/ui/button"
 
 function AlertDialog({ ...props }: AlertDialogPrimitive.Root.Props) {
@@ -41,9 +43,12 @@ function AlertDialogOverlay({
 function AlertDialogContent({
   className,
   size = "default",
+  children,
+  closeDisabled,
   ...props
 }: AlertDialogPrimitive.Popup.Props & {
   size?: "default" | "sm"
+  closeDisabled?: boolean
 }) {
   return (
     <AlertDialogPortal>
@@ -56,7 +61,17 @@ function AlertDialogContent({
           className
         )}
         {...props}
-      />
+      >
+        {children}
+        {/* Last in the popup, so the dialog still opens with Cancel focused. */}
+        <AlertDialogPrimitive.Close
+          disabled={closeDisabled}
+          render={<Button variant="ghost" size="icon-sm" className={DIALOG_CLOSE_CLASS} />}
+        >
+          <XIcon />
+          <span className="sr-only">Đóng</span>
+        </AlertDialogPrimitive.Close>
+      </AlertDialogPrimitive.Popup>
     </AlertDialogPortal>
   )
 }

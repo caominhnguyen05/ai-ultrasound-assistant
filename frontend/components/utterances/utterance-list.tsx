@@ -117,7 +117,7 @@ function RecordingRow({
       {transcript ? (
         <Button
           variant="ghost"
-          className="-mx-2 h-7 w-[calc(100%+1rem)] gap-2.5 px-2 hover:border-transparent hover:bg-action-soft hover:text-foreground aria-expanded:bg-transparent aria-expanded:text-foreground aria-expanded:hover:bg-action-soft"
+          className="h-7 w-full gap-2.5 px-0 hover:border-transparent hover:bg-transparent hover:text-foreground aria-expanded:bg-transparent aria-expanded:text-foreground"
           aria-expanded={open}
           aria-controls={id}
           aria-describedby={u?.duration_ms != null ? `${id}-duration` : undefined}

@@ -39,6 +39,10 @@ const buttonVariants = cva(
   }
 )
 
+/** One look for every "Hủy" button. Grey hover: leaving is not an action to highlight. */
+const CANCEL_STYLE =
+  "min-h-10 rounded-[6px] font-semibold hover:border-border hover:bg-muted hover:text-foreground"
+
 function Button({
   className,
   variant = "default",
@@ -54,4 +58,4 @@ function Button({
   )
 }
 
-export { Button, buttonVariants }
+export { Button, buttonVariants, CANCEL_STYLE }

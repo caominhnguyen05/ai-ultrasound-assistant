@@ -18,6 +18,7 @@ import {
   REPORT_SECTIONS, STATUS_CHIP_VI, TECHNICAL_FIELDS, WARNING_CHIP_VI, WARNING_VI, fieldLabel, fieldMeta,
   formatFieldValue,
 } from "@/lib/session/labels";
+import { cn } from "cn";
 
 type EvidenceProps = {
   seqById: Record<string, number>;
@@ -299,11 +300,8 @@ export function ReportPanel({
           <nav aria-label="Các mục báo cáo" className="flex flex-wrap gap-1">
             {REPORT_SECTIONS.map(({ id, short }) => (
               <a key={id} href={`#report-${id}`} aria-current={id === activeSection ? "location" : undefined}
-                className={buttonVariants({
-                  variant: "ghost",
-                  size: "sm",
-                  className: "min-h-9 aria-[current=location]:bg-action-soft aria-[current=location]:text-action",
-                })}>
+                className={cn(buttonVariants({ variant: "ghost", size: "sm" }),
+                  "min-h-9 aria-[current=location]:bg-action-soft aria-[current=location]:text-action hover:border-transparent")}>
                 {id}. {short}
               </a>
             ))}

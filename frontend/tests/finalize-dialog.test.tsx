@@ -191,3 +191,10 @@ it("other errors show the server message", async () => {
   expect(await screen.findByText("Không lưu được tệp DOCX.")).toBeInTheDocument();
   expect(confirm()).toBeEnabled();
 });
+
+it("the round close button closes the dialog", async () => {
+  setup();
+  fireEvent.click(screen.getByRole("button", { name: "Hoàn tất & tải DOCX" }));
+  fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Đóng" }));
+  await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+});
