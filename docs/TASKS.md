@@ -96,7 +96,7 @@ Status: `NOT STARTED` | `IN PROGRESS` | `BLOCKED` | `DONE`. Mark `DONE` only aft
 ## S6 — Polish & release
 | ID | Layer | Task | Status |
 |---|---|---|---|
-| S6-UI1 | UI | UI polish pass (visual refresh plan `docs/plans/S6-UI1-visual-refresh.md`, D91) | IN PROGRESS: visual refresh merged (PR #47; 262 frontend tests, lint, build) and checked on production 2026-12-22 (HANDOFF). Loading skeletons now match the exam screen and history table (`s6-ui1-states`); no paper form (D100). Empty/error states, keyboard fixes and review checklist done (HANDOFF). Account menu polished (D101). PR #49 merged the skeletons only (through #50). Remaining: PR, review and merge of the error pages, Space fix and account menu |
+| S6-UI1 | UI | UI polish pass (visual refresh plan `docs/plans/S6-UI1-visual-refresh.md`, D91) | DONE 2026-12-22: visual refresh (#47), loading skeletons (#49), error pages, Space shortcut and account menu (#50, #51, D101); no paper form (D100). Review checklist and live checks in HANDOFF |
 | S6-QA1 | QA | Playwright E2E | NOT STARTED |
 | S6-AI1 | AI | Full evaluation + model choice (D71) | NOT STARTED |
 | S6-INFRA1 | INFRA | Production release + docs + demo | NOT STARTED |
