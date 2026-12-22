@@ -96,7 +96,7 @@ Status: `NOT STARTED` | `IN PROGRESS` | `BLOCKED` | `DONE`. Mark `DONE` only aft
 ## S6 — Polish & release
 | ID | Layer | Task | Status |
 |---|---|---|---|
-| S6-UI1 | UI | UI polish pass (visual refresh plan `docs/plans/S6-UI1-visual-refresh.md`, D91) | IN PROGRESS: visual refresh done on `s6-ui1-visual-refresh` (250 frontend tests, lint, build). Remaining: loading/empty/error states pass, paper-form decision |
+| S6-UI1 | UI | UI polish pass (visual refresh plan `docs/plans/S6-UI1-visual-refresh.md`, D91) | IN PROGRESS: visual refresh done on `s6-ui1-visual-refresh` (262 frontend tests, lint, build). Remaining: loading/empty/error states pass, paper-form decision |
 | S6-QA1 | QA | Playwright E2E | NOT STARTED |
 | S6-AI1 | AI | Full evaluation + model choice (D71) | NOT STARTED |
 | S6-INFRA1 | INFRA | Production release + docs + demo | NOT STARTED |

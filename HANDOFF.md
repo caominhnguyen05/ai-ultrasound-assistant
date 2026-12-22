@@ -1,6 +1,6 @@
 # Agent handoff
 
-## S6-UI1 visual refresh (2026-12-22, branch `s6-ui1-visual-refresh`, not pushed)
+## S6-UI1 visual refresh (2026-12-22, branch `s6-ui1-visual-refresh`, pull request to `main`)
 - App font is Be Vietnam Pro (D92, chosen during user review).
 - The server status badge shows only while checking or on failure (D93).
 - The header no longer shows "Dữ liệu giả lập" (D94).
@@ -12,11 +12,11 @@
 - Recording cards tightened so more fit on screen.
 - Recorder is a soft blue area with a title (D99).
 - Shared primary button, new logo and tab icon, compact recordings list, restyled history page (D91). Frontend only.
-- Verification: vitest 250 passed (31 files), eslint clean, `next build` succeeded. Screenshots with mocked API at 1440 and 1024 px; the report card is pixel-identical to `main` at both widths. Keyboard focus visible on the search box, primary buttons, session name, recording header and "Nghe lại".
-- Not checked: the login page on screen (it redirects when login is disabled; its link carries the new class); real microphone and production.
-- Review: one whole-branch review; fixed afterwards: a recording put back into the report now opens, and error text on the grey panel is darker. The login, finalize and other screens were not re-captured after that.
+- Verification (at a53b4ba): vitest 262 passed, eslint clean, `next build` succeeded. Screens checked with a mocked API while being built.
+- Not checked: the login page on screen (it redirects when login is disabled), a real microphone, real login, and production.
+- Review: one whole-branch review of the first refresh (up to 7a3f1c0), findings fixed. The later changes made during the user's review had tests and screenshots but no independent review.
 - Fixed during user review (981e2bf, bug also on `main`): a second session could not be created because the preserved new-session form stayed disabled. 251 tests and lint pass; checked in the browser with a mocked API.
-- Next: user review in the browser, then push/PR. Open: the paper-form report.
+- Next: merge the pull request, then check the live site. Open: recording-card evidence on a real exam, the paper-form report, loading/empty/error state polish.
 
 ## S5-QA1 result (production, 2026-12-22)
 Account `doctor-test-1`, session QA-S5-001 (synthetic, deleted at the end), clips full-01 01–03. Plan: `docs/plans/S5-QA1-reopen-reexport-delete.md`.
