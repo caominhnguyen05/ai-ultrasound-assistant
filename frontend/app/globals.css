@@ -5,6 +5,8 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
+  --color-action: var(--action);
+  --color-action-hover: var(--action-hover);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-sans);
@@ -121,6 +123,9 @@
   :root {
     /* Height of the sticky app header (D85); sticky offsets below it add this. */
     --app-header-h: 3.5rem;
+    /* Primary action blue (D91). Separate from --primary, which the report controls use. */
+    --action: #1b3fae;
+    --action-hover: #16348f;
   }
   * {
     @apply border-border outline-ring/50;

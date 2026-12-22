@@ -5,6 +5,7 @@ import { useRef, useState } from "react";
 
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { PrimaryButton } from "@/components/common/primary-button";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
   Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle,
@@ -99,7 +100,7 @@ export function FinalizeDialog({
 
   return (
     <Dialog open={open} onOpenChange={changeOpen}>
-      <DialogTrigger render={<Button className="min-h-10" />}>
+      <DialogTrigger render={<PrimaryButton />}>
         <FileDown aria-hidden /> {ACTION}
       </DialogTrigger>
       <DialogContent showCloseButton={false} className="sm:max-w-lg"
@@ -167,11 +168,11 @@ export function FinalizeDialog({
         )}
         {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
         <DialogFooter>
-          <DialogClose render={<Button variant="outline" />}>Hủy</DialogClose>
-          <Button disabled={disabled} onClick={confirm}>
+          <DialogClose render={<Button variant="outline" className="min-h-10" />}>Hủy</DialogClose>
+          <PrimaryButton disabled={disabled} onClick={confirm}>
             {sending ? <><Loader2 aria-hidden className="motion-safe:animate-spin" /> Đang tạo tệp…</>
               : <><FileDown aria-hidden /> {ACTION}</>}
-          </Button>
+          </PrimaryButton>
         </DialogFooter>
       </DialogContent>
     </Dialog>

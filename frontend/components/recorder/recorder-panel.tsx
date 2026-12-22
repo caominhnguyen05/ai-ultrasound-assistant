@@ -4,7 +4,7 @@ import { LoaderCircle, Mic, Square } from "lucide-react";
 import { useEffect } from "react";
 
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Button } from "@/components/ui/button";
+import { PrimaryButton } from "@/components/common/primary-button";
 import { CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { LiveWaveform } from "@/components/ui/live-waveform";
 import { formatElapsed } from "@/lib/format";
@@ -66,7 +66,7 @@ export function RecorderPanel({
               <LiveWaveform active stream={recordingStream} aria-label="Sóng âm từ micro" />
             </RecordingTimeline>
           )}
-          <Button
+          <PrimaryButton
             onClick={() => (recording ? stop() : void start())}
             disabled={busy}
             aria-label={recording ? "Dừng ghi âm" : "Bắt đầu ghi âm"}
@@ -85,7 +85,7 @@ export function RecorderPanel({
             ) : (
               <Mic aria-hidden className="size-9" />
             )}
-          </Button>
+          </PrimaryButton>
           <p className="text-center text-sm text-muted-foreground">
             Nhấn{" "}
             <kbd className="rounded-md border bg-muted/50 px-1.5 py-0.5 font-sans text-xs font-medium text-foreground/80 shadow-xs">

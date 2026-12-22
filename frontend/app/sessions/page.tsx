@@ -5,7 +5,7 @@ import Link from "next/link";
 import { SessionHistory } from "@/components/history/session-history";
 import { HealthIndicator } from "@/components/layout/health-indicator";
 import { PageContainer } from "@/components/layout/page-container";
-import { buttonVariants } from "@/components/ui/button";
+import { primaryButtonClass } from "@/components/common/primary-button";
 import { getApiBaseUrl } from "@/lib/config";
 
 export const metadata: Metadata = { title: "Lịch sử phiên – Trợ lý báo cáo siêu âm tim" };
@@ -19,7 +19,7 @@ export default function SessionsPage() {
           <div className="col-span-2 col-start-1 row-start-2">
             <HealthIndicator baseUrl={getApiBaseUrl()} />
           </div>
-          <Link href="/sessions/new" className={buttonVariants({ className: "col-start-2 row-start-1 sm:ml-auto" })}>
+          <Link href="/sessions/new" className={primaryButtonClass("col-start-2 row-start-1 sm:ml-auto")}>
             <Plus aria-hidden /> Phiên mới
           </Link>
         </div>

@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState, useSyncExternalStore } from "react";
 
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Button } from "@/components/ui/button";
+import { PrimaryButton } from "@/components/common/primary-button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
@@ -137,9 +137,9 @@ export function NewSessionForm() {
             </Alert>
           )}
           <div className="md:col-span-2">
-            <Button type="submit" disabled={submitting}>
+            <PrimaryButton type="submit" disabled={submitting}>
               Tạo phiên
-            </Button>
+            </PrimaryButton>
           </div>
         </form>
       </CardContent>

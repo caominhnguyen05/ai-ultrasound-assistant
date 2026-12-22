@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 
 import { buttonVariants } from "@/components/ui/button";
+import { primaryButtonClass } from "@/components/common/primary-button";
 import { Badge } from "@/components/ui/badge";
 
 import { HistoryLink } from "./history-link";
@@ -42,7 +43,7 @@ export function AppHeader({ auth = "off" }: { auth?: HeaderAuth }) {
           )}
           {/* Plain anchors: /auth/* is served by the Auth0 SDK, not by a page. */}
           {auth === "out" && (
-            <a href="/auth/login?returnTo=/sessions" className={buttonVariants({ size: "sm" })}>Đăng nhập</a>
+            <a href="/auth/login?returnTo=/sessions" className={primaryButtonClass()}>Đăng nhập</a>
           )}
           {auth === "in" && (
             <a href="/auth/logout" className={buttonVariants({ size: "sm", variant: "outline" })}>Đăng xuất</a>

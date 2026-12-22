@@ -4,14 +4,14 @@ import { Plus } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-import { buttonVariants } from "@/components/ui/button";
+import { primaryButtonClass } from "@/components/common/primary-button";
 
 /** Hidden on the new-session page itself; the label collapses to the icon below 420 px. */
 export function NewSessionLink() {
   const pathname = usePathname();
   if (pathname === "/sessions/new" || pathname === "/sessions") return null;
   return (
-    <Link href="/sessions/new" aria-label="Phiên mới" className={buttonVariants({ size: "sm" })}>
+    <Link href="/sessions/new" aria-label="Phiên mới" className={primaryButtonClass()}>
       <Plus aria-hidden /> <span className="hidden min-[420px]:inline">Phiên mới</span>
     </Link>
   );
