@@ -68,7 +68,7 @@ it("logged in: the header shows the profile menu alongside the new-session link"
   expect(screen.queryByRole("link", { name: "Đăng nhập" })).not.toBeInTheDocument();
   fireEvent.click(accountButton);
   expect(screen.getByText("minhnc@example.com")).toBeInTheDocument();
-  expect(screen.getByRole("menuitem", { name: "Cài đặt" })).toBeInTheDocument();
+  expect(screen.getByRole("menuitem", { name: "Cài đặt tài khoản" })).toBeInTheDocument();
   expect(screen.getByRole("menuitem", { name: "Đăng xuất" })).toHaveAttribute("href", "/auth/logout");
 });
 

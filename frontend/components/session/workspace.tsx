@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 
+import { HistoryLink } from "@/components/common/history-link";
 import { ExportsMenu } from "@/components/exports/exports-menu";
 import { FinalizeDialog } from "@/components/finalize/finalize-dialog";
 import { PageContainer } from "@/components/layout/page-container";
@@ -23,7 +24,7 @@ import { useDictationFlow } from "@/lib/session/use-dictation-flow";
 
 type Load =
   | { kind: "loading" }
-  | { kind: "error"; message: string }
+  | { kind: "error"; message: string; missing?: boolean }
   | { kind: "ready"; session: SessionDetail };
 
 export function Workspace({ sessionId }: { sessionId: string }) {
@@ -48,6 +49,8 @@ function SessionWorkspace({ sessionId }: { sessionId: string }) {
         setLoad({
           kind: "error",
           message: error instanceof ApiError ? error.message_vi : "Không tải được phiên.",
+          // Retrying cannot bring back a session that is not there.
+          missing: error instanceof ApiError && error.code === "session_not_found",
         });
       },
     );
@@ -70,9 +73,14 @@ function SessionWorkspace({ sessionId }: { sessionId: string }) {
         <Alert variant="destructive">
           <AlertDescription>{load.message}</AlertDescription>
         </Alert>
-        <Button className="mt-4" variant="outline" onClick={reload}>
-          Thử lại
-        </Button>
+        <div className="mt-4 flex flex-wrap gap-2">
+          {!load.missing && (
+            <Button className="min-h-10" variant="outline" onClick={reload}>
+              Thử lại
+            </Button>
+          )}
+          <HistoryLink />
+        </div>
       </PageContainer>
     );
   }

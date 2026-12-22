@@ -1,10 +1,18 @@
 # Agent handoff
 
+## Account menu (2026-12-22, branch `s6-ui1-states`)
+- `components/layout/account-menu.tsx` restyled after the Auth0 menu (D101). `main` (with PR #50) is merged into the branch.
+- Checked locally with a temporary preview page (long name, email as name, 390 px); not checked on production.
+- PR #49 is merged with the skeleton commit only; the later commits on this branch need a new pull request.
+
 ## S6-UI1 loading states (2026-12-22, branch `s6-ui1-states`)
 - The exam screen skeleton (`components/session/workspace-skeleton.tsx`) has the loaded screen's frame: patient bar, recorder column, report column. The route fallback and the data loading use the same one. The history skeleton is the table with its real headings.
 - No paper-form report (D100).
 - Verification: vitest 265 passed, eslint clean, `next build` succeeded. Checked on screen locally with a backend that never answers, at full width and in a 1024 px iframe (exam screen).
-- Next: empty/error states, keyboard access, manual review checklist.
+- Error states: Vietnamese 404 (`app/not-found.tsx`) and crash (`app/error.tsx`) pages; a missing session offers "Về lịch sử phiên" instead of a useless "Thử lại".
+- Keyboard: Space no longer starts a recording while a dialog, menu or option list is open (an open select was found doing so on screen).
+- Review checklist (local dev, mock backend): 1024/1280/1440 px no horizontal scroll (exam screen, missing session, 404); 75 controls on the exam screen all change style on keyboard focus; 404, crash and missing-session screens seen; Space checked in the finalize dialog, an open select and on the page. Test suite 270 passed, eslint clean.
+- Not checked: production, a real microphone, the dialogs and history page in the focus sweep.
 
 ## S6-UI1 visual refresh (2026-12-22, branch `s6-ui1-visual-refresh`, pull request to `main`)
 - App font is Be Vietnam Pro (D92, chosen during user review).

@@ -58,10 +58,10 @@ it("shows name, code and exam date once loaded", async () => {
 });
 
 it("shows the error message and retries", async () => {
-  getSession.mockRejectedValueOnce(new ApiError("session_not_found", "Không tìm thấy phiên.", 404));
+  getSession.mockRejectedValueOnce(new ApiError("network_error", "Không kết nối được máy chủ.", 0));
   getSession.mockResolvedValueOnce(detail);
   render(<Workspace sessionId="s1" />);
-  expect(await screen.findByText("Không tìm thấy phiên.")).toBeInTheDocument();
+  expect(await screen.findByText("Không kết nối được máy chủ.")).toBeInTheDocument();
   fireEvent.click(screen.getByRole("button", { name: "Thử lại" }));
   expect(await screen.findByRole("heading", { name: "Nguyễn Văn Thử" })).toBeInTheDocument();
   expect(getSession).toHaveBeenCalledTimes(2);
@@ -170,4 +170,12 @@ it("status and old label follow the version", async () => {
   expect(await screen.findByText("Đã sửa sau khi xuất")).toBeInTheDocument();
   fireEvent.click(screen.getByRole("button", { name: /Các bản đã xuất/ }));
   expect(await screen.findByRole("menuitem", { name: /v3/ })).toHaveTextContent("Bản cũ");
+});
+
+it("offers the history, not a retry, when the session does not exist", async () => {
+  getSession.mockRejectedValue(new ApiError("session_not_found", "Không tìm thấy phiên.", 404));
+  render(<Workspace sessionId="s1" />);
+  expect(await screen.findByText("Không tìm thấy phiên.")).toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: "Thử lại" })).not.toBeInTheDocument();
+  expect(screen.getByRole("link", { name: "Về lịch sử phiên" })).toHaveAttribute("href", "/sessions");
 });
