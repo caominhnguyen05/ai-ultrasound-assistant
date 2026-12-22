@@ -2,7 +2,12 @@
 
 ## S6-INFRA1 docs (2026-12-22, branch `s6-infra1-docs`, stacked on `s6-qa1-e2e`)
 - README, `.env.example`, `backend/AGENTS.md`, `frontend/AGENTS.md` brought up to date. The README's Docker run command now sets `AUTH_PROVIDER=disabled` (without it the app refuses to start; from reading the code, image not run).
-- Remaining: rehearse the demo script (IMPLEMENTATION_PLAN §5) on production.
+- Demo rehearsal on production (2026-12-22): the committed `full-01` recordings and one `full-02` clip were played into the app in Chrome instead of the microphone; one test session, deleted afterwards.
+  - Passed: the 10 section III values and heart rate matched `full-01`; a manual LVIDd edit followed by dictation raised a conflict that blocked finalize; DOCX values matched the screen; a dictation after export showed "Đã sửa sau khi xuất" and the first export got "Bản cũ".
+  - Wrong value: "EF 32%, à nhầm, EF 28%. FS 18%" was transcribed as "EF 32% EF 28% EF 18%", so LVEF became 18 (flagged "Lượt trước có giá trị khác"); corrected by hand.
+  - Missed: M-mode (heard "M1") and "Màng ngoài tim không tràn dịch". Transcription errors in free-text findings and conclusions reach the DOCX unless the doctor edits them.
+  - The history page showed a server error while the free Render backend was waking (502): open the app a few minutes before a demo.
+  - Not checked: a real microphone and its permission prompt; PASP staying "Chưa ghi nhận".
 - To check in the Render dashboard: GitHub's deployment records for the backend still say `s0-foundation` at `c22c4ae`; confirm the service deploys `main`.
 
 ## S6-QA1 E2E (2026-12-22, branch `s6-qa1-e2e`)
