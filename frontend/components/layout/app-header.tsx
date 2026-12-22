@@ -4,7 +4,6 @@ import { Suspense } from "react";
 import { buttonVariants } from "@/components/ui/button";
 import { primaryButtonClass } from "@/components/common/primary-button";
 
-import { HistoryLink } from "./history-link";
 import { NewSessionLink } from "./new-session-link";
 import { BrandLogo } from "@/components/layout/brand-logo";
 import { PageContainer } from "./page-container";
@@ -30,7 +29,6 @@ export function AppHeader({ auth = "off" }: { auth?: HeaderAuth }) {
           {(auth === "in" || auth === "off") && (
             /* usePathname() must stream inside Suspense (blocking-prerender-client-hook). */
             <Suspense fallback={null}>
-              <HistoryLink />
               <NewSessionLink />
             </Suspense>
           )}
