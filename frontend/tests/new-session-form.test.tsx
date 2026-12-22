@@ -87,3 +87,18 @@ it("cancels back to the history with the form cleared and nothing created", () =
   expect(name).toHaveValue("");
   expect(screen.queryByText("Vui lòng nhập mã người bệnh.")).toBeNull();
 });
+
+it("removes each error as soon as its field is corrected, leaving the others", () => {
+  render(<NewSessionForm />);
+  fireEvent.click(screen.getByRole("button", { name: "Tạo phiên" }));
+  fireEvent.click(screen.getByRole("checkbox", { name: /dữ liệu giả lập/ }));
+  expect(screen.queryByText("Cần xác nhận chỉ sử dụng dữ liệu giả lập.")).toBeNull();
+  expect(screen.getByText("Vui lòng nhập họ và tên.")).toBeInTheDocument();
+  const name = screen.getByLabelText(/Họ và tên/);
+  fireEvent.change(name, { target: { value: "  " } });
+  expect(screen.getByText("Vui lòng nhập họ và tên.")).toBeInTheDocument();
+  fireEvent.change(name, { target: { value: "Test" } });
+  expect(screen.queryByText("Vui lòng nhập họ và tên.")).toBeNull();
+  expect(name).not.toHaveAttribute("aria-invalid");
+  expect(screen.getByText("Vui lòng nhập mã người bệnh.")).toBeInTheDocument();
+});
