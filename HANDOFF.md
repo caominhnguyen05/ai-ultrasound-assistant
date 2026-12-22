@@ -16,7 +16,16 @@
 - Not checked: the login page on screen (it redirects when login is disabled), a real microphone, real login, and production.
 - Review: one whole-branch review of the first refresh (up to 7a3f1c0), findings fixed. The later changes made during the user's review had tests and screenshots but no independent review.
 - Fixed during user review (981e2bf, bug also on `main`): a second session could not be created because the preserved new-session form stayed disabled. 251 tests and lint pass; checked in the browser with a mocked API.
-- Next: merge the pull request, then check the live site. Open: recording-card evidence on a real exam, the paper-form report, loading/empty/error state polish.
+- Merged to `main` as PR #47 (`ced3161`); live check below.
+- Next: loading/empty/error state polish. Open: the paper-form report decision, keyboard access, the manual review checklist.
+
+## S6-UI1 live check (production, 2026-12-22, after PR #47)
+Vercel reported the deploy of `ced3161` as successful. A new test account; synthetic session QA-S6-001, deleted at the end; clips full-01 01–03.
+- **Passed:** login page; history empty and "no search result" states; new-session required-field errors and "Hủy/Quay lại"; session creation; three uploads (201, transcribed); "Báo cáo chưa cập nhật lượt nói mới nhất" then extraction with "Thử lại"; pinned patient bar; "Nghe lượt #2" opens the card, highlights "LVIDD 52mm" and starts the player; finalize dialog (4 warnings, 12 blank items, acknowledgement required) and the jump to PASP with its highlight; finalize (status "Đã xuất") and the DOCX `phieu-sieu-am-tim_QA-S6-001_20261222_v2.docx` with the session code and dictated values; delete (history empty, API 404 `session_not_found`).
+- **Layout at 1024 px** (new-session and session pages, in a 1024 px iframe): no horizontal scroll; the session page stacks into one column and the patient bar wraps to two rows.
+- **Keyboard:** only checked that Tab reaches "Phiên mới" with a visible focus ring.
+- **Observed, by design:** values still marked "Cần xác nhận" (heart rate 78, Ao 30) are written to the DOCX without any mark, because warnings do not block finalize.
+- **Not covered:** real microphone; uploads went through the API from the signed-in page, not the record button; "Nghe lượt" at 1024 px; S3 object removal after the delete.
 
 ## S5-QA1 result (production, 2026-12-22)
 Account `doctor-test-1`, session QA-S5-001 (synthetic, deleted at the end), clips full-01 01–03. Plan: `docs/plans/S5-QA1-reopen-reexport-delete.md`.
