@@ -1,6 +1,6 @@
 # Frontend agent notes
 
-Next.js (App Router) + TypeScript strict + Tailwind + shadcn/ui. Layout follows `docs/ARCHITECTURE.md` §2: `app/` routes, `components/ui` (shadcn only), `components/layout`, `lib/` (config, `lib/api` clients), `tests/`.
+Next.js (App Router) + TypeScript strict + Tailwind + shadcn/ui. Layout follows `docs/ARCHITECTURE.md` §2: `app/` routes, `components/ui` (shadcn only), `components/layout`, other feature folders under `components/`, `lib/` (config, `lib/api` clients), `tests/` (Vitest), `e2e/` (Playwright).
 
 ## Commands (run in `frontend/`)
 - Dev: `npm run dev` (needs `frontend/.env.local` with `AUTH_PROVIDER=disabled` and `BACKEND_API_URL=http://localhost:8000`; the backend also runs with `AUTH_PROVIDER=disabled`)

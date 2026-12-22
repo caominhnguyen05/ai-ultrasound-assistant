@@ -99,4 +99,4 @@ Status: `NOT STARTED` | `IN PROGRESS` | `BLOCKED` | `DONE`. Mark `DONE` only aft
 | S6-UI1 | UI | UI polish pass (visual refresh plan `docs/plans/S6-UI1-visual-refresh.md`, D91) | DONE 2026-12-22: visual refresh (#47), loading skeletons (#49), error pages, Space shortcut and account menu (#50, #51, D101); no paper form (D100). Review checklist and live checks in HANDOFF |
 | S6-QA1 | QA | Playwright E2E (plan `docs/plans/S6-QA1-e2e.md`) | DONE 2026-12-22: 4 scenarios pass locally (happy path, extraction failure, conflict, stale version; blockers asserted in the last three). Not in CI |
 | S6-AI1 | AI | Full evaluation + model choice (D71) | NOT STARTED |
-| S6-INFRA1 | INFRA | Production release + docs + demo | NOT STARTED |
+| S6-INFRA1 | INFRA | Production release + docs + demo | IN PROGRESS: README, `.env.example` and agent notes updated (`s6-infra1-docs`). Demo rehearsed on production with recorded audio (2026-12-22, HANDOFF). Remaining: a check with a real microphone |
