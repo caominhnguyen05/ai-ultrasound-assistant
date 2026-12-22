@@ -1,5 +1,10 @@
 # Agent handoff
 
+## S6-INFRA1 docs (2026-12-22, branch `s6-infra1-docs`, stacked on `s6-qa1-e2e`)
+- README, `.env.example`, `backend/AGENTS.md`, `frontend/AGENTS.md` brought up to date. The README's Docker run command now sets `AUTH_PROVIDER=disabled` (without it the app refuses to start; from reading the code, image not run).
+- Remaining: rehearse the demo script (IMPLEMENTATION_PLAN §5) on production.
+- To check in the Render dashboard: GitHub's deployment records for the backend still say `s0-foundation` at `c22c4ae`; confirm the service deploys `main`.
+
 ## S6-QA1 E2E (2026-12-22, branch `s6-qa1-e2e`)
 - `npm run e2e` in `frontend/`: Next dev server, the real backend with mock providers (`backend/tests/e2e/server.py`), local PostgreSQL, Chrome with a fake microphone. New dev dependency `@playwright/test` (user approved).
 - Result: 4 passed locally. With the finalize dialog's blockers removed on purpose, 3 of them failed.
