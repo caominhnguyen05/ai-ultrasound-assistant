@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
+import { Be_Vietnam_Pro } from "next/font/google";
 
 import { Suspense } from "react";
 
@@ -7,7 +7,8 @@ import { AppHeader } from "@/components/layout/app-header";
 import { AuthHeader } from "@/components/layout/auth-header";
 import "./globals.css";
 
-const inter = Inter({
+const beVietnamPro = Be_Vietnam_Pro({
+  weight: ["400", "500", "600", "700"],
   variable: "--font-sans",
   subsets: ["latin", "vietnamese"],
 });
@@ -18,7 +19,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="vi" className={`${inter.variable} h-full antialiased`}>
+    <html lang="vi" className={`${beVietnamPro.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col">
         <Suspense fallback={<AppHeader auth="pending" />}>
           <AuthHeader />
