@@ -11,7 +11,7 @@ Status: `NOT STARTED` | `IN PROGRESS` | `BLOCKED` | `DONE`. Mark `DONE` only aft
 | P04 | SPEC, ARCHITECTURE, IMPLEMENTATION_PLAN | DONE | Revised after external review (D43–D49, D59); plan restructured into vertical slices |
 | P05 | User approval of SPEC/ARCHITECTURE/plan | DONE (user approved in chat 2026-12-19) | Blocks all S0+ tasks |
 | P06 | Accounts and keys (Groq, OpenRouter with spending limit, AWS S3 bucket + IAM user, Vercel, Render, Neon) | DONE (2026-12-19; all accounts and keys set up) | User |
-| P07 | Synthetic fixtures recorded | IN PROGRESS | User; full-01 and full-02 recorded (2026-12-21), full-03 still to record (TESTING.md §3) |
+| P07 | Synthetic fixtures recorded | DONE | User; full-01 and full-02 recorded 2026-12-21 (.m4a), full-03 recorded 2026-12-22 (.mp3) |
 
 ## S0 — Foundation
 | ID | Layer | Task | Status |
@@ -98,5 +98,5 @@ Status: `NOT STARTED` | `IN PROGRESS` | `BLOCKED` | `DONE`. Mark `DONE` only aft
 |---|---|---|---|
 | S6-UI1 | UI | UI polish pass (visual refresh plan `docs/plans/S6-UI1-visual-refresh.md`, D91) | DONE 2026-12-22: visual refresh (#47), loading skeletons (#49), error pages, Space shortcut and account menu (#50, #51, D101); no paper form (D100). Review checklist and live checks in HANDOFF |
 | S6-QA1 | QA | Playwright E2E (plan `docs/plans/S6-QA1-e2e.md`) | DONE 2026-12-22: 4 scenarios pass locally (happy path, extraction failure, conflict, stale version; blockers asserted in the last three). Not in CI |
-| S6-AI1 | AI | Full evaluation + model choice (D71) | NOT STARTED |
+| S6-AI1 | AI | Full evaluation + model choice (D71) | DONE (2026-12-22): report `docs/eval/2026-12-22-s6.md` (precision 53/55, recall 53/56, `lvef` wrong on full-02 from a transcription error). D71 keeps `openai/gpt-5.4-mini`; the `lvef` error is an accepted limitation (D102) |
 | S6-INFRA1 | INFRA | Production release + docs + demo | IN PROGRESS: README, `.env.example` and agent notes updated (`s6-infra1-docs`). Demo rehearsed on production with recorded audio (2026-12-22, HANDOFF). Remaining: a check with a real microphone |
