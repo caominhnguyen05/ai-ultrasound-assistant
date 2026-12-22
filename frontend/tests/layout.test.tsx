@@ -78,3 +78,9 @@ it("while the session is read, shows the brand only", () => {
   expect(screen.queryByRole("link", { name: "Đăng nhập" })).not.toBeInTheDocument();
   expect(screen.queryByRole("link", { name: "Lịch sử" })).not.toBeInTheDocument();
 });
+
+it("shows the brand logo without changing the link's name", () => {
+  render(<AppHeader />);
+  const home = screen.getByRole("link", { name: "Trợ lý báo cáo siêu âm tim" });
+  expect(home.querySelector("[data-slot=brand-logo]")).not.toBeNull();
+});

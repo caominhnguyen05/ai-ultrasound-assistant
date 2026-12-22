@@ -1,4 +1,4 @@
-import { FlaskConical, HeartPulse } from "lucide-react";
+import { FlaskConical } from "lucide-react";
 import Link from "next/link";
 import { Suspense } from "react";
 
@@ -8,6 +8,7 @@ import { Badge } from "@/components/ui/badge";
 
 import { HistoryLink } from "./history-link";
 import { NewSessionLink } from "./new-session-link";
+import { BrandLogo } from "@/components/layout/brand-logo";
 import { PageContainer } from "./page-container";
 
 const TITLE = "Trợ lý báo cáo siêu âm tim";
@@ -24,10 +25,7 @@ export function AppHeader({ auth = "off" }: { auth?: HeaderAuth }) {
       <PageContainer className="flex h-full items-center justify-between gap-4">
         <Link href="/sessions" aria-label={TITLE}
           className="flex min-w-0 items-center gap-2.5 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring/50">
-          <span aria-hidden
-            className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-teal-700 text-white">
-            <HeartPulse className="size-4" />
-          </span>
+          <BrandLogo className="shrink-0 text-action" />
           <span className="truncate font-semibold tracking-tight">{TITLE}</span>
         </Link>
         <div className="flex shrink-0 items-center gap-2">
