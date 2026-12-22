@@ -1,10 +1,8 @@
-import { FlaskConical } from "lucide-react";
 import Link from "next/link";
 import { Suspense } from "react";
 
 import { buttonVariants } from "@/components/ui/button";
 import { primaryButtonClass } from "@/components/common/primary-button";
-import { Badge } from "@/components/ui/badge";
 
 import { HistoryLink } from "./history-link";
 import { NewSessionLink } from "./new-session-link";
@@ -13,7 +11,7 @@ import { PageContainer } from "./page-container";
 
 const TITLE = "Trợ lý báo cáo siêu âm tim";
 
-/** App header (D85): brand link home, synthetic-data marker, "Phiên mới". Sticky at the top
+/** App header (D85): brand link home, "Phiên mới". Sticky at the top
  *  (height `--app-header-h`); the report tab bar and recorder panel sit below it. */
 export type HeaderAuth = "in" | "out" | "off" | "pending";
 
@@ -29,9 +27,6 @@ export function AppHeader({ auth = "off" }: { auth?: HeaderAuth }) {
           <span className="truncate font-semibold tracking-tight">{TITLE}</span>
         </Link>
         <div className="flex shrink-0 items-center gap-2">
-          <Badge variant="outline" className="hidden text-muted-foreground sm:inline-flex">
-            <FlaskConical aria-hidden /> Dữ liệu giả lập
-          </Badge>
           {(auth === "in" || auth === "off") && (
             /* usePathname() must stream inside Suspense (blocking-prerender-client-hook). */
             <Suspense fallback={null}>

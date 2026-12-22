@@ -14,9 +14,9 @@ it("links the exact title to the home page", () => {
   expect(screen.getByRole("link", { name: "Trợ lý báo cáo siêu âm tim" })).toHaveAttribute("href", "/sessions");
 });
 
-it("marks the app as synthetic-data only", () => {
+it("shows no synthetic-data label in the header", () => {
   render(<AppHeader />);
-  expect(screen.getByText("Dữ liệu giả lập")).toBeInTheDocument();
+  expect(screen.queryByText("Dữ liệu giả lập")).toBeNull();
 });
 
 it("offers a new session from a workspace, and hides the duplicate on both session pages", () => {
