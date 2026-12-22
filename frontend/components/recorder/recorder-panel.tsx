@@ -44,7 +44,8 @@ export function RecorderPanel({
   else if (stage === "updating") label = "Đang cập nhật báo cáo";
 
   return (
-    <>
+    // Tinted to the card's top edge so recording reads as the first thing to do.
+    <div className="-mt-(--card-spacing) shrink-0 bg-action-soft py-4">
       {/* Compact while idle; the title and timer appear only while recording. */}
       <CardHeader className={recording ? "flex flex-wrap items-center justify-between gap-x-3" : "sr-only"}>
         <CardTitle>Ghi âm</CardTitle>
@@ -55,7 +56,7 @@ export function RecorderPanel({
           </span>
         )}
       </CardHeader>
-      <CardContent className="shrink-0 pb-4">
+      <CardContent>
         <div className={recording ? "flex flex-col items-center gap-3 pt-3" : "flex items-center gap-4"}>
           {recording && recordingStream && (
             <RecordingTimeline elapsedMs={state.elapsedMs}>
@@ -70,7 +71,7 @@ export function RecorderPanel({
             className={
               recording
                 ? "h-11 cursor-pointer gap-2.5 rounded-full px-6 shadow-sm"
-                : "size-14 cursor-pointer rounded-full shadow-md motion-safe:hover:scale-105 motion-safe:active:scale-95"
+                : "size-16 cursor-pointer rounded-full shadow-[0_0_0_6px_color-mix(in_srgb,var(--action)_15%,transparent)] motion-safe:hover:scale-105 motion-safe:active:scale-95"
             }
           >
             {recording ? (
@@ -79,18 +80,19 @@ export function RecorderPanel({
                 Dừng ghi âm
               </>
             ) : (
-              <Mic aria-hidden className="size-6.5" />
+              <Mic aria-hidden className="size-7.5" />
             )}
           </PrimaryButton>
-          <div className="grid gap-1">
-            <p className="text-sm text-muted-foreground">
-              Nhấn{" "}
-              <kbd className="rounded-md border bg-muted/50 px-1.5 py-0.5 font-sans text-xs font-medium text-foreground/80 shadow-xs">
+          <div className={recording ? "grid justify-items-center gap-1" : "grid gap-0.5"}>
+            {!recording && <p className="text-[17px] font-bold text-action">Bắt đầu ghi âm</p>}
+            <p className="text-sm text-panel-muted">
+              {recording ? "Nhấn" : "hoặc nhấn"}{" "}
+              <kbd className="rounded-md border bg-background px-1.5 py-0.5 font-sans text-xs font-medium text-foreground/80 shadow-xs">
                 Space
               </kbd>{" "}
-              {recording ? "để dừng" : "để bắt đầu ghi âm"}
+              {recording && "để dừng"}
             </p>
-            <span role="status" className="flex items-center gap-1.5 text-xs text-muted-foreground empty:hidden">
+            <span role="status" className="flex items-center gap-1.5 text-xs text-panel-muted empty:hidden">
               {!recording && label && (
                 <>
                   <LoaderCircle aria-hidden className="size-3.5 motion-safe:animate-spin" />
@@ -106,6 +108,6 @@ export function RecorderPanel({
           </Alert>
         )}
       </CardContent>
-    </>
+    </div>
   );
 }
