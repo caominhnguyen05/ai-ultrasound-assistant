@@ -7,6 +7,7 @@ Next.js (App Router) + TypeScript strict + Tailwind + shadcn/ui. Layout follows 
 - Build: `npm run build` (also type-checks tests)
 - Lint: `npm run lint`
 - Test: `npm test -- --configLoader runner` (Vitest + Testing Library, offline, mocked fetch)
+- E2E: `npm run e2e` (Playwright in installed Chrome, mock providers; **empties `TEST_DATABASE_URL`**; needs `backend/.venv` or `E2E_PYTHON`; see `docs/plans/S6-QA1-e2e.md`)
 - Primary actions use `PrimaryButton` / `primaryButtonClass` (`components/common/primary-button.tsx`), never the default `Button` variant (D91).
 - Add a UI component: `npx shadcn@latest add <name>`; build UI only from shadcn/ui components (also https://www.shadcn.io/ when shadcn/ui lacks one).
 
