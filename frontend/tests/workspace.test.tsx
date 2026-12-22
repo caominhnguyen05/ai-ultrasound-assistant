@@ -179,3 +179,11 @@ it("offers the history, not a retry, when the session does not exist", async () 
   expect(screen.queryByRole("button", { name: "Thử lại" })).not.toBeInTheDocument();
   expect(screen.getByRole("link", { name: "Về lịch sử phiên" })).toHaveAttribute("href", "/sessions");
 });
+
+it("treats an address that is not a session id like a missing session", async () => {
+  getSession.mockRejectedValue(new ApiError("validation_error", "Dữ liệu gửi lên không hợp lệ.", 422));
+  render(<Workspace sessionId="abc" />);
+  expect(await screen.findByText("Không tìm thấy phiên.")).toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: "Thử lại" })).not.toBeInTheDocument();
+  expect(screen.getByRole("link", { name: "Về lịch sử phiên" })).toHaveAttribute("href", "/sessions");
+});
