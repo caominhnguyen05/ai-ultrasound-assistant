@@ -112,12 +112,12 @@ function RecordingRow({
 
   return (
     <li ref={rowRef} tabIndex={-1} data-active={playback ? "true" : undefined}
-      className={`min-w-0 scroll-my-1 rounded-lg px-[18px] py-3.5 ${
+      className={`min-w-0 scroll-my-1 rounded-lg px-3.5 py-2 ${
         playback ? "bg-white ring-[1.5px] ring-action" : "bg-panel-card"}`}>
       {transcript ? (
         <Button
           variant="ghost"
-          className="h-8 w-full cursor-pointer gap-2.5 px-0 hover:bg-transparent aria-expanded:bg-transparent"
+          className="h-7 w-full cursor-pointer gap-2.5 px-0 hover:bg-transparent aria-expanded:bg-transparent"
           aria-expanded={open}
           aria-controls={id}
           aria-describedby={u?.duration_ms != null ? `${id}-duration` : undefined}
@@ -131,11 +131,11 @@ function RecordingRow({
           />
         </Button>
       ) : (
-        <div className="flex h-8 items-center gap-2.5">{title}</div>
+        <div className="flex h-7 items-center gap-2.5">{title}</div>
       )}
-      <div className="grid gap-2">
+      <div className="grid gap-1">
         {transcript && (
-          <p id={id} hidden={!open} className="text-[14.5px] leading-[1.6] whitespace-pre-wrap wrap-anywhere">
+          <p id={id} hidden={!open} className="text-[14.5px] leading-normal whitespace-pre-wrap wrap-anywhere">
             {match ? (
               <>
                 {transcript.slice(0, match.index)}
@@ -163,7 +163,7 @@ function RecordingRow({
           <div className="flex flex-wrap items-center gap-x-[18px] gap-y-1">
             {!playback && canPlay && (
               <Button variant="ghost" size="sm"
-                className="min-h-9 gap-1.5 px-0 text-[13px] font-semibold text-action hover:bg-transparent hover:text-action-hover"
+                className="h-7 gap-1.5 px-0 text-[13px] font-semibold text-action hover:bg-transparent hover:text-action-hover"
                 aria-label={`Nghe lại lượt #${row.seq}`}
                 onClick={() => onPlay({ utteranceId: u.id })}>
                 <Play aria-hidden className="fill-current" /> Nghe lại
@@ -178,7 +178,7 @@ function RecordingRow({
                 )}
                 {(u.included || transcript) && (
                   <Button size="sm" variant="ghost"
-                    className="min-h-9 px-0 text-[13px] text-panel-muted hover:bg-transparent"
+                    className="h-7 px-0 text-[13px] text-panel-muted hover:bg-transparent"
                     disabled={Boolean(actions.busy)}
                     onClick={() => {
                       // A recording put back into the report opens, so its text and controls stay in view.
@@ -233,7 +233,7 @@ export function UtteranceList({
       ) : (
         <div ref={boxRef} data-testid="utterance-scroll" 
           className="-mx-1 min-h-0 flex-1 overflow-y-auto px-1 py-0.5 [scrollbar-color:var(--panel-scrollbar)_transparent] [scrollbar-width:thin] max-lg:max-h-[28rem]">
-          <ol className="flex flex-col gap-2.5">
+          <ol className="flex flex-col gap-1.5">
             {[...rows]
               .sort((a, b) => b.seq - a.seq)
               .map((row) => (
