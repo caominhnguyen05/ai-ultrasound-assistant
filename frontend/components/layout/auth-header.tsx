@@ -6,5 +6,15 @@ import { authDisabled } from "@/lib/auth/backend";
 export async function AuthHeader() {
   if (authDisabled()) return <AppHeader auth="off" />;
   const session = await auth0.getSession();
-  return <AppHeader auth={session ? "in" : "out"} />;
+  if (!session) return <AppHeader auth="out" />;
+  return (
+    <AppHeader
+      auth="in"
+      user={{
+        name: session.user.name,
+        nickname: session.user.nickname,
+        email: session.user.email,
+      }}
+    />
+  );
 }

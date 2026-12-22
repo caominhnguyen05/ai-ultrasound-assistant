@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, expect, it, vi } from "vitest";
 
 const pathname = vi.fn(() => "/");
@@ -57,13 +57,25 @@ it("logged out: only the brand and the sign-in link", () => {
   expect(screen.queryByRole("link", { name: "Đăng xuất" })).not.toBeInTheDocument();
 });
 
-it("logged in: the buttons plus a sign-out link", () => {
+it("logged in: the header shows the profile menu alongside the new-session link", () => {
   pathname.mockReturnValue("/sessions/abc");
-  render(<AppHeader auth="in" />);
+  render(<AppHeader auth="in" user={{ name: "Nguyen Cao Minh", email: "minhnc@example.com" }} />);
   expect(screen.queryByRole("link", { name: "Lịch sử" })).not.toBeInTheDocument();
   expect(screen.getByRole("link", { name: "Phiên mới" })).toBeInTheDocument();
-  expect(screen.getByRole("link", { name: "Đăng xuất" })).toHaveAttribute("href", "/auth/logout");
+  const accountButton = screen.getByRole("button", { name: "Tài khoản của Nguyen Cao Minh" });
+  expect(accountButton).toHaveTextContent("Nguyen Cao Minh");
+  expect(accountButton).toHaveTextContent("M");
   expect(screen.queryByRole("link", { name: "Đăng nhập" })).not.toBeInTheDocument();
+  fireEvent.click(accountButton);
+  expect(screen.getByText("minhnc@example.com")).toBeInTheDocument();
+  expect(screen.getByRole("menuitem", { name: "Cài đặt" })).toBeInTheDocument();
+  expect(screen.getByRole("menuitem", { name: "Đăng xuất" })).toHaveAttribute("href", "/auth/logout");
+});
+
+it("uses the Auth0 nickname when the profile has no name", () => {
+  render(<AppHeader auth="in" user={{ nickname: "minhn", email: "minhn@example.com" }} />);
+  const accountButton = screen.getByRole("button", { name: "Tài khoản của minhn" });
+  expect(accountButton).toHaveTextContent("M");
 });
 
 it("without login (local development) there is no sign-in or sign-out link", () => {
