@@ -8,6 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",
+    "e2e": "playwright test",
     "test:watch": "vitest",
     "gen:api": "openapi-typescript openapi.json -o lib/api/schema.d.ts"
   },
@@ -24,6 +25,7 @@
     "tw-animate-css": "^1.5.0"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.1",
     "@tailwindcss/turbopack": "4.3.3",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/jest-dom": "^8.0.0",

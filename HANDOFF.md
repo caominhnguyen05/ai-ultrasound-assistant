@@ -1,5 +1,12 @@
 # Agent handoff
 
+## S6-QA1 E2E (2026-12-22, branch `s6-qa1-e2e`)
+- `npm run e2e` in `frontend/`: Next dev server, the real backend with mock providers (`backend/tests/e2e/server.py`), local PostgreSQL, Chrome with a fake microphone. New dev dependency `@playwright/test` (user approved).
+- Result: 4 passed locally. With the finalize dialog's blockers removed on purpose, 3 of them failed.
+- The run empties `TEST_DATABASE_URL`; the server refuses a database that is not local or has no "test" in its name.
+- Not covered: real providers, S3, Auth0, a real microphone, production. Not part of CI (user decision).
+- Next: S6-AI1 (needs the full-03 recording), then S6-INFRA1.
+
 ## S6-UI1 done (production, 2026-12-22, after PR #51)
 Vercel reported the deploy of `6133af9` as successful. Checked on the live site with test accounts.
 - **Passed:** account menu for an account without a name (header shows the part before "@", box shows the email once) and with a name (name beside the avatar; name and full email in the box); sign-out from the menu; 390 px width (avatar only, no horizontal scroll); 404 page; missing session ("Không tìm thấy phiên." with "Về lịch sử phiên", no retry).
