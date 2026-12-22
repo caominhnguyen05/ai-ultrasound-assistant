@@ -19,6 +19,9 @@ it("floats as a box once the page is scrolled, and returns to plain text at the 
   expect(bar).not.toHaveAttribute("data-floating");
   scrollTo(400);
   expect(bar).toHaveAttribute("data-floating", "true");
+  // Depth comes from a shadow below the box only, with no grey outline.
+  expect(bar).toHaveClass("border-transparent");
+  expect(bar).not.toHaveClass("border-border");
   scrollTo(0);
   expect(bar).not.toHaveAttribute("data-floating");
 });

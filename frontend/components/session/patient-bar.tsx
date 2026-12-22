@@ -37,11 +37,11 @@ export function PatientBar({ children, onHeight }: {
     <header
       ref={ref}
       data-floating={floating || undefined}
-      className={`sticky top-[calc(var(--app-header-h)+0.5rem)] z-20 -mx-3 -my-2 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 rounded-xl border px-3 py-2 motion-safe:transition-colors ${
+      className={`sticky top-[calc(var(--app-header-h)+0.5rem)] z-20 -mx-3 -my-2 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 rounded-xl border border-transparent px-3 py-2 motion-safe:transition-colors ${
         // The strip above the box is filled so scrolled text does not show between it and the header.
         floating
-          ? "border-border bg-[#f5f7f8] shadow-sm before:absolute before:inset-x-0 before:bottom-full before:h-2.5 before:bg-background"
-          : "border-transparent"}`}
+          ? "bg-[#f5f7f8] shadow-[0_8px_12px_-9px_rgb(0_0_0/0.28)] before:absolute before:inset-x-0 before:bottom-full before:h-2.5 before:bg-background"
+          : ""}`}
     >
       {children}
     </header>
