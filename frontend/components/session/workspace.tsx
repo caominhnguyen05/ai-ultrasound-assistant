@@ -119,7 +119,7 @@ function ReadyWorkspace({ session }: { session: SessionDetail }) {
       <div className="grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
         <Card className="min-w-0 self-start gap-0 lg:sticky lg:top-[calc(var(--app-header-h)+0.75rem)]">
           <RecorderPanel onRecorded={flow.onRecorded} stage={flow.stage} />
-          <CardContent>
+          <CardContent className="-mb-(--card-spacing) bg-panel py-4">
             <UtteranceList rows={flow.rows} sessionId={session.id} playback={playback}
               onPlay={playEvidence} onRetryUpload={flow.retryUpload}
               actions={{ toggle: flow.changeInclusion, retry: flow.retryRecognition, busy: flow.action }} />

@@ -93,7 +93,7 @@ it("plays the selected evidence once and uses the matching recording URL", async
   );
   expect(screen.getByText("LVIDd 48 mm")).toHaveFocus();
 
-  fireEvent.click(screen.getByRole("button", { name: "Nghe lượt #2" }));
+  fireEvent.click(screen.getByRole("button", { name: "Nghe lại lượt #2" }));
   expect(pause).toHaveBeenCalledTimes(1);
   expect(play).toHaveBeenCalledTimes(2);
   expect(container.querySelectorAll("audio")).toHaveLength(1);
