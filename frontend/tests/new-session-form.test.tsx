@@ -75,3 +75,15 @@ it("is blank and usable again after a session is created", async () => {
   expect(screen.getByLabelText(/Mã người bệnh/)).toHaveValue("");
   expect(confirm).not.toBeChecked();
 });
+
+it("cancels back to the history with the form cleared and nothing created", () => {
+  render(<NewSessionForm />);
+  const name = screen.getByLabelText(/Họ và tên/);
+  fireEvent.click(screen.getByRole("button", { name: "Tạo phiên" }));
+  fireEvent.change(name, { target: { value: "Nguyễn Văn Thử" } });
+  fireEvent.click(screen.getByRole("button", { name: "Hủy/Quay lại" }));
+  expect(push).toHaveBeenCalledWith("/sessions");
+  expect(createSession).not.toHaveBeenCalled();
+  expect(name).toHaveValue("");
+  expect(screen.queryByText("Vui lòng nhập mã người bệnh.")).toBeNull();
+});

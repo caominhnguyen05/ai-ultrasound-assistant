@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState, useSyncExternalStore } from "react";
 
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
 import { PrimaryButton } from "@/components/common/primary-button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -51,6 +52,14 @@ export function NewSessionForm() {
   const [errors, setErrors] = useState<Partial<Record<keyof NewSessionValues, string>>>({});
   const [apiError, setApiError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+
+  // Cleared before leaving: Next keeps this page's state for the next visit.
+  function onCancel() {
+    setValues(emptyNewSession);
+    setErrors({});
+    setApiError(null);
+    router.push("/sessions");
+  }
 
   async function onSubmit(event: React.FormEvent) {
     event.preventDefault();
@@ -139,7 +148,11 @@ export function NewSessionForm() {
               <AlertDescription>{apiError}</AlertDescription>
             </Alert>
           )}
-          <div className="md:col-span-2">
+          <div className="grid grid-cols-2 gap-3 md:col-span-2">
+            <Button type="button" variant="outline" className="h-10 rounded-[6px] text-sm font-semibold"
+              disabled={submitting} onClick={onCancel}>
+              Hủy/Quay lại
+            </Button>
             <PrimaryButton type="submit" disabled={submitting}>
               Tạo phiên
             </PrimaryButton>
