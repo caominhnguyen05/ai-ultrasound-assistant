@@ -1,5 +1,19 @@
 # Agent handoff
 
+## S5-QA1 result (production, 2026-12-22)
+Account `doctor-test-1`, session QA-S5-001 (synthetic, deleted at the end), clips full-01 01–03. Plan: `docs/plans/S5-QA1-reopen-reexport-delete.md`.
+- **Prepare:** the session was created in the UI; the three clips were uploaded from the signed-in page (Chrome cannot grant the microphone); extraction ran from "Thử lại" (report v2: LVIDd 52, LVIDs 38, FS 27, LA 41, RV 24 recorded, Ao 30 "cần xác nhận"). Finalize showed 4 non-blocking warnings and 12 blank items; with the acknowledgement ticked it created export v2 (`phieu-sieu-am-tim_QA-S5-001_20261222_v2.docx`) and the browser saved it.
+- **Reopen:** search "QA-S5" in the history gave one row ("Đã xuất", 3 recordings); opening it showed the same values and status, and the audio of utterance 2 played through the S3 redirect (readyState 4, 12.8 s).
+- **Edit after export:** LA 41 → 43 by hand (source "Nhập tay", "Đã lưu"). The header and the history showed "Đã sửa sau khi xuất" and it survived a reload (report v3).
+- **Finalize again:** status back to "Đã xuất"; the exports menu lists v3 and v2 (v2 labelled "Bản cũ"). Downloading from the menu gave v3 (LA 43, no 41) and v2 (LA 41, no 43), both valid zips with the patient name.
+- **Delete:** the owner deleted the session in the UI. Afterwards the history was empty, search "QA-S5" found nothing, and the session address answered 404 `session_not_found`.
+- **Not verified: S3 object removal.** The bucket is private, so a request without a signature is refused whether or not the object exists, and the browser tool hides signatures. Five read-only `aws s3api head-object` calls (3 audio, 2 DOCX) were approved by the owner but stopped at "Unable to locate credentials" (exit 253): the AWS CLI on this machine has no credentials. Removal at S3 is covered by the backend delete tests (D86) but was not observed on production. Check once in the S3 console (bucket `ai-ultrasound-audio-minh-2026`, prefix `sessions/8ccb0913-38fe-4c7e-bc8a-28aa7729ffb6/`, expect empty) or after `aws login`.
+- **Findings, no code change:**
+  - The first upload of an m4a from a script was refused with 415 `unsupported_audio`, because the browser labels the file `application/octet-stream`; with the type `audio/mp4` it was accepted. The real recorder sends the correct type.
+  - The first requests of the session got 502 while Render was starting up; the dashboard showed the service live a few minutes later.
+  - Chrome saves only the first automatic download of a site; later downloads need the owner's permission in the browser.
+- **Not covered:** real microphone recording; a delete that fails at S3 (502 `delete_storage_failed`) and stale-version edits (409), which have backend tests.
+
 ## D90 per-doctor history (2026-12-21, branch `d90-per-doctor-history`)
 - [Design](docs/superpowers/specs/2026-12-21-per-doctor-history-design.md), [plan](docs/plans/D90-per-doctor-history.md). D90 CONFIRMED; D88 item 2 superseded.
 - Backend only: `sessions.owner_sub` (migration `0006_session_owner`, index on owner and date); `current_owner` reads the token `sub` (`local|dev` when auth is disabled; a token without `sub` is 401); `owner_sub` is keyword-only through `get_session_row`, `load_detail`, `lock_report` and the services; every session route answers 404 `session_not_found` for another doctor's session (audio playback now checks the session too). `scripts/assign_session_owner.py` gives unowned sessions to one doctor.
