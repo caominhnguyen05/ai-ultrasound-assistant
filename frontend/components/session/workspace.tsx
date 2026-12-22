@@ -46,11 +46,15 @@ function SessionWorkspace({ sessionId }: { sessionId: string }) {
       },
       (error) => {
         if (cancelled) return;
+        // Loading sends only the id from the address, so a rejected request means that id names no session.
+        const missing = error instanceof ApiError
+          && (error.code === "session_not_found" || error.code === "validation_error");
         setLoad({
           kind: "error",
-          message: error instanceof ApiError ? error.message_vi : "Không tải được phiên.",
+          message: missing ? "Không tìm thấy phiên."
+            : error instanceof ApiError ? error.message_vi : "Không tải được phiên.",
           // Retrying cannot bring back a session that is not there.
-          missing: error instanceof ApiError && error.code === "session_not_found",
+          missing,
         });
       },
     );
