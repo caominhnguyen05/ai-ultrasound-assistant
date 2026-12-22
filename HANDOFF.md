@@ -1,5 +1,13 @@
 # Agent handoff
 
+## S6-AI1 evaluation (2026-12-22, branch `s6-ai1-eval`)
+- `scripts.eval` now reads `.mp3` (full-03 was skipped silently before) and the report states model ids, prompt version, denominators and p95. Run it with `ASR_PROVIDER=groq LLM_PROVIDER=openrouter`; `backend/.env` leaves both at `mock`.
+- Result (`docs/eval/2026-12-22-s6.md`, Whisper large-v3 + `openai/gpt-5.4-mini`, `extract_v2`): precision 53/55, recall 53/56, WER 0.255, 0 guardrail rejects.
+- **Known limitations:** full-02 `lvef` comes out 18 instead of 28 with only `earlier_value_differs` ("FS 18%" heard as "EF 18%", same as the demo rehearsal); "M-mode" heard as "M1" can drop M-mode; free-text fields keep transcription errors.
+- OpenRouter calls failed transiently (429, 402) during the runs; the script has no retry and stops at the first failure.
+- Decided by the user: D71 keeps `openai/gpt-5.4-mini`; the wrong `lvef` is an accepted MVP limitation (D102).
+- Next: S6-INFRA1 real-microphone check on production.
+
 ## S6-INFRA1 docs (2026-12-22, branch `s6-infra1-docs`, stacked on `s6-qa1-e2e`)
 - README, `.env.example`, `backend/AGENTS.md`, `frontend/AGENTS.md` brought up to date. The README's Docker run command now sets `AUTH_PROVIDER=disabled` (without it the app refuses to start; from reading the code, image not run).
 - Demo rehearsal on production (2026-12-22): the committed `full-01` recordings and one `full-02` clip were played into the app in Chrome instead of the microphone; one test session, deleted afterwards.
@@ -458,7 +466,7 @@ Slice **S0 (foundation) complete and merged to `main`** (PR #1): FastAPI backend
 2. Optional S0 leftovers: measure Render wake-up after 15 min idle; check the production page in Edge.
 
 ## Open decisions
-D70 (clinical validation, unresolved for MVP), D71 (default OpenRouter model, chosen in S6-AI1). ASSUMED items listed in `docs/SPEC.md` §8 may still be changed by the user.
+D70 (clinical validation, unresolved for MVP). ASSUMED items listed in `docs/SPEC.md` §8 may still be changed by the user.
 
 ## Update template (after each task)
 - Task ID / status:
