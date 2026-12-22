@@ -1,5 +1,23 @@
 # Agent handoff
 
+## S6-UI1 visual refresh (2026-12-22, branch `s6-ui1-visual-refresh`, pull request to `main`)
+- App font is Be Vietnam Pro (D92, chosen during user review).
+- The server status badge shows only while checking or on failure (D93).
+- The header no longer shows "Dữ liệu giả lập" (D94).
+- New session form: "Hủy/Quay lại" beside "Tạo phiên", both filling the card width; each field error clears once corrected.
+- Pinned patient bar on the session page (D95).
+- Left panel: white, light grey cards, compact recorder, one scroll bar (D96).
+- Report rows: soft blue highlight only after a jump from the finalize dialog (D97).
+- Finalize dialog restyled (D98).
+- Recording cards tightened so more fit on screen.
+- Recorder is a soft blue area with a title (D99).
+- Shared primary button, new logo and tab icon, compact recordings list, restyled history page (D91). Frontend only.
+- Verification (at a53b4ba): vitest 262 passed, eslint clean, `next build` succeeded. Screens checked with a mocked API while being built.
+- Not checked: the login page on screen (it redirects when login is disabled), a real microphone, real login, and production.
+- Review: one whole-branch review of the first refresh (up to 7a3f1c0), findings fixed. The later changes made during the user's review had tests and screenshots but no independent review.
+- Fixed during user review (981e2bf, bug also on `main`): a second session could not be created because the preserved new-session form stayed disabled. 251 tests and lint pass; checked in the browser with a mocked API.
+- Next: merge the pull request, then check the live site. Open: recording-card evidence on a real exam, the paper-form report, loading/empty/error state polish.
+
 ## S5-QA1 result (production, 2026-12-22)
 Account `doctor-test-1`, session QA-S5-001 (synthetic, deleted at the end), clips full-01 01–03. Plan: `docs/plans/S5-QA1-reopen-reexport-delete.md`.
 - **Prepare:** the session was created in the UI; the three clips were uploaded from the signed-in page (Chrome cannot grant the microphone); extraction ran from "Thử lại" (report v2: LVIDd 52, LVIDs 38, FS 27, LA 41, RV 24 recorded, Ao 30 "cần xác nhận"). Finalize showed 4 non-blocking warnings and 12 blank items; with the acknowledgement ticked it created export v2 (`phieu-sieu-am-tim_QA-S5-001_20261222_v2.docx`) and the browser saved it.

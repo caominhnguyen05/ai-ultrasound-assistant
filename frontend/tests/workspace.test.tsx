@@ -5,6 +5,7 @@ const getSession = vi.fn();
 const finalizeReport = vi.fn();
 const patchReport = vi.fn();
 const startDownload = vi.fn();
+const setInclusion = vi.fn();
 vi.mock("@/lib/api/client", async () => {
   const actual = await vi.importActual<typeof import("@/lib/api/client")>("@/lib/api/client");
   return {
@@ -12,6 +13,7 @@ vi.mock("@/lib/api/client", async () => {
     getSession: (...a: unknown[]) => getSession(...a),
     finalizeReport: (...a: unknown[]) => finalizeReport(...a),
     patchReport: (...a: unknown[]) => patchReport(...a),
+    setInclusion: (...a: unknown[]) => setInclusion(...a),
   };
 });
 vi.mock("@/lib/download", () => ({ startDownload: (url: string) => startDownload(url) }));
@@ -93,7 +95,7 @@ it("plays the selected evidence once and uses the matching recording URL", async
   );
   expect(screen.getByText("LVIDd 48 mm")).toHaveFocus();
 
-  fireEvent.click(screen.getByRole("button", { name: "Nghe lượt #2" }));
+  fireEvent.click(screen.getByRole("button", { name: "Nghe lại lượt #2" }));
   expect(pause).toHaveBeenCalledTimes(1);
   expect(play).toHaveBeenCalledTimes(2);
   expect(container.querySelectorAll("audio")).toHaveLength(1);
@@ -102,6 +104,23 @@ it("plays the selected evidence once and uses the matching recording URL", async
   );
   unmount();
   expect(pause).toHaveBeenCalledTimes(2);
+});
+
+it("shows a failed exclude in a red that stays readable on the panel", async () => {
+  getSession.mockResolvedValue({ ...detail, utterances: [{ id: "u1", seq: 1, asr_status: "done", included: true, asr_text: "EF 62%." }] });
+  setInclusion.mockRejectedValue(new ApiError("version_conflict", "Phiên đã thay đổi.", 409));
+  render(<Workspace sessionId="s1" />);
+  fireEvent.click(await screen.findByRole("button", { name: "Loại khỏi báo cáo" }));
+  expect(await screen.findByText("Phiên đã thay đổi.")).toHaveClass("text-red-800");
+});
+
+it("scrolls only the recordings list in the left panel", async () => {
+  getSession.mockResolvedValue({ ...detail, utterances: [{ id: "u1", seq: 1, asr_status: "done", included: true, asr_text: "EF 62%." }] });
+  render(<Workspace sessionId="s1" />);
+  const list = await screen.findByTestId("utterance-scroll");
+  const card = list.closest("[data-slot=card]")!;
+  expect(card.className).not.toContain("overflow-y-auto");
+  expect([...card.querySelectorAll("*")].filter((el) => /overflow-y-auto/.test(el.getAttribute("class") ?? ""))).toEqual([list]);
 });
 
 it("drops old session responses when navigating during load", async () => {

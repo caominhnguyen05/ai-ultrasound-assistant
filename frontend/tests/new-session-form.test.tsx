@@ -58,3 +58,47 @@ it("shows the exam date read-only", () => {
   render(<NewSessionForm />);
   expect(screen.getByText("Ngày thực hiện")).toBeInTheDocument();
 });
+
+// Next keeps this page mounted after navigating away (cacheComponents), so it must reset itself.
+it("is blank and usable again after a session is created", async () => {
+  createSession.mockResolvedValue({ id: "abc" });
+  render(<NewSessionForm />);
+  const name = screen.getByLabelText(/Họ và tên/);
+  const confirm = screen.getByRole("checkbox", { name: /dữ liệu giả lập/ });
+  fireEvent.change(name, { target: { value: "Nguyễn Văn Thử" } });
+  fireEvent.change(screen.getByLabelText(/Mã người bệnh/), { target: { value: "BN001" } });
+  fireEvent.click(confirm);
+  fireEvent.click(screen.getByRole("button", { name: "Tạo phiên" }));
+  await waitFor(() => expect(push).toHaveBeenCalled());
+  expect(screen.getByRole("button", { name: "Tạo phiên" })).toBeEnabled();
+  expect(name).toHaveValue("");
+  expect(screen.getByLabelText(/Mã người bệnh/)).toHaveValue("");
+  expect(confirm).not.toBeChecked();
+});
+
+it("cancels back to the history with the form cleared and nothing created", () => {
+  render(<NewSessionForm />);
+  const name = screen.getByLabelText(/Họ và tên/);
+  fireEvent.click(screen.getByRole("button", { name: "Tạo phiên" }));
+  fireEvent.change(name, { target: { value: "Nguyễn Văn Thử" } });
+  fireEvent.click(screen.getByRole("button", { name: "Hủy/Quay lại" }));
+  expect(push).toHaveBeenCalledWith("/sessions");
+  expect(createSession).not.toHaveBeenCalled();
+  expect(name).toHaveValue("");
+  expect(screen.queryByText("Vui lòng nhập mã người bệnh.")).toBeNull();
+});
+
+it("removes each error as soon as its field is corrected, leaving the others", () => {
+  render(<NewSessionForm />);
+  fireEvent.click(screen.getByRole("button", { name: "Tạo phiên" }));
+  fireEvent.click(screen.getByRole("checkbox", { name: /dữ liệu giả lập/ }));
+  expect(screen.queryByText("Cần xác nhận chỉ sử dụng dữ liệu giả lập.")).toBeNull();
+  expect(screen.getByText("Vui lòng nhập họ và tên.")).toBeInTheDocument();
+  const name = screen.getByLabelText(/Họ và tên/);
+  fireEvent.change(name, { target: { value: "  " } });
+  expect(screen.getByText("Vui lòng nhập họ và tên.")).toBeInTheDocument();
+  fireEvent.change(name, { target: { value: "Test" } });
+  expect(screen.queryByText("Vui lòng nhập họ và tên.")).toBeNull();
+  expect(name).not.toHaveAttribute("aria-invalid");
+  expect(screen.getByText("Vui lòng nhập mã người bệnh.")).toBeInTheDocument();
+});

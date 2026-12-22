@@ -14,9 +14,9 @@ it("links the exact title to the home page", () => {
   expect(screen.getByRole("link", { name: "Trợ lý báo cáo siêu âm tim" })).toHaveAttribute("href", "/sessions");
 });
 
-it("marks the app as synthetic-data only", () => {
+it("shows no synthetic-data label in the header", () => {
   render(<AppHeader />);
-  expect(screen.getByText("Dữ liệu giả lập")).toBeInTheDocument();
+  expect(screen.queryByText("Dữ liệu giả lập")).toBeNull();
 });
 
 it("offers a new session from a workspace, and hides the duplicate on both session pages", () => {
@@ -30,7 +30,7 @@ it("offers a new session from a workspace, and hides the duplicate on both sessi
   next.unmount();
   pathname.mockReturnValue("/sessions");
   render(<AppHeader />);
-  expect(screen.getByRole("link", { name: "Lịch sử" })).toHaveAttribute("aria-current", "page");
+  expect(screen.queryByRole("link", { name: "Lịch sử" })).not.toBeInTheDocument();
   expect(screen.queryByRole("link", { name: "Phiên mới" })).not.toBeInTheDocument();
 });
 
@@ -60,7 +60,7 @@ it("logged out: only the brand and the sign-in link", () => {
 it("logged in: the buttons plus a sign-out link", () => {
   pathname.mockReturnValue("/sessions/abc");
   render(<AppHeader auth="in" />);
-  expect(screen.getByRole("link", { name: "Lịch sử" })).toBeInTheDocument();
+  expect(screen.queryByRole("link", { name: "Lịch sử" })).not.toBeInTheDocument();
   expect(screen.getByRole("link", { name: "Phiên mới" })).toBeInTheDocument();
   expect(screen.getByRole("link", { name: "Đăng xuất" })).toHaveAttribute("href", "/auth/logout");
   expect(screen.queryByRole("link", { name: "Đăng nhập" })).not.toBeInTheDocument();
@@ -70,6 +70,7 @@ it("without login (local development) there is no sign-in or sign-out link", () 
   render(<AppHeader auth="off" />);
   expect(screen.queryByRole("link", { name: "Đăng nhập" })).not.toBeInTheDocument();
   expect(screen.queryByRole("link", { name: "Đăng xuất" })).not.toBeInTheDocument();
+  expect(screen.queryByRole("link", { name: "Lịch sử" })).not.toBeInTheDocument();
 });
 
 it("while the session is read, shows the brand only", () => {
@@ -77,4 +78,10 @@ it("while the session is read, shows the brand only", () => {
   expect(screen.getByRole("link", { name: "Trợ lý báo cáo siêu âm tim" })).toBeInTheDocument();
   expect(screen.queryByRole("link", { name: "Đăng nhập" })).not.toBeInTheDocument();
   expect(screen.queryByRole("link", { name: "Lịch sử" })).not.toBeInTheDocument();
+});
+
+it("shows the brand logo without changing the link's name", () => {
+  render(<AppHeader />);
+  const home = screen.getByRole("link", { name: "Trợ lý báo cáo siêu âm tim" });
+  expect(home.querySelector("[data-slot=brand-logo]")).not.toBeNull();
 });

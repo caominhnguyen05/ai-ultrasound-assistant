@@ -18,10 +18,10 @@ There is no separate approval step or save button. The finalize confirmation is 
 ## 2. Screens
 
 ### 2.1 Session history `/sessions`
-- Table: ngày thực hiện, họ tên, mã người bệnh, số lượt ghi âm, trạng thái, cập nhật lúc.
+- Table: họ tên (with mã người bệnh under it), ngày thực hiện, lượt ghi âm, trạng thái, cập nhật lúc (D91).
 - Status: "Nháp" (never exported) · "Đã xuất" (latest export matches current content) · "Đã sửa sau khi xuất".
 - Search by name or patient ID; newest first; button "Phiên mới".
-- Row actions: mở, "Xoá phiên" (confirmation dialog; deletes everything per D58).
+- Row actions: the patient name opens the session, "Xoá phiên" (confirmation dialog; deletes everything per D58).
 
 ### 2.2 New session `/sessions/new`
 - Section I fields: họ và tên*, mã người bệnh*, ngày sinh, giới tính (Nam/Nữ), địa chỉ, số điện thoại, chẩn đoán/chỉ định, bác sĩ chỉ định.
@@ -32,9 +32,9 @@ There is no separate approval step or save button. The finalize confirmation is 
 Two-panel layout (desktop ≥ 1280 px; usable at 1024 px):
 - **Header:** patient name, ID, exam date, status, save indicator ("Đang lưu…" / "Đã lưu"), "Các bản đã xuất" menu, primary button "Hoàn tất & tải DOCX".
 - **Left panel — Dictation:**
-  - Round microphone button with a contextual Space hint. During recording, show a red indicator, elapsed time, the default ElevenLabs UI LiveWaveform and "Dừng ghi âm" (D65, D66). The red playhead advances across an eight-second ruler, then stays at the right edge as the ruler scrolls. Show half-second ticks and labels every two seconds (D67). Keep permission, processing and error feedback visible when applicable.
+  - Compact recorder fixed above the list: soft blue area with a "Bắt đầu ghi âm" title, round microphone button and Space hint (D99); only the list scrolls (D96). During recording, show a red indicator, elapsed time, the default ElevenLabs UI LiveWaveform and "Dừng ghi âm" (D65, D66). The red playhead advances across an eight-second ruler, then stays at the right edge as the ruler scrolls. Show half-second ticks and labels every two seconds (D67). Keep permission, processing and error feedback visible when applicable.
   - List newest recordings first. Each transcript can be expanded or collapsed independently. Keep warnings visible when collapsed.
-  - Utterance list in order: index, time, duration, audio player, transcript text (read-only, D23), status, action "Loại khỏi báo cáo" / "Đưa lại vào báo cáo". Failed items show the error and "Thử lại".
+  - Each utterance is a card (D91): "Lượt #n", duration, transcript text (read-only, D23), "Nghe lại" with its audio player, processing or error status (none when finished normally), action "Loại khỏi báo cáo" / "Đưa lại vào báo cáo". Failed items show the error and "Thử lại".
   - Utterances flagged as probably silent show "Có thể không có lời nói" and are excluded by default.
   - Banner when the report does not yet reflect all included utterances: "Báo cáo chưa cập nhật lượt nói mới nhất" with "Thử lại" (D45).
 - **Right panel — Report form:** Sections I–VI mirroring the form, including Section I (editable). Each field shows value, unit, status chip and source icon (giọng nói / nhập tay / mặc định). Clicking a dictated field highlights its evidence utterance(s) with the quoted text and plays that audio. Warnings and conflicts appear inline.

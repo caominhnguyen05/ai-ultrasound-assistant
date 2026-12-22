@@ -1,12 +1,12 @@
 "use client";
 
-import { AudioLines, ChevronDown, CircleCheck, MicOff, Play } from "lucide-react";
+import { ChevronDown, MicOff, Play } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { utteranceAudioUrl } from "@/lib/api/client";
-import { formatElapsed } from "@/lib/format";
+import { formatDuration } from "@/lib/format";
 import type { UtteranceOut } from "@/lib/api/types";
 import type { UtteranceRow } from "@/lib/session/use-dictation-flow";
 
@@ -30,7 +30,7 @@ function Status({ row, onRetryUpload }: { row: UtteranceRow; onRetryUpload: (seq
   if (row.state === "upload_failed") {
     return (
       <div className="grid gap-2">
-        <p className="text-sm text-destructive">{row.errorMessage || "Không tải lên được lượt ghi âm này."}</p>
+        <p className="text-sm text-red-800 dark:text-red-300">{row.errorMessage || "Không tải lên được lượt ghi âm này."}</p>
         <Button size="sm" variant="outline" onClick={() => onRetryUpload(row.seq)}>
           Thử lại
         </Button>
@@ -42,7 +42,7 @@ function Status({ row, onRetryUpload }: { row: UtteranceRow; onRetryUpload: (seq
     return (
       <div className="grid gap-1">
         <Badge variant="destructive">Lỗi nhận dạng</Badge>
-        <p className="text-sm text-destructive">{u.error_code === "storage_failed" ? "Không tìm thấy bản ghi âm. Vui lòng ghi lại." : "Không nhận dạng được lượt nói này."}</p>
+        <p className="text-sm text-red-800 dark:text-red-300">{u.error_code === "storage_failed" ? "Không tìm thấy bản ghi âm. Vui lòng ghi lại." : "Không nhận dạng được lượt nói này."}</p>
       </div>
     );
   }
@@ -56,11 +56,7 @@ function Status({ row, onRetryUpload }: { row: UtteranceRow; onRetryUpload: (seq
       </div>
     );
   }
-  return (
-    <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
-      <CircleCheck aria-hidden className="size-3.5 text-emerald-600" />Đã nhận dạng
-    </span>
-  );
+  return null;
 }
 
 type Actions = {
@@ -71,7 +67,6 @@ type Actions = {
 
 function RecordingRow({
   row,
-  newest,
   sessionId,
   playback,
   onPlay,
@@ -80,7 +75,6 @@ function RecordingRow({
 }: {
   actions?: Actions;
   row: UtteranceRow;
-  newest: boolean;
   sessionId: string;
   playback: ActivePlayback | null;
   onPlay: (selection: PlaybackSelection) => void;
@@ -102,27 +96,28 @@ function RecordingRow({
     const row = rowRef.current;
     const target = row?.querySelector<HTMLElement>("mark") ?? row;
     target?.focus({ preventScroll: true });
-    target?.scrollIntoView?.({ block: "nearest" });
+    // The whole card first, so its player shows; then the quote, in case the card is taller than the list.
+    row?.scrollIntoView?.({ block: "nearest" });
+    if (target !== row) target?.scrollIntoView?.({ block: "nearest" });
   }, [playback]);
 
   const title = (
     <>
-      <AudioLines aria-hidden className="size-4.5" />
-      <span className="font-semibold tabular-nums">#{row.seq}</span>
-      {newest && <Badge variant="secondary">Mới nhất</Badge>}
-      <span id={`${id}-duration`} className="ml-auto text-xs font-normal text-muted-foreground tabular-nums">
-        {u?.duration_ms != null && formatElapsed(u.duration_ms)}
+      <span className="font-semibold tabular-nums">Lượt #{row.seq}</span>
+      <span id={`${id}-duration`} className="ml-auto text-[13px] font-normal text-panel-muted tabular-nums">
+        {u?.duration_ms != null && formatDuration(u.duration_ms)}
       </span>
     </>
   );
 
   return (
-    <li ref={rowRef} tabIndex={-1}
-      className={`min-w-0 border-b py-2 last:border-0 last:pb-0 ${playback ? "rounded-md bg-muted/60" : ""}`}>
+    <li ref={rowRef} tabIndex={-1} data-active={playback ? "true" : undefined}
+      className={`min-w-0 scroll-my-1 rounded-lg px-3.5 py-2 ${
+        playback ? "bg-white ring-[1.5px] ring-action" : "bg-panel-card"}`}>
       {transcript ? (
         <Button
           variant="ghost"
-          className="h-11 w-full cursor-pointer gap-2 px-2 aria-expanded:bg-transparent aria-expanded:hover:bg-muted"
+          className="h-7 w-full cursor-pointer gap-2.5 px-0 hover:bg-transparent aria-expanded:bg-transparent"
           aria-expanded={open}
           aria-controls={id}
           aria-describedby={u?.duration_ms != null ? `${id}-duration` : undefined}
@@ -132,19 +127,19 @@ function RecordingRow({
           {title}
           <ChevronDown
             aria-hidden
-            className="size-4.5 text-muted-foreground group-aria-expanded/button:rotate-180 motion-safe:transition-transform"
+            className="size-4.5 text-panel-muted group-aria-expanded/button:rotate-180 motion-safe:transition-transform"
           />
         </Button>
       ) : (
-        <div className="flex h-11 items-center gap-2 px-2">{title}</div>
+        <div className="flex h-7 items-center gap-2.5">{title}</div>
       )}
-      <div className="grid gap-2 px-2 pb-2">
+      <div className="grid gap-1">
         {transcript && (
-          <p id={id} hidden={!open} className="text-sm leading-relaxed whitespace-pre-wrap wrap-anywhere">
+          <p id={id} hidden={!open} className="text-[14.5px] leading-normal whitespace-pre-wrap wrap-anywhere">
             {match ? (
               <>
                 {transcript.slice(0, match.index)}
-                <mark tabIndex={-1} className="rounded-sm bg-amber-200 text-amber-950 dark:bg-amber-800 dark:text-amber-50">
+                <mark tabIndex={-1} className="rounded-sm bg-amber-200 px-0.5 text-amber-950 dark:bg-amber-800 dark:text-amber-50">
                   {match[0]}
                 </mark>
                 {transcript.slice(match.index + match[0].length)}
@@ -161,32 +156,43 @@ function RecordingRow({
         {playback && (src ? (
           <RecordingPlayer key={playback.request} src={src} seq={row.seq} />
         ) : (
-          <p role="status" className="text-sm text-destructive">Không phát được bản ghi âm.</p>
+          <p role="status" className="text-sm text-red-800 dark:text-red-300">Không phát được bản ghi âm.</p>
         ))}
-        <div className="flex flex-wrap items-center gap-1">
-        {!playback && canPlay && (
-          <Button variant="ghost" size="sm" className="min-h-10 justify-self-start"
-            onClick={() => onPlay({ utteranceId: u.id })}>
-            <Play aria-hidden /> Nghe lượt #{row.seq}
-          </Button>
-        )}
-        {actions && u && u.asr_status !== "pending" && (
-          <>
-            {!u.included && !u.no_speech_flag && <Badge variant="outline">Đã loại khỏi báo cáo</Badge>}
-            {u.asr_status === "failed" && canPlay && (
-              <Button size="sm" variant="outline" disabled={Boolean(actions.busy)}
-                onClick={() => actions.retry(u)}>Thử lại</Button>
-            )}
-            {(u.included || transcript) && (
-              <Button size="sm" variant="ghost" className="min-h-9 text-muted-foreground"
-                disabled={Boolean(actions.busy)} onClick={() => actions.toggle(u)}>
-                {u.included ? "Loại khỏi báo cáo" : "Đưa lại vào báo cáo"}
+        {/* A collapsed card is title only; failures and excluded recordings keep their actions. */}
+        {(open || !transcript || !u?.included) && (
+          <div className="flex flex-wrap items-center gap-x-[18px] gap-y-1">
+            {!playback && canPlay && (
+              <Button variant="ghost" size="sm"
+                className="h-7 gap-1.5 px-0 text-[13px] font-semibold text-action hover:bg-transparent hover:text-action-hover"
+                aria-label={`Nghe lại lượt #${row.seq}`}
+                onClick={() => onPlay({ utteranceId: u.id })}>
+                <Play aria-hidden className="fill-current" /> Nghe lại
               </Button>
             )}
-            {actions.busy === u.id && <span role="status" className="text-xs">Đang xử lý…</span>}
-          </>
+            {actions && u && u.asr_status !== "pending" && (
+              <>
+                {!u.included && !u.no_speech_flag && <Badge variant="outline">Đã loại khỏi báo cáo</Badge>}
+                {u.asr_status === "failed" && canPlay && (
+                  <Button size="sm" variant="outline" disabled={Boolean(actions.busy)}
+                    onClick={() => actions.retry(u)}>Thử lại</Button>
+                )}
+                {(u.included || transcript) && (
+                  <Button size="sm" variant="ghost"
+                    className="h-7 px-0 text-[13px] text-panel-muted hover:bg-transparent"
+                    disabled={Boolean(actions.busy)}
+                    onClick={() => {
+                      // A recording put back into the report opens, so its text and controls stay in view.
+                      if (!u.included) setDisclosure({ open: true, request: playback?.request });
+                      actions.toggle(u);
+                    }}>
+                    {u.included ? "Loại khỏi báo cáo" : "Đưa lại vào báo cáo"}
+                  </Button>
+                )}
+                {actions.busy === u.id && <span role="status" className="text-xs">Đang xử lý…</span>}
+              </>
+            )}
+          </div>
         )}
-        </div>
       </div>
     </li>
   );
@@ -209,7 +215,6 @@ export function UtteranceList({
 }) {
   const boxRef = useRef<HTMLDivElement>(null);
   const count = rows.length;
-  const newest = Math.max(0, ...rows.map((r) => r.seq));
 
   // Let scroll anchoring hold the current evidence in place when newer rows are prepended.
   useEffect(() => {
@@ -218,16 +223,17 @@ export function UtteranceList({
   }, [count, playback]);
 
   return (
-    <section className="border-t pt-4">
-      <h2 className="flex items-center gap-2 font-semibold">
+    <section className="flex min-h-0 flex-1 flex-col">
+      <h2 className="mb-3 flex items-center gap-2 text-[15px] font-semibold">
         Lịch sử ghi âm
-        <Badge variant="outline" className="tabular-nums">{count}</Badge>
+        <Badge variant="outline" className="bg-white tabular-nums">{count}</Badge>
       </h2>
       {count === 0 ? (
-        <p className="py-5 text-center text-sm text-muted-foreground">Chưa có lượt ghi âm.</p>
+        <p className="py-5 text-center text-sm text-panel-muted">Chưa có lượt ghi âm.</p>
       ) : (
-        <div ref={boxRef} data-testid="utterance-scroll" className="max-h-[28rem] overflow-y-auto">
-          <ol>
+        <div ref={boxRef} data-testid="utterance-scroll" 
+          className="-mx-1 min-h-0 flex-1 overflow-y-auto px-1 py-0.5 [scrollbar-color:var(--panel-scrollbar)_transparent] [scrollbar-width:thin] max-lg:max-h-[28rem]">
+          <ol className="flex flex-col gap-1.5">
             {[...rows]
               .sort((a, b) => b.seq - a.seq)
               .map((row) => (
@@ -235,7 +241,6 @@ export function UtteranceList({
                   key={row.seq}
                   actions={actions}
                   row={row}
-                  newest={row.seq === newest}
                   sessionId={sessionId}
                   playback={playback && playback.utteranceId === row.utterance?.id ? playback : null}
                   onPlay={onPlay}

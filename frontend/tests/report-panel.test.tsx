@@ -274,3 +274,10 @@ it("gives every shown field a focusable anchor for the finalize links", () => {
     expect(anchor).toHaveAttribute("tabindex", "-1");
   }
 });
+
+it("highlights a report row only when it was jumped to", () => {
+  const { container } = show({ lvef: rec({ value: 62, unit: "%" }) });
+  const row = container.querySelector("#field-lvef")!;
+  expect(row.className).not.toMatch(/focus(-visible)?:ring/);
+  expect(row.className).toContain("data-jumped:bg-");
+});

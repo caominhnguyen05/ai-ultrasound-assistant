@@ -9,6 +9,7 @@ import { ReportPanel } from "@/components/report-form/report-panel";
 import { RecorderPanel } from "@/components/recorder/recorder-panel";
 import { UtteranceList, type PlaybackSelection } from "@/components/utterances/utterance-list";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { PatientBar } from "@/components/session/patient-bar";
 import { StatusBadge } from "@/components/session/status-badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -99,9 +100,10 @@ function ReadyWorkspace({ session }: { session: SessionDetail }) {
     if (url) startDownload(url);
   }
   const status = sessionStatus(flow.report);
+  const [barHeight, setBarHeight] = useState(0);
   return (
     <PageContainer className="flex flex-col gap-4 py-6">
-      <header className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+      <PatientBar onHeight={setBarHeight}>
         <div className="flex flex-wrap items-baseline gap-x-6 gap-y-1">
           <h1 className="text-xl font-semibold">{section_i.patient_name}</h1>
           <span className="text-sm text-muted-foreground">Mã: {section_i.patient_code}</span>
@@ -115,15 +117,18 @@ function ReadyWorkspace({ session }: { session: SessionDetail }) {
           <FinalizeDialog report={flow.report} blockers={flow.blockers}
             onFinalize={flow.finalize} onDone={download} />
         </div>
-      </header>
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
-        <Card className="min-w-0 self-start gap-0 lg:sticky lg:top-[calc(var(--app-header-h)+0.75rem)]">
+      </PatientBar>
+      {/* Inside the grid "the header" is the app header plus the patient bar, so the recorder card,
+          the report tabs and section jumps all stop below both. 3.5rem is the app header. */}
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]"
+        style={barHeight ? ({ "--app-header-h": `calc(3.5rem + ${barHeight + 8}px)` } as React.CSSProperties) : undefined}>
+        <Card className="min-w-0 self-start gap-0 lg:sticky lg:top-[calc(var(--app-header-h)+0.75rem)] lg:max-h-[max(24rem,calc(100dvh-var(--app-header-h)-1.5rem))]">
           <RecorderPanel onRecorded={flow.onRecorded} stage={flow.stage} />
-          <CardContent>
+          <CardContent className="flex min-h-0 flex-1 flex-col gap-2 border-t pt-4">
             <UtteranceList rows={flow.rows} sessionId={session.id} playback={playback}
               onPlay={playEvidence} onRetryUpload={flow.retryUpload}
               actions={{ toggle: flow.changeInclusion, retry: flow.retryRecognition, busy: flow.action }} />
-            {flow.actionError && <p role="alert" className="text-sm text-destructive">{flow.actionError}</p>}
+            {flow.actionError && <p role="alert" className="text-sm text-red-800 dark:text-red-300">{flow.actionError}</p>}
           </CardContent>
         </Card>
         <Card className="min-w-0 overflow-visible pt-0">

@@ -5,6 +5,7 @@ import { useState, useSyncExternalStore } from "react";
 
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { PrimaryButton } from "@/components/common/primary-button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
@@ -52,6 +53,23 @@ export function NewSessionForm() {
   const [apiError, setApiError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
+  // A shown error goes away once its field is valid; new errors wait for the next submit.
+  function change(next: NewSessionValues) {
+    setValues(next);
+    const still = validateNewSession(next);
+    setErrors((shown) =>
+      Object.fromEntries(Object.entries(shown).filter(([key]) => key in still)),
+    );
+  }
+
+  // Cleared before leaving: Next keeps this page's state for the next visit.
+  function onCancel() {
+    setValues(emptyNewSession);
+    setErrors({});
+    setApiError(null);
+    router.push("/sessions");
+  }
+
   async function onSubmit(event: React.FormEvent) {
     event.preventDefault();
     const found = validateNewSession(values);
@@ -65,6 +83,9 @@ export function NewSessionForm() {
         ...rest,
         sex: sex === "" ? null : sex,
       });
+      // Next keeps this page's state after navigating away, so leave it ready for the next session.
+      setValues(emptyNewSession);
+      setSubmitting(false);
       router.push(`/sessions/${created.id}`);
     } catch (error) {
       setApiError(
@@ -88,7 +109,7 @@ export function NewSessionForm() {
                 id={key}
                 value={values[key]}
                 aria-invalid={errors[key] ? true : undefined}
-                onChange={(e) => setValues({ ...values, [key]: e.target.value })}
+                onChange={(e) => change({ ...values, [key]: e.target.value })}
               />
               {errors[key] && <p className="text-sm text-destructive">{errors[key]}</p>}
             </div>
@@ -97,7 +118,7 @@ export function NewSessionForm() {
             <Label htmlFor="sex">Giới tính</Label>
             <Select
               value={values.sex === "" ? null : values.sex}
-              onValueChange={(v) => setValues({ ...values, sex: (v ?? "") as NewSessionValues["sex"] })}
+              onValueChange={(v) => change({ ...values, sex: (v ?? "") as NewSessionValues["sex"] })}
             >
               <SelectTrigger id="sex" className="w-full">
                 <SelectValue placeholder="Chọn giới tính" />
@@ -120,7 +141,7 @@ export function NewSessionForm() {
                 id="synthetic_confirmed"
                 checked={values.synthetic_confirmed}
                 onCheckedChange={(checked) =>
-                  setValues({ ...values, synthetic_confirmed: checked === true })
+                  change({ ...values, synthetic_confirmed: checked === true })
                 }
               />
               <Label htmlFor="synthetic_confirmed">
@@ -136,10 +157,14 @@ export function NewSessionForm() {
               <AlertDescription>{apiError}</AlertDescription>
             </Alert>
           )}
-          <div className="md:col-span-2">
-            <Button type="submit" disabled={submitting}>
-              Tạo phiên
+          <div className="grid grid-cols-2 gap-3 md:col-span-2">
+            <Button type="button" variant="outline" className="h-10 rounded-[6px] text-sm font-semibold"
+              disabled={submitting} onClick={onCancel}>
+              Hủy/Quay lại
             </Button>
+            <PrimaryButton type="submit" disabled={submitting}>
+              Tạo phiên
+            </PrimaryButton>
           </div>
         </form>
       </CardContent>

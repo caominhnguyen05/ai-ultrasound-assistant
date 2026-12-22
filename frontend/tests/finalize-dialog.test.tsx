@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, within, waitFor } from "@testing-library/react";
 import { expect, it, vi } from "vitest";
 
 import { FinalizeDialog } from "@/components/finalize/finalize-dialog";
@@ -78,6 +78,30 @@ it("a conflict link closes the dialog and focuses the field", async () => {
   fireEvent.click(screen.getByRole("button", { name: "Phân suất tống máu thất trái" }));
   await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
   await waitFor(() => expect(document.activeElement?.id).toBe("field-lvef"));
+});
+
+it("marks the field it jumped to until focus leaves, and never on a plain focus", async () => {
+  setup({ blockers: { ...NONE, conflicts: [{ key: "lvef", label: "Phân suất tống máu thất trái" }] } });
+  const row = document.getElementById("field-lvef")!;
+  fireEvent.click(screen.getByRole("button", { name: "Phân suất tống máu thất trái" }));
+  await waitFor(() => expect(row).toHaveFocus());
+  expect(row).toHaveAttribute("data-jumped");
+  // In the app the dialog can hand focus to an input inside the row, so leaving that must count too.
+  const input = row.appendChild(document.createElement("input"));
+  input.focus();
+  expect(row).toHaveAttribute("data-jumped");
+  input.blur();
+  expect(row).not.toHaveAttribute("data-jumped");
+  row.focus();
+  expect(row).not.toHaveAttribute("data-jumped");
+});
+
+it("groups blank fields by report section, with a count and a hint that they are links", () => {
+  setup({ report: complete({ lvef: { status: "unrecorded" }, la: { status: "unrecorded" }, conclusions: { status: "unrecorded" } }) });
+  const measures = screen.getByRole("group", { name: "III. Các thông số siêu âm tim 2" });
+  expect(within(measures).getAllByRole("button")).toHaveLength(2);
+  expect(screen.getByRole("group", { name: "V. Kết luận 1" })).toBeInTheDocument();
+  expect(screen.getByText("Chọn một mục để đến vị trí đó trong báo cáo.")).toBeInTheDocument();
 });
 
 it("lists warnings without blocking", () => {
