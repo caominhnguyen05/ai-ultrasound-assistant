@@ -7,6 +7,7 @@
 @theme inline {
   --color-action: var(--action);
   --color-action-hover: var(--action-hover);
+  --color-action-soft: var(--action-soft);
   --color-panel-card: var(--panel-card);
   --color-panel-muted: var(--panel-muted);
   --color-background: var(--background);
@@ -128,6 +129,7 @@
     /* Primary action blue (D91). Separate from --primary, which the report controls use. */
     --action: #1b3fae;
     --action-hover: #16348f;
+    --action-soft: #eef2fc;
     /* Recordings list (D91, D96): cards on the white panel, secondary text and scroll bar. */
     --panel-card: #f5f7f8;
     --panel-muted: #51626c;

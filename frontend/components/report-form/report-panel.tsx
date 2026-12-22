@@ -161,9 +161,10 @@ function RejectedNotice({
   );
 }
 
-// Target of the finalize dialog's field links: below the pinned report header, visibly focused.
-const ANCHOR = "scroll-mt-[var(--report-scroll-offset,calc(4rem+var(--app-header-h)))] rounded-md outline-none "
-  + "focus-visible:ring-2 focus-visible:ring-ring/50 focus:ring-2 focus:ring-ring/50";
+// Target of the finalize dialog's field links: below the pinned report header, highlighted after a
+// jump. The highlight is drawn inside the row because the table clips anything outside it.
+const ANCHOR = "scroll-mt-[var(--report-scroll-offset,calc(4rem+var(--app-header-h)))] outline-none "
+  + "data-jumped:bg-action-soft! data-jumped:shadow-[inset_3px_0_0_var(--action)]";
 
 function displayValue(key: string, field: FieldValue) {
   return formatFieldValue(field, fieldMeta(key));
@@ -274,7 +275,7 @@ export function ReportPanel({
       <dl className="divide-y">
         {entries.map(({ key, label }) => (
           <div key={key} id={`field-${key}`} tabIndex={-1}
-            className={`grid min-w-0 grid-cols-1 gap-1 py-2 first:pt-0 ${ANCHOR}`}>
+            className={`grid min-w-0 grid-cols-1 gap-1 py-2 first:pt-0 data-jumped:-mx-2 data-jumped:px-2 ${ANCHOR}`}>
             <dt className="text-sm font-medium">{label}</dt>
             <dd className="whitespace-pre-wrap wrap-anywhere">{editor(key)}</dd>
             <dd>{details(key, label, current(key))}</dd>

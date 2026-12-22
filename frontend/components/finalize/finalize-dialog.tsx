@@ -22,6 +22,17 @@ import type { Blockers } from "@/lib/session/use-dictation-flow";
 const ACK = "Tôi đã xem lại báo cáo và xác nhận các mục để trống";
 const ACTION = "Hoàn tất & tải DOCX";
 
+/** Highlights the row (report-panel ANCHOR) until focus leaves it and the inputs inside it. */
+function markJumped(row: HTMLElement) {
+  const clear = (event: FocusEvent) => {
+    if (row.contains(event.relatedTarget as Node | null)) return;
+    row.removeAttribute("data-jumped");
+    row.removeEventListener("focusout", clear);
+  };
+  row.setAttribute("data-jumped", "");
+  row.addEventListener("focusout", clear);
+}
+
 function blockerLines(blockers: Blockers): string[] {
   return [
     blockers.conflicts.length > 0 && `Còn ${blockers.conflicts.length} giá trị chờ xử lý xung đột`,
@@ -76,6 +87,7 @@ export function FinalizeDialog({
     const target = document.getElementById(`field-${key}`);
     jumpTarget.current = target;
     target?.scrollIntoView?.({ block: "center" });
+    if (target) markJumped(target);
     setOpen(false);
   }
 

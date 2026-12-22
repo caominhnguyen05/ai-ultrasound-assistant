@@ -80,6 +80,22 @@ it("a conflict link closes the dialog and focuses the field", async () => {
   await waitFor(() => expect(document.activeElement?.id).toBe("field-lvef"));
 });
 
+it("marks the field it jumped to until focus leaves, and never on a plain focus", async () => {
+  setup({ blockers: { ...NONE, conflicts: [{ key: "lvef", label: "Phân suất tống máu thất trái" }] } });
+  const row = document.getElementById("field-lvef")!;
+  fireEvent.click(screen.getByRole("button", { name: "Phân suất tống máu thất trái" }));
+  await waitFor(() => expect(row).toHaveFocus());
+  expect(row).toHaveAttribute("data-jumped");
+  // In the app the dialog can hand focus to an input inside the row, so leaving that must count too.
+  const input = row.appendChild(document.createElement("input"));
+  input.focus();
+  expect(row).toHaveAttribute("data-jumped");
+  input.blur();
+  expect(row).not.toHaveAttribute("data-jumped");
+  row.focus();
+  expect(row).not.toHaveAttribute("data-jumped");
+});
+
 it("lists warnings without blocking", () => {
   setup({ report: complete({ lvef: { status: "recorded", value: 150, warnings: ["range"] } }) });
   expect(screen.getByText("Cảnh báo (không chặn hoàn tất)")).toBeInTheDocument();
