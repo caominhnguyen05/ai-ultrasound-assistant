@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { Suspense } from "react";
 
-import { buttonVariants } from "@/components/ui/button";
 import { primaryButtonClass } from "@/components/common/primary-button";
 
+import { AccountMenu } from "./account-menu";
 import { NewSessionLink } from "./new-session-link";
 import { BrandLogo } from "@/components/layout/brand-logo";
 import { PageContainer } from "./page-container";
@@ -14,9 +14,15 @@ const TITLE = "Trợ lý báo cáo siêu âm tim";
  *  (height `--app-header-h`); the report tab bar and recorder panel sit below it. */
 export type HeaderAuth = "in" | "out" | "off" | "pending";
 
-/** `auth`: "out" shows only the sign-in link; "in" adds a sign-out link; "off" (local development
- *  without login) shows the buttons only; "pending" shows the brand while the session is read. */
-export function AppHeader({ auth = "off" }: { auth?: HeaderAuth }) {
+export type HeaderUser = {
+  name?: string;
+  nickname?: string;
+  email?: string;
+};
+
+/** `auth`: "out" shows only the sign-in link; "in" adds the profile menu; "off" (local development
+ *  without login) shows the new-session button; "pending" shows the brand while the session is read. */
+export function AppHeader({ auth = "off", user }: { auth?: HeaderAuth; user?: HeaderUser }) {
   return (
     <header className="sticky top-0 z-30 h-14 border-b bg-background">
       <PageContainer className="flex h-full items-center justify-between gap-4">
@@ -36,9 +42,7 @@ export function AppHeader({ auth = "off" }: { auth?: HeaderAuth }) {
           {auth === "out" && (
             <a href="/auth/login?returnTo=/sessions" className={primaryButtonClass()}>Đăng nhập</a>
           )}
-          {auth === "in" && (
-            <a href="/auth/logout" className={buttonVariants({ size: "sm", variant: "outline" })}>Đăng xuất</a>
-          )}
+          {auth === "in" && <AccountMenu user={user} />}
         </div>
       </PageContainer>
     </header>

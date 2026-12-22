@@ -1,5 +1,11 @@
 # Agent handoff
 
+## S6-UI1 loading states (2026-12-22, branch `s6-ui1-states`)
+- The exam screen skeleton (`components/session/workspace-skeleton.tsx`) has the loaded screen's frame: patient bar, recorder column, report column. The route fallback and the data loading use the same one. The history skeleton is the table with its real headings.
+- No paper-form report (D100).
+- Verification: vitest 265 passed, eslint clean, `next build` succeeded. Checked on screen locally with a backend that never answers, at full width and in a 1024 px iframe (exam screen).
+- Next: empty/error states, keyboard access, manual review checklist.
+
 ## S6-UI1 visual refresh (2026-12-22, branch `s6-ui1-visual-refresh`, pull request to `main`)
 - App font is Be Vietnam Pro (D92, chosen during user review).
 - The server status badge shows only while checking or on failure (D93).

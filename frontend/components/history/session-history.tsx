@@ -23,6 +23,45 @@ type Query = { q: string; page: number };
 type Result = { query: Query; data: SessionPage };
 type Failure = { query: Query; message: string };
 
+function HistoryTableHead() {
+  return (
+    <TableHeader>
+      <TableRow className="hover:bg-transparent">
+        {["Họ và tên", "Ngày thực hiện", "Lượt ghi âm", "Trạng thái", "Cập nhật lúc"].map((label) => (
+          <TableHead key={label} className="h-11 text-[13.5px] text-panel-muted">{label}</TableHead>
+        ))}
+        <TableHead><span className="sr-only">Thao tác</span></TableHead>
+      </TableRow>
+    </TableHeader>
+  );
+}
+
+/** The loaded table's headings over rows of the same height. */
+function HistorySkeleton() {
+  return (
+    <div role="status" aria-label="Đang tải lịch sử phiên">
+      <Table className="min-w-max">
+        <HistoryTableHead />
+        <TableBody>
+          {[0, 1, 2, 3].map((row) => (
+            <TableRow key={row} className="h-[66px] hover:bg-transparent">
+              <TableCell>
+                <Skeleton className="h-5 w-48" />
+                <Skeleton className="mt-1.5 h-3.5 w-24" />
+              </TableCell>
+              <TableCell><Skeleton className="h-4 w-20" /></TableCell>
+              <TableCell><Skeleton className="h-4 w-6" /></TableCell>
+              <TableCell><Skeleton className="h-6 w-20 rounded-full" /></TableCell>
+              <TableCell><Skeleton className="h-4 w-32" /></TableCell>
+              <TableCell />
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+    </div>
+  );
+}
+
 export function SessionHistory({ heading }: { heading?: ReactNode }) {
   const [input, setInput] = useState("");
   const [query, setQuery] = useState<Query>({ q: "", page: 1 });
@@ -86,23 +125,14 @@ export function SessionHistory({ heading }: { heading?: ReactNode }) {
             <Button variant="outline" size="sm" onClick={reload}>Thử lại</Button>
           </div>
         ) : !data ? (
-          <div role="status" aria-label="Đang tải lịch sử phiên" className="grid gap-2">
-            <Skeleton className="h-12 w-full" /><Skeleton className="h-12 w-full" />
-          </div>
+          <HistorySkeleton />
         ) : data.items.length === 0 ? (
           <p role="status" className="py-4 text-sm text-muted-foreground">
             {query.q ? "Không tìm thấy phiên phù hợp." : "Chưa có phiên nào. Bấm “Phiên mới” để bắt đầu."}
           </p>
         ) : (
           <Table aria-label="Lịch sử phiên" className="min-w-max">
-            <TableHeader>
-              <TableRow className="hover:bg-transparent">
-                {["Họ và tên", "Ngày thực hiện", "Lượt ghi âm", "Trạng thái", "Cập nhật lúc"].map((label) => (
-                  <TableHead key={label} className="h-11 text-[13.5px] text-panel-muted">{label}</TableHead>
-                ))}
-                <TableHead><span className="sr-only">Thao tác</span></TableHead>
-              </TableRow>
-            </TableHeader>
+            <HistoryTableHead />
             <TableBody>
               {data.items.map((session) => (
                 <TableRow key={session.id} className="h-[66px] tabular-nums">
