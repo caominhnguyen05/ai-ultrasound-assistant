@@ -152,6 +152,7 @@ Rules for agents: never change PENDING/ASSUMED to CONFIRMED without explicit use
 | D97 | CONFIRMED | A field opened from the finalize dialog gets a light blue background with a blue line on its left until focus leaves it; clicking a report row shows nothing (user, 2026-12-22). Report layout is unchanged. |
 | D98 | CONFIRMED | Finalize dialog restyled for readability (user asked, 2026-12-22): wider, divided header, blank fields grouped by report section in one bordered list with a count per section and field chips, and the acknowledgement in its own band. Added hint "Chọn một mục để đến vị trí đó trong báo cáo." Behaviour is unchanged. |
 | D99 | CONFIRMED | The recorder is a soft blue area with a "Bắt đầu ghi âm" title, a 64 px ringed microphone and the hint "hoặc nhấn Space", so it reads as the first action (user chose option A, 2026-12-22; adjusts D96). |
+| D100 | CONFIRMED | No paper-form style report view in the MVP (user, 2026-12-22). The report UI stays as it is; this closes the question left open in the S6-UI1 plan. |
 
 ## Still open
 | ID | Status | Question |

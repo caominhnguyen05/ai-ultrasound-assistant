@@ -11,9 +11,9 @@ import { UtteranceList, type PlaybackSelection } from "@/components/utterances/u
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { PatientBar } from "@/components/session/patient-bar";
 import { StatusBadge } from "@/components/session/status-badge";
+import { WORKSPACE_GRID, WorkspaceSkeleton } from "@/components/session/workspace-skeleton";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Skeleton } from "@/components/ui/skeleton";
 import { ApiError, exportDownloadUrl, getSession } from "@/lib/api/client";
 import type { ExportOut, SessionDetail } from "@/lib/api/types";
 import { startDownload } from "@/lib/download";
@@ -62,12 +62,7 @@ function SessionWorkspace({ sessionId }: { sessionId: string }) {
   }
 
   if (load.kind === "loading") {
-    return (
-      <PageContainer className="py-6">
-        <Skeleton className="h-10 w-72" />
-        <Skeleton className="mt-6 h-64 w-full" />
-      </PageContainer>
-    );
+    return <WorkspaceSkeleton />;
   }
   if (load.kind === "error") {
     return (
@@ -120,7 +115,7 @@ function ReadyWorkspace({ session }: { session: SessionDetail }) {
       </PatientBar>
       {/* Inside the grid "the header" is the app header plus the patient bar, so the recorder card,
           the report tabs and section jumps all stop below both. 3.5rem is the app header. */}
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]"
+      <div className={WORKSPACE_GRID}
         style={barHeight ? ({ "--app-header-h": `calc(3.5rem + ${barHeight + 8}px)` } as React.CSSProperties) : undefined}>
         <Card className="min-w-0 self-start gap-0 lg:sticky lg:top-[calc(var(--app-header-h)+0.75rem)] lg:max-h-[max(24rem,calc(100dvh-var(--app-header-h)-1.5rem))]">
           <RecorderPanel onRecorded={flow.onRecorded} stage={flow.stage} />
