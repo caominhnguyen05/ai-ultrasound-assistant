@@ -122,9 +122,9 @@ function ReadyWorkspace({ session }: { session: SessionDetail }) {
           the report tabs and section jumps all stop below both. 3.5rem is the app header. */}
       <div className="grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]"
         style={barHeight ? ({ "--app-header-h": `calc(3.5rem + ${barHeight + 8}px)` } as React.CSSProperties) : undefined}>
-        <Card className="min-w-0 self-start gap-0 lg:sticky lg:top-[calc(var(--app-header-h)+0.75rem)] lg:max-h-[calc(100dvh-var(--app-header-h)-1.5rem)] lg:overflow-y-auto">
+        <Card className="min-w-0 self-start gap-0 lg:sticky lg:top-[calc(var(--app-header-h)+0.75rem)] lg:max-h-[max(24rem,calc(100dvh-var(--app-header-h)-1.5rem))]">
           <RecorderPanel onRecorded={flow.onRecorded} stage={flow.stage} />
-          <CardContent className="-mb-(--card-spacing) bg-panel py-4">
+          <CardContent className="flex min-h-0 flex-1 flex-col gap-2 border-t pt-4">
             <UtteranceList rows={flow.rows} sessionId={session.id} playback={playback}
               onPlay={playEvidence} onRetryUpload={flow.retryUpload}
               actions={{ toggle: flow.changeInclusion, retry: flow.retryRecognition, busy: flow.action }} />

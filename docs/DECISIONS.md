@@ -148,6 +148,7 @@ Rules for agents: never change PENDING/ASSUMED to CONFIRMED without explicit use
 | D93 | CONFIRMED | The server status badge on the history page is hidden when server and database work; the waiting and failure messages stay (user, 2026-12-22). |
 | D94 | CONFIRMED | The header no longer shows the "Dữ liệu giả lập" label (user, 2026-12-22; changes D85). The synthetic-data confirmation when creating a session stays (`docs/SAFETY.md`). |
 | D95 | CONFIRMED | The session patient bar (name, code, date, status, exports, "Hoàn tất & tải DOCX") stays pinned under the app header. At the top of the page it looks as before; once scrolled it becomes a rounded box with a very light grey background (user, 2026-12-22). |
+| D96 | CONFIRMED | Left panel of the session page (user chose option B, 2026-12-22; replaces the grey-blue panel and large microphone of D91). White panel with very light grey recording cards; the playing recording has a blue outline. The microphone is 56 px with its hint beside it; the title, timer and waveform show only while recording. The recorder stays in place and only the recordings list scrolls. |
 
 ## Still open
 | ID | Status | Question |

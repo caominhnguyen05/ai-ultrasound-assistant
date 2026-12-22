@@ -224,3 +224,16 @@ it("shows recording errors in a red that stays readable on grey", () => {
   expect(screen.getByText("Tải lên thất bại.")).toHaveClass("text-red-800");
   expect(screen.getByText("Không nhận dạng được lượt nói này.")).toHaveClass("text-red-800");
 });
+
+it("brings the whole recording into view, then its quote, when evidence is selected", () => {
+  const scrolled: string[] = [];
+  const original = Element.prototype.scrollIntoView;
+  Element.prototype.scrollIntoView = function () { scrolled.push(this.tagName); };
+  try {
+    render(<UtteranceList {...props} rows={[row(1, u({}))]}
+      playback={{ utteranceId: "u1", quote: "LVIDd 48 mm", request: 1 }} onRetryUpload={vi.fn()} />);
+  } finally {
+    Element.prototype.scrollIntoView = original;
+  }
+  expect(scrolled).toEqual(["LI", "MARK"]);
+});

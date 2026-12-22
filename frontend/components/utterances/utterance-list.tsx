@@ -96,7 +96,9 @@ function RecordingRow({
     const row = rowRef.current;
     const target = row?.querySelector<HTMLElement>("mark") ?? row;
     target?.focus({ preventScroll: true });
-    target?.scrollIntoView?.({ block: "nearest" });
+    // The whole card first, so its player shows; then the quote, in case the card is taller than the list.
+    row?.scrollIntoView?.({ block: "nearest" });
+    if (target !== row) target?.scrollIntoView?.({ block: "nearest" });
   }, [playback]);
 
   const title = (
@@ -110,8 +112,8 @@ function RecordingRow({
 
   return (
     <li ref={rowRef} tabIndex={-1} data-active={playback ? "true" : undefined}
-      className={`min-w-0 rounded-lg px-[18px] py-3.5 ${
-        playback ? "bg-white shadow-[0_8px_24px_-12px_#22384566]" : "bg-panel-card"}`}>
+      className={`min-w-0 scroll-my-1 rounded-lg px-[18px] py-3.5 ${
+        playback ? "bg-white ring-[1.5px] ring-action" : "bg-panel-card"}`}>
       {transcript ? (
         <Button
           variant="ghost"
@@ -221,7 +223,7 @@ export function UtteranceList({
   }, [count, playback]);
 
   return (
-    <section>
+    <section className="flex min-h-0 flex-1 flex-col">
       <h2 className="mb-3 flex items-center gap-2 text-[15px] font-semibold">
         Lịch sử ghi âm
         <Badge variant="outline" className="bg-white tabular-nums">{count}</Badge>
@@ -229,7 +231,8 @@ export function UtteranceList({
       {count === 0 ? (
         <p className="py-5 text-center text-sm text-panel-muted">Chưa có lượt ghi âm.</p>
       ) : (
-        <div ref={boxRef} data-testid="utterance-scroll" className="-mx-1 max-h-[28rem] overflow-y-auto px-1 pb-2">
+        <div ref={boxRef} data-testid="utterance-scroll" 
+          className="-mx-1 min-h-0 flex-1 overflow-y-auto px-1 py-0.5 [scrollbar-color:var(--panel-scrollbar)_transparent] [scrollbar-width:thin] max-lg:max-h-[28rem]">
           <ol className="flex flex-col gap-2.5">
             {[...rows]
               .sort((a, b) => b.seq - a.seq)

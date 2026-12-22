@@ -6,6 +6,7 @@
 - The header no longer shows "Dữ liệu giả lập" (D94).
 - New session form: "Hủy/Quay lại" beside "Tạo phiên", both filling the card width; each field error clears once corrected.
 - Pinned patient bar on the session page (D95).
+- Left panel: white, light grey cards, compact recorder, one scroll bar (D96).
 - Shared primary button, new logo and tab icon, compact recordings list, restyled history page (D91). Frontend only.
 - Verification: vitest 250 passed (31 files), eslint clean, `next build` succeeded. Screenshots with mocked API at 1440 and 1024 px; the report card is pixel-identical to `main` at both widths. Keyboard focus visible on the search box, primary buttons, session name, recording header and "Nghe lại".
 - Not checked: the login page on screen (it redirects when login is disabled; its link carries the new class); real microphone and production.

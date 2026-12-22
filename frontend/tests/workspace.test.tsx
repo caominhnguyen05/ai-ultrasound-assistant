@@ -114,6 +114,15 @@ it("shows a failed exclude in a red that stays readable on the panel", async () 
   expect(await screen.findByText("Phiên đã thay đổi.")).toHaveClass("text-red-800");
 });
 
+it("scrolls only the recordings list in the left panel", async () => {
+  getSession.mockResolvedValue({ ...detail, utterances: [{ id: "u1", seq: 1, asr_status: "done", included: true, asr_text: "EF 62%." }] });
+  render(<Workspace sessionId="s1" />);
+  const list = await screen.findByTestId("utterance-scroll");
+  const card = list.closest("[data-slot=card]")!;
+  expect(card.className).not.toContain("overflow-y-auto");
+  expect([...card.querySelectorAll("*")].filter((el) => /overflow-y-auto/.test(el.getAttribute("class") ?? ""))).toEqual([list]);
+});
+
 it("drops old session responses when navigating during load", async () => {
   let release!: (session: typeof detail) => void;
   getSession.mockImplementationOnce(() => new Promise((resolve) => { release = resolve; }));
