@@ -1,0 +1,122 @@
+<!doctype html><html lang="vi" data-auth="out"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mẫu A: Khung siêu âm</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..700&family=Be+Vietnam+Pro:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="shared.css">
+<style>
+:root{--deep:#0b2154;--deep2:#12317a;--blue:#1b3fae;--echo:#dbe7fb;--soft:#a9bee6;--cal:#ffd84d;--paper:#fff;--ink:#0b1c40;--mute:#51607d;--pad:clamp(20px,5vw,80px)}
+body{font:400 17px/1.6 "Be Vietnam Pro",sans-serif;color:var(--ink);background:var(--paper)}
+h1,h2{font-family:Archivo,sans-serif;font-stretch:112%;font-weight:600;letter-spacing:-.022em;line-height:1.13}
+header{position:absolute;z-index:5;inset:0 0 auto;display:flex;align-items:center;justify-content:space-between;padding:22px var(--pad);color:#fff}
+[data-logo]{display:flex;align-items:center;gap:11px;font-weight:600}
+nav{display:flex;align-items:center;gap:30px}nav a{text-decoration:none}nav a:not(.btn):hover{text-decoration:underline;text-underline-offset:5px}
+.btn{display:inline-block;background:#fff;color:var(--deep);font-weight:600;text-decoration:none;padding:13px 24px;border-radius:8px;transition:background .15s}.btn:hover{background:var(--cal)}
+.scan{height:620vh;background:var(--deep);color:#fff}
+.stage{position:sticky;top:0;height:100vh;min-height:620px;overflow:hidden;background:radial-gradient(75% 90% at 70% 40%,var(--deep2),var(--deep) 75%)}
+.sector{position:absolute;right:-11vw;top:84px;height:min(calc(100vh - 100px),62vw);aspect-ratio:1.36;transition:opacity .5s,transform .7s cubic-bezier(.2,.7,.2,1)}
+.sector canvas,.sector svg{position:absolute;inset:0;width:100%;height:100%}
+.sector canvas{-webkit-mask:conic-gradient(from calc(180deg - var(--sw,46deg)) at 50% 0,#000 0 calc(var(--sw,46deg)*2),transparent 0)}
+@property --sw{syntax:"<angle>";inherits:true;initial-value:46deg}
+.sector{animation:open 1.5s cubic-bezier(.3,.7,.2,1) both}@keyframes open{from{--sw:0deg}to{--sw:46deg}}
+.stage[data-s="2"] .sector,.stage[data-s="3"] .sector{opacity:.28;transform:translateX(-6%)}
+.stage[data-s="4"] .sector{opacity:.1}
+.note{position:absolute;right:var(--pad);bottom:20px;font-size:13px;color:var(--soft)}
+.cal{fill:none;stroke:var(--cal);stroke-width:2;stroke-dasharray:2 6;stroke-linecap:round}.cap{stroke:var(--cal);stroke-width:2.4}
+.m{opacity:0;transition:opacity .35s}.m.on{opacity:1}.m text{font:600 18px Archivo;fill:var(--cal);paint-order:stroke;stroke:rgba(8,24,64,.85);stroke-width:5px}
+.say{position:absolute;left:var(--pad);top:50%;width:min(40vw,600px);transform:translateY(-50%);opacity:0;visibility:hidden;transition:opacity .4s,visibility .4s}
+.say.on{opacity:1;visibility:visible}
+.say h1{font-size:clamp(40px,4.7vw,78px)}.say h2{font-size:clamp(34px,3.7vw,58px)}
+.say p{margin-top:22px;font-size:clamp(17px,1.3vw,20px);color:var(--echo);max-width:34em}
+.say .btn{margin-top:32px}.hello{font-size:clamp(46px,5.6vw,96px)!important}
+.say .step{color:var(--cal);font-weight:600;margin:0 0 12px!important}
+.quote{margin-top:30px;display:flex;gap:16px;align-items:center;font:500 clamp(19px,1.6vw,25px)/1.45 Archivo;color:#fff}
+.quote b{font-weight:500;opacity:.38;transition:opacity .25s}.quote b.on{opacity:1}
+.bars{flex:none;display:flex;gap:3px;align-items:center;height:44px}.bars i{width:3px;height:100%;border-radius:2px;background:var(--cal);transform:scaleY(.2);animation:v 1s ease-in-out infinite alternate}@keyframes v{to{transform:scaleY(.95)}}
+.card{position:absolute;right:var(--pad);top:50%;border-radius:12px;box-shadow:0 30px 90px rgba(2,10,36,.55);opacity:0;transform:translateY(-38%);transition:opacity .45s,transform .7s cubic-bezier(.2,.7,.2,1);background:#fff;overflow:hidden}
+.card.on{opacity:1;transform:translateY(-50%)}
+.card img{width:100%}.table{width:min(47vw,760px)}.ask{width:min(46vw,760px)}
+.doc{height:88vh;aspect-ratio:.773;border-radius:4px;overflow:auto;right:calc(var(--pad) + 3vw)}
+.ticks{position:absolute;left:0;top:0;bottom:0;width:3px;background:rgba(255,255,255,.12)}.ticks i{display:block;width:100%;background:var(--cal);height:calc(var(--p,0)*100%)}
+.wrap{padding:clamp(80px,10vw,150px) var(--pad)}.wrap h2{font-size:clamp(34px,4.2vw,64px);max-width:17em}
+.lead{margin-top:18px;font-size:19px;color:var(--mute);max-width:38em}
+.head{display:flex;justify-content:space-between;align-items:end;gap:30px}
+.arrows{display:flex;gap:8px;flex:none}.arrows button{width:52px;height:52px;border-radius:50%;border:1.5px solid #c5d0e4;background:#fff;display:grid;place-items:center}.arrows button:hover{background:var(--blue);border-color:var(--blue);color:#fff}
+.rail{gap:20px;padding:0 var(--pad);scroll-padding:0 var(--pad)}.rail figure{flex:none;scroll-snap-align:start}
+.rail img{height:min(60vh,560px);width:auto;max-width:86vw;object-fit:cover;border-radius:10px;background:#e8eef9}.rail .ui img{border:1px solid #d6dfef;object-position:top}
+.rail .ph img{width:min(80vw,440px)}.rail .wide img{width:min(86vw,760px)}
+figcaption{margin-top:14px;color:var(--mute)}
+.pact{background:#eef3fd}.cols{display:grid;grid-template-columns:1fr 1fr;gap:clamp(40px,7vw,120px);margin-top:60px}
+.cols>div>h3{font:600 26px Archivo;font-stretch:112%;padding-bottom:16px;border-bottom:3px solid var(--blue)}.cols>div+div>h3{border-color:#9fb0cd}
+.cols li{padding:22px 0;border-bottom:1px solid #cdd9ee}.cols li h3{font-size:19px;font-weight:600}.cols li p{color:var(--mute);margin-top:4px}
+.ask-sec{display:grid;grid-template-columns:5fr 7fr;gap:clamp(30px,6vw,100px)}
+details{border-bottom:1px solid #d6dfef}summary{padding:22px 0;font-weight:600;font-size:19px;cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:20px}summary::after{content:"+";font:400 26px/1 Archivo;color:var(--blue)}details[open] summary::after{content:"–"}details p{padding:0 40px 24px 0;color:var(--mute)}
+.end{position:relative;min-height:82vh;display:grid;align-items:end;color:#fff;background:var(--deep);overflow:hidden}.end>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.end::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(8,26,70,.94),rgba(8,26,70,.2) 75%)}
+.end>div{position:relative;z-index:1;padding:var(--pad);padding-bottom:110px}.end h2{font-size:clamp(38px,5.4vw,84px)}.end .btn{margin-top:30px}.end p{margin-top:26px;color:var(--echo);max-width:44em}
+@media(max-width:820px){nav a:not(.btn){display:none}[data-logo] span{font-size:15px;max-width:10em;line-height:1.25}.sector{height:auto;width:128vw;right:-14vw;top:70px;transform:none!important}.say{top:auto;bottom:84px;width:auto;right:var(--pad);transform:none}.note{display:none}.card{right:var(--pad);left:var(--pad);top:30%;width:auto}.doc{height:46vh;left:auto;top:33%}.cols,.ask-sec{grid-template-columns:1fr}.arrows{display:none}}
+</style></head><body data-page="a">
+<header><div data-logo></div><nav><a href="#xem">Xem ứng dụng</a><a href="#nguyen-tac">Nguyên tắc</a><a href="#hoi-dap">Hỏi đáp</a><a class="btn" href="#login" data-when="out">Đăng nhập</a><a class="btn" href="#app" data-when="in">Vào ứng dụng</a></nav></header>
+<main>
+<section class="scan" id="scan"><div class="stage" data-s="0">
+ <div class="sector"><canvas width="680" height="500" role="img" aria-label="Hình minh họa khung siêu âm tim"></canvas>
+ <svg viewBox="0 0 680 500" aria-hidden="true">
+  <g class="m" data-m="1"><path class="cal" d="M262 226V326"/><path class="cap" d="M255 226h14M262 219v14M255 326h14M262 319v14"/><text x="276" y="284">LVIDd 52 mm</text></g>
+  <g class="m" data-m="2"><path class="cal" d="M322 118V150"/><path class="cap" d="M315 118h14M322 111v14M315 150h14M322 143v14"/><text x="338" y="140">RV 24 mm</text></g>
+  <g class="m" data-m="3"><path class="cal" d="M437 186V234"/><path class="cap" d="M430 186h14M437 179v14M430 234h14M437 227v14"/><text x="452" y="216">Ao 30</text></g>
+  <g class="m" data-m="4"><path class="cal" d="M432 262V338"/><path class="cap" d="M425 262h14M432 255v14M425 338h14M432 331v14"/><text x="446" y="306">LA 41 mm</text></g>
+ </svg></div>
+ <div class="say on"><h1 data-when="out">Đọc kết quả siêu âm, phiếu tự điền.</h1><h1 class="hello" data-when="in">Xin chào, <span data-name></span></h1>
+  <p data-when="out">Bạn đọc thành tiếng trong lúc siêu âm tim. Ứng dụng ghi lại từng số, điền vào phiếu và chờ bạn kiểm tra.</p><p data-when="in">Bắt đầu một phiên mới, hoặc mở lại phiếu bạn đang làm dở.</p>
+  <a class="btn" href="#login" data-when="out">Đăng nhập</a><a class="btn" href="#app" data-when="in">Tạo phiên mới</a></div>
+ <div class="say"><p class="step">Bước 1</p><h2>Nhấn Space và đọc số vừa đo</h2><p>Tay vẫn giữ đầu dò, mắt vẫn nhìn màn hình. Mỗi lần ghi là một câu ngắn.</p>
+  <div class="quote"><span class="bars" id="bars"></span><span><b>LVIDd 52 mm.</b> <b>RV 24 mm.</b> <b>Ao 30.</b> <b>LA 41 mm.</b></span></div></div>
+ <div class="say"><p class="step">Bước 2</p><h2>Số vào đúng ô trên phiếu</h2><p>Mỗi ô có nút nghe lại, để bạn đối chiếu số trên phiếu với chính câu mình đã đọc.</p></div>
+ <div class="say"><p class="step">Bước 3</p><h2>Chỗ chưa chắc, ứng dụng hỏi lại</h2><p>Bạn đọc “Ao 30” mà không nói đơn vị. Ô đó được đánh dấu và chờ bạn xác nhận milimét.</p></div>
+ <div class="say"><p class="step">Bước 4</p><h2>Bạn xác nhận, phiếu DOCX tải về</h2><p>Mục chưa nhắc tới vẫn để trống. Phần chữ ký dành cho bác sĩ.</p></div>
+ <div class="card table"><img src="img/crop-table.webp" alt="Bảng thông số siêu âm tim đã điền"></div>
+ <div class="card ask"><img src="img/crop-ao.webp" alt="Ô Ao 30 cần xác nhận đơn vị"></div>
+ <div class="card doc"><img src="img/docx.webp" alt="Phiếu kết quả siêu âm tim dạng DOCX"></div>
+ <p class="note">Khung siêu âm là hình minh họa, không phải ảnh của người bệnh.</p><div class="ticks"><i></i></div>
+</div></section>
+<section id="xem"><div class="wrap" style="padding-bottom:44px"><div class="head"><div><h2>Từ đầu dò đến phiếu kết quả</h2><p class="lead">Kéo ngang để xem một ca đi qua ứng dụng.</p></div><div class="arrows"><button data-rail="r" value="-1" aria-label="Ảnh trước"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 3 6 10l7 7"/></svg></button><button data-rail="r" value="1" aria-label="Ảnh sau"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="m7 3 7 7-7 7"/></svg></button></div></div></div>
+ <div class="rail" id="r">
+  <figure class="ph"><img data-ph="console" data-w="1000" alt="Bác sĩ thao tác trên máy siêu âm"><figcaption>Đo trên máy như thường lệ</figcaption></figure>
+  <figure class="ui"><img src="img/recording.webp" alt="Màn hình đang ghi âm"><figcaption>Ghi âm từng câu ngắn</figcaption></figure>
+  <figure class="ph"><img data-ph="doctor" data-w="1000" alt="Bác sĩ ngồi trước máy siêu âm"><figcaption>Mắt không rời màn hình siêu âm</figcaption></figure>
+  <figure class="ui"><img src="img/values.webp" alt="Bảng thông số trong ứng dụng"><figcaption>Thông số được điền theo lời đọc</figcaption></figure>
+  <figure class="ui"><img src="img/assess.webp" alt="Phần đánh giá cấu trúc và chức năng tim"><figcaption>Đánh giá van và buồng tim</figcaption></figure>
+  <figure class="ph"><img data-ph="chambers" data-w="1000" alt="Mô hình cắt ngang các buồng tim"><figcaption>Đủ các mục của phiếu siêu âm tim</figcaption></figure>
+  <figure class="ui"><img src="img/history.webp" alt="Lịch sử phiên"><figcaption>Mở lại phiên cũ bất cứ lúc nào</figcaption></figure>
+ </div></section>
+<div style="height:120px"></div>
+<section class="wrap pact" id="nguyen-tac"><h2>Bác sĩ là người quyết định cuối cùng</h2><div class="cols"><div><h3>Ứng dụng làm</h3><ul data-copy="does"></ul></div><div><h3>Ứng dụng không làm</h3><ul data-copy="doesnt"></ul></div></div></section>
+<section class="wrap ask-sec" id="hoi-dap"><h2>Trước khi bắt đầu</h2><div data-copy="faq"></div></section>
+<section class="end"><img data-ph="hall" data-w="2000" alt=""><div><h2 data-when="out">Đọc thử ca đầu tiên</h2><h2 data-when="in">Sẵn sàng cho ca tiếp theo</h2><a class="btn" href="#login" data-when="out">Đăng nhập</a><a class="btn" href="#app" data-when="in">Tạo phiên mới</a><p>Bản thử nghiệm, chưa được thẩm định lâm sàng. Chỉ dùng dữ liệu giả lập, không nhập thông tin người bệnh thật.</p></div></section>
+</main>
+<script src="shared.js"></script>
+<script>
+document.getElementById('bars').innerHTML=Array.from({length:13},(_,i)=>`<i style="animation-delay:${-(i*.37%1)}s;animation-duration:${.5+(i*.29%.6)}s"></i>`).join('');
+/* Illustrative parasternal long-axis view, drawn in code: no patient image is used. */
+const cv=document.querySelector('canvas'),cx=cv.getContext('2d'),W=cv.width,H=cv.height,N=16,frames=[];
+let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647,NR=300,NT=120,g1=Float32Array.from({length:NR*NT},rnd),g2=Float32Array.from({length:70*50},rnd);
+const smp=(g,nr,nt,r,t)=>{const a=r*(nr-2),b=t*(nt-2),i=a|0,j=b|0,f=a-i,h=b-j,k=i*nt+j;return (g[k]*(1-h)+g[k+1]*h)*(1-f)+(g[k+nt]*(1-h)+g[k+nt+1]*h)*f};
+const el=(x,y,c,d,a,b,rot)=>{const u=x-c,v=y-d,s=Math.sin(rot),o=Math.cos(rot),p=(u*o+v*s)/a,q2=(-u*s+v*o)/b;return Math.sqrt(p*p+q2*q2)};
+const G=(d,w)=>Math.exp(-(d*d)/(w*w));
+function frame(n){const im=cx.createImageData(W,H),D=im.data,ph=n/N,sys=Math.max(0,Math.sin(Math.PI*Math.min(1,ph/.45)))**1.3,k=1-.26*sys,mv=ph>.5&&ph<.82?Math.sin((ph-.5)/.32*Math.PI):0,S=H*.985;
+ for(let py=0;py<H;py++)for(let px=0;px<W;px++){const x=(px-W/2)/S,y=py/S,r=Math.hypot(x,y),t=Math.atan2(x,y);if(r>1||r<.035||Math.abs(t)>.76)continue;
+  const sp=smp(g1,NR,NT,r,(t+.76)/1.52),lo=smp(g2,70,50,r,(t+.76)/1.52);
+  const lv=el(x,y,-.17,.565,.27*(1-.08*sys),.122*k,-.06),rv=el(x,y,-.03,.272,.23,.047*(1-.18*sys),.03),ao=el(x,y,.235,.425,.2,.058,-.16),la=el(x,y,.2,.61,.145,.088*(1+.1*sys),-.05),da=el(x,y,.2,.83,.05,.045,0);
+  const heart=el(x,y,-.02,.5,.5,.33,-.03);
+  let v=heart<1?.36:.2+.1*(1-r); v*=.55+.75*lo;
+  const cav=Math.min(lv,rv,ao,la,da); if(cav<1)v*=.07+.25*Math.max(0,(cav-.86)/.14);
+  v+=.5*G(lv-1.03,.07)*(.45+.55*Math.abs(y-.565)/.12)+.4*G(rv-1.05,.13)+.62*G(ao-1.03,.1)+.38*G(la-1.03,.06)+.4*G(da-1.05,.12);
+  const pc=.735+.05*Math.cos((x+.1)*3.2)-.02*sys; v+=.95*G(y-pc,.011)*(x<.12&&x>-.46?1:.25);
+  /* mitral leaflets */const m1=.5+(x-.0)*-.1+mv*.05*Math.sin(Math.max(0,Math.min(1,(.1-x)/.16))*Math.PI),m2=.655-mv*.02+(x-.02)*.25;if(x>-.07&&x<.1)v+=.75*G(y-(m1+(.1-x)*.42*(1-mv)),.007);if(x>-.05&&x<.08)v+=.55*G(y-(m2-(.08-x)*.55*(1-mv)),.007);
+  /* aortic cusps */if(x>.1&&x<.17)v+=.5*G(y-(.445+(sys>.3?(x<.135?-.04:.04):0)),.005);
+  v+=.35*G(r-.07,.03);v*=(.35+1.15*sp*sp+.25*sp)*(1.12-.35*r)*(1-.35*Math.max(0,(Math.abs(t)-.55)/.21));
+  const c=Math.min(1,Math.pow(Math.max(0,v),.82)*1.28),i=(py*W+px)*4;D[i]=190*c+22;D[i+1]=212*c+26;D[i+2]=250*c+44;D[i+3]=255}
+ return im}
+let ready=0,frozen=false;(function build(){if(ready<N){frames.push(frame(ready++));if(ready===1)cx.putImageData(frames[0],0,0);setTimeout(build)}})();
+let last=0;(function loop(t){if(ready===N&&t-last>62&&!calm){last=t;loop.i=frozen?0:((loop.i||0)+1)%N;cx.putImageData(frames[loop.i],0,0)}requestAnimationFrame(loop)})(0);
+const sec=document.getElementById('scan'),st=sec.firstElementChild,says=[...document.querySelectorAll('.say')],cards=[...document.querySelectorAll('.card')],ms=[...document.querySelectorAll('.m')],wd=[...document.querySelectorAll('.quote b')];
+onScroll(()=>{const p=progress(sec),s=p<.1?0:p<.42?1:p<.62?2:p<.81?3:4;st.dataset.s=s;frozen=s>0;st.style.setProperty('--p',p);says.forEach((e,i)=>e.classList.toggle('on',i===s));cards.forEach((e,i)=>e.classList.toggle('on',i===s-2));
+ ms.forEach((e,i)=>e.classList.toggle('on',s===1&&p>.15+i*.06));wd.forEach((e,i)=>e.classList.toggle('on',p>.14+i*.06))});
+</script></body></html>

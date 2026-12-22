@@ -1,0 +1,66 @@
+"use client";
+
+import Image from "next/image";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+
+import { cn } from "@/lib/utils";
+
+import { EDGE } from "./styles";
+
+export const SLIDE_MS = 3000;
+
+export const HERO_PHOTOS = [
+  "/landing/console.jpg",
+  "/landing/doctor.jpg",
+  "/landing/probe.jpg",
+  "/landing/room.jpg",
+];
+
+/** Full-screen photos behind `children`. The photo changes every 3 seconds and its thumbnail is
+ *  raised; a click picks one. It holds still while the pointer or keyboard focus is on the
+ *  thumbnails, when the visitor asks for reduced motion, and until the next photo has loaded. */
+export function HeroSlideshow({ children }: { children: ReactNode }) {
+  const [current, setCurrent] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const loaded = useRef(new Set<number>());
+
+  useEffect(() => {
+    if (paused || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const next = (current + 1) % HERO_PHOTOS.length;
+    const timer = setInterval(() => {
+      if (loaded.current.has(next)) setCurrent(next);
+    }, SLIDE_MS);
+    return () => clearInterval(timer);
+  }, [current, paused]);
+
+  return (
+    <section className="relative h-svh min-h-[640px] overflow-hidden bg-landing-ink text-white">
+      {HERO_PHOTOS.map((src, i) => (
+        <Image key={src} data-slot="hero-photo" src={src} alt="" fill sizes="max(100vw, 150vh)" preload={i === 0}
+          loading={i === 0 ? undefined : "eager"} onLoad={() => loaded.current.add(i)}
+          className={cn("object-cover transition-opacity duration-700 motion-reduce:transition-none",
+            i === current ? "opacity-100" : "opacity-0")} />
+      ))}
+      {/* Keeps white text readable on every photo. */}
+      <div aria-hidden className="absolute inset-0 bg-[linear-gradient(90deg,rgb(8_30_44/.62),rgb(8_30_44/0)_68%),linear-gradient(180deg,rgb(8_30_44/.78),rgb(8_30_44/.08)_26%,rgb(8_30_44/.12)_45%,rgb(8_30_44/.86))]" />
+      <div className={cn("absolute inset-x-0 bottom-[clamp(40px,8vh,84px)] grid items-end gap-x-12 gap-y-9 lg:grid-cols-[minmax(0,1fr)_auto]", EDGE)}>
+        {children}
+        <div role="group" aria-label="Chọn ảnh nền" className="flex gap-2.5"
+          onPointerEnter={() => setPaused(true)} onPointerLeave={() => setPaused(false)}
+          onFocus={(e) => { if (e.target.matches(":focus-visible")) setPaused(true); }}
+          onBlur={() => setPaused(false)}>
+          {HERO_PHOTOS.map((src, i) => (
+            <button key={src} type="button" aria-label={`Ảnh ${i + 1}`} aria-pressed={i === current}
+              onClick={() => setCurrent(i)}
+              className={cn(
+                "relative h-20 w-[62px] overflow-hidden rounded-[10px] outline-none transition duration-300 focus-visible:ring-3 focus-visible:ring-action-soft motion-reduce:transition-none lg:h-[138px] lg:w-[104px]",
+                i === current ? "-translate-y-3 ring-3 ring-white" : "opacity-70 hover:opacity-100",
+              )}>
+              <Image src={src} alt="" fill sizes="210px" className="object-cover" />
+            </button>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}

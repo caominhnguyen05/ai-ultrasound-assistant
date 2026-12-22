@@ -17,6 +17,13 @@ There is no separate approval step or save button. The finalize confirmation is 
 
 ## 2. Screens
 
+### 2.0 Landing page `/` (public, D103, D104)
+- The only page besides `/login` that opens without signing in. It shows no session or patient data.
+- Hero (rotating photos, title, sign-in button), the four-step walk, picture gallery, what the app does and does not do (a sample report sheet, D107), FAQ, closing section with the prototype notice.
+- The header stays on screen and becomes a dark blue floating box once the page is scrolled (D106).
+- Signed in: "Xin chào, <tên>" replaces the title and the buttons lead into the app.
+- The logo and app name in the header of every page lead here; "Lịch sử phiên" in the header leads back to 2.1 (D105).
+
 ### 2.1 Session history `/sessions`
 - Table: họ tên (with mã người bệnh under it), ngày thực hiện, lượt ghi âm, trạng thái, cập nhật lúc (D91).
 - Status: "Nháp" (never exported) · "Đã xuất" (latest export matches current content) · "Đã sửa sau khi xuất".

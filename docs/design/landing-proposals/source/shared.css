@@ -1,0 +1,16 @@
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}body{margin:0;-webkit-font-smoothing:antialiased}
+img{display:block;max-width:100%}button{font:inherit;color:inherit;cursor:pointer}a{color:inherit}
+h1,h2,h3,p,ul,ol,figure,dl,dd{margin:0;padding:0}ul,ol{list-style:none}
+h1,h2,h3{text-wrap:balance}
+[data-auth=in] [data-when=out],[data-auth=out] [data-when=in]{display:none!important}
+:focus-visible{outline:3px solid #7aa2ff;outline-offset:3px}
+.rail{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;cursor:grab}
+.rail::-webkit-scrollbar{display:none}.rail.drag{cursor:grabbing;scroll-snap-type:none}.rail.drag *{pointer-events:none}
+.rail img{-webkit-user-drag:none;user-select:none}
+/* Mockup-only switcher, not part of the design */
+.mock{position:fixed;z-index:99;left:50%;bottom:16px;transform:translateX(-50%);display:flex;gap:4px;padding:5px;border-radius:12px;background:#fff;color:#1b2430;box-shadow:0 6px 28px rgba(6,20,50,.28);font:500 13px/1 "Be Vietnam Pro",sans-serif;white-space:nowrap}
+.mock a,.mock button{border:0;background:none;padding:9px 12px;border-radius:8px;text-decoration:none}
+.mock [aria-current],.mock [aria-pressed=true]{background:#1b3fae;color:#fff}
+.mock i{width:1px;background:#d8dee6;margin:4px}
+.shot .mock{display:none}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
