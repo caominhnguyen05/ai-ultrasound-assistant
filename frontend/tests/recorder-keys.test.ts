@@ -30,3 +30,22 @@ it("picks webm/opus first, then webm, then mp4, else null", () => {
   expect(pickMimeType((t) => t === "audio/mp4")).toBe("audio/mp4");
   expect(pickMimeType(() => false)).toBeNull();
 });
+
+it("ignores Space inside dialogs, menus and option lists", () => {
+  for (const role of ["dialog", "alertdialog", "menu", "menuitem", "listbox", "option"]) {
+    const popup = document.createElement("div");
+    popup.setAttribute("role", role);
+    const text = popup.appendChild(document.createElement("p"));
+    expect(shouldToggleOnKey({ ...base, target: popup }), role).toBe(false);
+    expect(shouldToggleOnKey({ ...base, target: text }), `text inside ${role}`).toBe(false);
+  }
+});
+
+// An open Base UI select focuses a role="presentation" wrapper around its listbox.
+it("ignores Space anywhere inside a popup portal", () => {
+  const portal = document.createElement("div");
+  portal.setAttribute("data-base-ui-portal", "");
+  const popup = portal.appendChild(document.createElement("div"));
+  popup.setAttribute("role", "presentation");
+  expect(shouldToggleOnKey({ ...base, target: popup })).toBe(false);
+});
