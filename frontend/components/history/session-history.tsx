@@ -1,13 +1,13 @@
 "use client";
 
-import { Search } from "lucide-react";
+import { Plus, Search } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 
+import { primaryButtonClass } from "@/components/common/primary-button";
 import { STATUS_LABEL, StatusBadge } from "@/components/session/status-badge";
 import { Alert } from "@/components/ui/alert";
-import { Button, buttonVariants } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -23,7 +23,7 @@ type Query = { q: string; page: number };
 type Result = { query: Query; data: SessionPage };
 type Failure = { query: Query; message: string };
 
-export function SessionHistory() {
+export function SessionHistory({ heading }: { heading?: ReactNode }) {
   const [input, setInput] = useState("");
   const [query, setQuery] = useState<Query>({ q: "", page: 1 });
   const [result, setResult] = useState<Result>();
@@ -64,63 +64,69 @@ export function SessionHistory() {
   const reload = () => setQuery((current) => ({ ...current }));
 
   return (
-    <section className="grid min-w-0 gap-3" aria-label="Danh sách phiên">
-      <div className="relative max-w-sm">
-        <Search aria-hidden className="pointer-events-none absolute inset-y-0 left-2.5 my-auto size-4 text-muted-foreground" />
-        <Input aria-label="Tìm phiên" placeholder="Tìm theo họ tên hoặc mã người bệnh"
-          value={input} onChange={(event) => setInput(event.target.value)} className="pl-8" />
+    <section className="grid min-w-0 gap-4" aria-label="Danh sách phiên">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-1">{heading}</div>
+        <div className="flex w-full flex-wrap items-center gap-3 sm:ml-auto sm:w-auto">
+          <div className="relative min-w-0 flex-1 sm:w-[340px] sm:flex-none">
+            <Search aria-hidden className="pointer-events-none absolute inset-y-0 left-3 my-auto size-4 text-panel-muted" />
+            <Input aria-label="Tìm phiên" placeholder="Tìm theo họ tên hoặc mã người bệnh"
+              value={input} onChange={(event) => setInput(event.target.value)}
+              className="h-10 rounded-[6px] border-[#cfd8dd] bg-white pl-9" />
+          </div>
+          <Link href="/sessions/new" className={primaryButtonClass()}>
+            <Plus aria-hidden /> Phiên mới
+          </Link>
+        </div>
       </div>
-      <Card aria-busy={!data && !error} className="min-w-0 gap-3 py-3">
+      <div aria-busy={!data && !error} className="grid min-w-0 gap-3">
         {error ? (
-          <div className="grid justify-items-start gap-2 px-3">
+          <div className="grid justify-items-start gap-2">
             <Alert variant="destructive">{error}</Alert>
             <Button variant="outline" size="sm" onClick={reload}>Thử lại</Button>
           </div>
         ) : !data ? (
-          <div role="status" aria-label="Đang tải lịch sử phiên" className="grid gap-2 px-3">
-            <Skeleton className="h-8 w-full" /><Skeleton className="h-8 w-full" />
+          <div role="status" aria-label="Đang tải lịch sử phiên" className="grid gap-2">
+            <Skeleton className="h-12 w-full" /><Skeleton className="h-12 w-full" />
           </div>
         ) : data.items.length === 0 ? (
-          <p role="status" className="px-3 py-4 text-sm text-muted-foreground">
+          <p role="status" className="py-4 text-sm text-muted-foreground">
             {query.q ? "Không tìm thấy phiên phù hợp." : "Chưa có phiên nào. Bấm “Phiên mới” để bắt đầu."}
           </p>
         ) : (
           <Table aria-label="Lịch sử phiên" className="min-w-max">
             <TableHeader>
-              <TableRow>
-                <TableHead>Ngày thực hiện</TableHead><TableHead>Họ và tên</TableHead>
-                <TableHead>Mã người bệnh</TableHead><TableHead className="text-right">Số lượt ghi âm</TableHead>
-                <TableHead>Trạng thái</TableHead><TableHead>Cập nhật lúc</TableHead>
+              <TableRow className="hover:bg-transparent">
+                {["Họ và tên", "Ngày thực hiện", "Lượt ghi âm", "Trạng thái", "Cập nhật lúc"].map((label) => (
+                  <TableHead key={label} className="h-11 text-[13.5px] text-panel-muted">{label}</TableHead>
+                ))}
                 <TableHead><span className="sr-only">Thao tác</span></TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
-              {data.items.map((session) => {
-                const href = `/sessions/${encodeURIComponent(session.id)}`;
-                return (
-                  <TableRow key={session.id}>
-                    <TableCell>{formatDate(session.exam_date)}</TableCell>
-                    <TableCell><Link href={href} className="font-medium hover:underline">{session.patient_name}</Link></TableCell>
-                    <TableCell>{session.patient_code}</TableCell>
-                    <TableCell className="text-right tabular-nums">{session.utterance_count}</TableCell>
-                    <TableCell><StatusBadge status={STATUS_LABEL[session.status]} /></TableCell>
-                    <TableCell>{formatExportTime(session.updated_at)}</TableCell>
-                    <TableCell>
-                      <div className="flex justify-end gap-1">
-                        <Link href={href} className={buttonVariants({ variant: "ghost", size: "sm" })}>Mở</Link>
-                        <DeleteSessionDialog session={session} onDeleted={reload} disabled={input.trim() !== query.q} />
-                      </div>
-                    </TableCell>
-                  </TableRow>
-                );
-              })}
+              {data.items.map((session) => (
+                <TableRow key={session.id} className="h-[66px] tabular-nums">
+                  <TableCell>
+                    <Link href={`/sessions/${encodeURIComponent(session.id)}`}
+                      className="text-base font-semibold hover:underline">{session.patient_name}</Link>
+                    <span className="block text-[13px] text-panel-muted">{session.patient_code}</span>
+                  </TableCell>
+                  <TableCell>{formatDate(session.exam_date)}</TableCell>
+                  <TableCell>{session.utterance_count}</TableCell>
+                  <TableCell><StatusBadge status={STATUS_LABEL[session.status]} /></TableCell>
+                  <TableCell>{formatExportTime(session.updated_at)}</TableCell>
+                  <TableCell className="text-right">
+                    <DeleteSessionDialog session={session} onDeleted={reload} disabled={input.trim() !== query.q} />
+                  </TableCell>
+                </TableRow>
+              ))}
             </TableBody>
           </Table>
         )}
         {latestPage && !error && <HistoryPagination page={Math.min(query.page, pages)} pages={pages}
           total={latestPage.total} limit={latestPage.limit}
           onPage={(page) => setQuery((current) => current.page === page ? current : { ...current, page })} />}
-      </Card>
+      </div>
     </section>
   );
 }

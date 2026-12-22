@@ -50,7 +50,7 @@ export function DeleteSessionDialog({ session, onDeleted, disabled }: {
       setOpen(next);
     }}>
       <AlertDialogTrigger
-        render={<Button variant="ghost" size="icon-sm" className="text-destructive" />}
+        render={<Button variant="ghost" size="icon-sm" className="text-panel-muted" />}
         disabled={disabled}
         aria-label={`Xoá phiên ${session.patient_name}`}>
         <Trash2 aria-hidden />

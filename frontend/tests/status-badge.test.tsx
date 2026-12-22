@@ -9,3 +9,10 @@ it("maps every API status to the workspace label", () => {
   expect(screen.getByText("Đã xuất")).toHaveAttribute("data-variant", "secondary");
   expect(screen.getByText("Đã sửa sau khi xuất")).toHaveAttribute("data-variant", "outline");
 });
+
+it("marks each badge with its status for styling", () => {
+  render(<>{Object.values(STATUS_LABEL).map((status) => <StatusBadge key={status} status={status} />)}</>);
+  for (const status of Object.values(STATUS_LABEL)) {
+    expect(screen.getByText(status)).toHaveAttribute("data-status", status);
+  }
+});

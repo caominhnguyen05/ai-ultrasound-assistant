@@ -30,7 +30,6 @@ it("shows the date, opening links, code, status and update time", async () => {
   expect(screen.getByRole("status", { name: "Đang tải lịch sử phiên" })).toBeInTheDocument();
   const link = await screen.findByRole("link", { name: row.patient_name });
   expect(link).toHaveAttribute("href", "/sessions/synthetic%2Fid");
-  expect(screen.getByRole("link", { name: "Mở" })).toHaveAttribute("href", "/sessions/synthetic%2Fid");
   for (const value of ["19/12/2026", "20/12/2026 08:05", "SYN-01", "2", "Đã xuất"]) {
     expect(screen.getByText(value)).toBeInTheDocument();
   }
@@ -135,4 +134,30 @@ it("disables stale delete targets while search is debouncing and treats 404 as s
   fireEvent.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: "Xoá phiên" }));
   await screen.findByText("Không tìm thấy phiên phù hợp.");
   expect(list).toHaveBeenLastCalledWith({ q: "nguyen", page: 1 }, expect.any(AbortSignal));
+});
+
+it("lists name with code, without a separate Mở link", async () => {
+  list.mockResolvedValue(page());
+  render(<SessionHistory />);
+  const link = await screen.findByRole("link", { name: row.patient_name });
+  expect(screen.getAllByRole("columnheader").map((h) => h.textContent)).toEqual(
+    ["Họ và tên", "Ngày thực hiện", "Lượt ghi âm", "Trạng thái", "Cập nhật lúc", "Thao tác"]);
+  expect(link.closest("td")).toHaveTextContent(row.patient_code);
+  expect(screen.queryByRole("link", { name: "Mở" })).toBeNull();
+});
+
+it("keeps the search box and Phiên mới usable while loading, on error and with no results", async () => {
+  list.mockRejectedValueOnce(new ApiError("error", "Lỗi máy chủ.", 502)).mockResolvedValue(page([]));
+  render(<SessionHistory heading={<h1>Lịch sử phiên</h1>} />);
+  const usable = () => {
+    expect(search()).toBeEnabled();
+    expect(screen.getByRole("link", { name: "Phiên mới" })).toHaveAttribute("href", "/sessions/new");
+  };
+  expect(screen.getByRole("heading", { name: "Lịch sử phiên" })).toBeInTheDocument();
+  usable();
+  await screen.findByRole("alert");
+  usable();
+  fireEvent.click(screen.getByRole("button", { name: "Thử lại" }));
+  await screen.findByText("Chưa có phiên nào. Bấm “Phiên mới” để bắt đầu.");
+  usable();
 });
