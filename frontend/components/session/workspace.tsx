@@ -123,7 +123,7 @@ function ReadyWorkspace({ session }: { session: SessionDetail }) {
             <UtteranceList rows={flow.rows} sessionId={session.id} playback={playback}
               onPlay={playEvidence} onRetryUpload={flow.retryUpload}
               actions={{ toggle: flow.changeInclusion, retry: flow.retryRecognition, busy: flow.action }} />
-            {flow.actionError && <p role="alert" className="text-sm text-destructive">{flow.actionError}</p>}
+            {flow.actionError && <p role="alert" className="text-sm text-red-800 dark:text-red-300">{flow.actionError}</p>}
           </CardContent>
         </Card>
         <Card className="min-w-0 overflow-visible pt-0">

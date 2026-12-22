@@ -5,6 +5,7 @@ const getSession = vi.fn();
 const finalizeReport = vi.fn();
 const patchReport = vi.fn();
 const startDownload = vi.fn();
+const setInclusion = vi.fn();
 vi.mock("@/lib/api/client", async () => {
   const actual = await vi.importActual<typeof import("@/lib/api/client")>("@/lib/api/client");
   return {
@@ -12,6 +13,7 @@ vi.mock("@/lib/api/client", async () => {
     getSession: (...a: unknown[]) => getSession(...a),
     finalizeReport: (...a: unknown[]) => finalizeReport(...a),
     patchReport: (...a: unknown[]) => patchReport(...a),
+    setInclusion: (...a: unknown[]) => setInclusion(...a),
   };
 });
 vi.mock("@/lib/download", () => ({ startDownload: (url: string) => startDownload(url) }));
@@ -102,6 +104,14 @@ it("plays the selected evidence once and uses the matching recording URL", async
   );
   unmount();
   expect(pause).toHaveBeenCalledTimes(2);
+});
+
+it("shows a failed exclude in a red that stays readable on the panel", async () => {
+  getSession.mockResolvedValue({ ...detail, utterances: [{ id: "u1", seq: 1, asr_status: "done", included: true, asr_text: "EF 62%." }] });
+  setInclusion.mockRejectedValue(new ApiError("version_conflict", "Phiên đã thay đổi.", 409));
+  render(<Workspace sessionId="s1" />);
+  fireEvent.click(await screen.findByRole("button", { name: "Loại khỏi báo cáo" }));
+  expect(await screen.findByText("Phiên đã thay đổi.")).toHaveClass("text-red-800");
 });
 
 it("drops old session responses when navigating during load", async () => {

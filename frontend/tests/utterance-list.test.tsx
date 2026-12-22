@@ -201,3 +201,26 @@ it("shows only the title of a collapsed recording, unless it is excluded", () =>
   rerender(<UtteranceList {...props} actions={actions} rows={[row(1, u({ included: false }))]} onRetryUpload={vi.fn()} />);
   expect(screen.getByRole("button", { name: "Đưa lại vào báo cáo" })).toBeVisible();
 });
+
+it.each([false, true])("opens the card when a collapsed recording is put back (silent: %s)", (silent) => {
+  const actions = { toggle: vi.fn(), retry: vi.fn() };
+  const excluded = [row(1, u({ included: false, no_speech_flag: silent }))];
+  const { rerender } = render(<UtteranceList {...props} actions={actions} rows={excluded} onRetryUpload={vi.fn()} />);
+  const collapse = screen.queryByRole("button", { name: "Thu gọn bản chép lời lượt #1" });
+  if (collapse) fireEvent.click(collapse);
+  fireEvent.click(screen.getByRole("button", { name: "Đưa lại vào báo cáo" }));
+  rerender(<UtteranceList {...props} actions={actions} rows={[row(1, u({ no_speech_flag: silent }))]} onRetryUpload={vi.fn()} />);
+  expect(screen.getByText("LVIDd 48 mm")).toBeVisible();
+  expect(screen.getByRole("button", { name: "Nghe lại lượt #1" })).toBeVisible();
+  expect(screen.getByRole("button", { name: "Loại khỏi báo cáo" })).toBeVisible();
+});
+
+// The default destructive red is below 4.5:1 on the grey-blue panel and cards.
+it("shows recording errors in a red that stays readable on grey", () => {
+  render(<UtteranceList {...props} onRetryUpload={vi.fn()} rows={[
+    { seq: 1, state: "upload_failed", errorMessage: "Tải lên thất bại." },
+    row(2, u({ id: "u2", asr_status: "failed", asr_text: null })),
+  ]} />);
+  expect(screen.getByText("Tải lên thất bại.")).toHaveClass("text-red-800");
+  expect(screen.getByText("Không nhận dạng được lượt nói này.")).toHaveClass("text-red-800");
+});

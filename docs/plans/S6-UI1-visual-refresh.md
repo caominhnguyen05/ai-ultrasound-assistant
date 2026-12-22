@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-Status: DRAFT, waiting for user approval (2026-12-22). Branch `s6-ui1-visual-refresh` from `main` after PR #46.
+Status: Approved by the user and implemented (2026-12-22); step boxes not ticked, progress is in git history. Branch `s6-ui1-visual-refresh` from `main` after PR #46.
 
 **Goal:** Give the app its own look: one blue primary button, a compact recordings list, a new logo and a restyled history page. The report form does not change.
 

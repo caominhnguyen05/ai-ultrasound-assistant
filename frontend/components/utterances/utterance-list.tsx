@@ -30,7 +30,7 @@ function Status({ row, onRetryUpload }: { row: UtteranceRow; onRetryUpload: (seq
   if (row.state === "upload_failed") {
     return (
       <div className="grid gap-2">
-        <p className="text-sm text-destructive">{row.errorMessage || "Không tải lên được lượt ghi âm này."}</p>
+        <p className="text-sm text-red-800 dark:text-red-300">{row.errorMessage || "Không tải lên được lượt ghi âm này."}</p>
         <Button size="sm" variant="outline" onClick={() => onRetryUpload(row.seq)}>
           Thử lại
         </Button>
@@ -42,7 +42,7 @@ function Status({ row, onRetryUpload }: { row: UtteranceRow; onRetryUpload: (seq
     return (
       <div className="grid gap-1">
         <Badge variant="destructive">Lỗi nhận dạng</Badge>
-        <p className="text-sm text-destructive">{u.error_code === "storage_failed" ? "Không tìm thấy bản ghi âm. Vui lòng ghi lại." : "Không nhận dạng được lượt nói này."}</p>
+        <p className="text-sm text-red-800 dark:text-red-300">{u.error_code === "storage_failed" ? "Không tìm thấy bản ghi âm. Vui lòng ghi lại." : "Không nhận dạng được lượt nói này."}</p>
       </div>
     );
   }
@@ -154,7 +154,7 @@ function RecordingRow({
         {playback && (src ? (
           <RecordingPlayer key={playback.request} src={src} seq={row.seq} />
         ) : (
-          <p role="status" className="text-sm text-destructive">Không phát được bản ghi âm.</p>
+          <p role="status" className="text-sm text-red-800 dark:text-red-300">Không phát được bản ghi âm.</p>
         ))}
         {/* A collapsed card is title only; failures and excluded recordings keep their actions. */}
         {(open || !transcript || !u?.included) && (
@@ -177,7 +177,12 @@ function RecordingRow({
                 {(u.included || transcript) && (
                   <Button size="sm" variant="ghost"
                     className="min-h-9 px-0 text-[13px] text-panel-muted hover:bg-transparent"
-                    disabled={Boolean(actions.busy)} onClick={() => actions.toggle(u)}>
+                    disabled={Boolean(actions.busy)}
+                    onClick={() => {
+                      // A recording put back into the report opens, so its text and controls stay in view.
+                      if (!u.included) setDisclosure({ open: true, request: playback?.request });
+                      actions.toggle(u);
+                    }}>
                     {u.included ? "Loại khỏi báo cáo" : "Đưa lại vào báo cáo"}
                   </Button>
                 )}
