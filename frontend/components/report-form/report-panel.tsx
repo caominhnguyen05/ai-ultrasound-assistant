@@ -2,7 +2,7 @@ import { Loader2, Play } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import { FieldActions, FieldEditor, PatientEditor } from "./field-editor";
-import { FieldConflict } from "./field-conflict";
+import { FieldConflict, LISTEN_BUTTON } from "./field-conflict";
 import type { ReportEdits } from "@/lib/session/use-report-edits";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
@@ -62,7 +62,7 @@ function FieldDetails({
             key={`${e.utterance_id}-${index}`}
             variant="ghost"
             size="sm"
-            className="min-h-10 px-1.5 sm:px-2.5"
+            className={`min-h-10 px-1.5 sm:px-2.5 ${LISTEN_BUTTON}`}
             aria-label={`Nghe lượt #${seq}, ${label}, “${e.quote}”`}
             onClick={() => onPlay({ utteranceId: e.utterance_id, quote: e.quote })}
           >
@@ -120,7 +120,7 @@ function RejectedNotice({
                       <Button
                         variant="ghost"
                         size="sm"
-                        className="min-h-10 px-1.5 sm:px-2.5"
+                        className={`min-h-10 px-1.5 sm:px-2.5 ${LISTEN_BUTTON}`}
                         aria-label={`Nghe lượt #${seq}, ${fieldLabel(r.field)}, “${r.quote}”`}
                         onClick={() => onPlay({ utteranceId: r.utterance_id, quote: r.quote })}
                       >
