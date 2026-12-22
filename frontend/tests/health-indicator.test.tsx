@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import { expect, it, vi } from "vitest";
 
 import { HealthIndicator } from "@/components/layout/health-indicator";
@@ -8,11 +8,11 @@ const res = (status: number, body: unknown) =>
 
 const CHECKING = "Đang kiểm tra kết nối… (lần đầu có thể mất đến 1 phút)";
 
-it("shows checking first, then ok", async () => {
+it("shows checking first, then nothing when everything works", async () => {
   const f = vi.fn(() => res(200, { status: "ok", db: "ok", version: "0.1.0" }));
   render(<HealthIndicator baseUrl="https://api.test" fetchImpl={f} />);
   expect(screen.getByText(CHECKING)).toBeInTheDocument();
-  expect(await screen.findByText("Máy chủ: hoạt động · CSDL: hoạt động")).toBeInTheDocument();
+  await waitFor(() => expect(screen.queryByRole("status")).toBeNull());
 });
 
 it("shows db error", async () => {
