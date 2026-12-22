@@ -13,6 +13,7 @@ export function guardDecision(pathname: string, signedIn: boolean, navigation: b
   if (signedIn) return "pass";
   if (pathname === "/api/health") return "pass";
   if (pathname === "/api" || pathname.startsWith("/api/")) return navigation ? "redirect-login" : "unauthorized";
+  if (pathname === "/") return "pass"; // public landing page, no patient data (D103)
   if (pathname === "/login" || pathname === "/auth" || pathname.startsWith("/auth/")) return "pass";
   if (pathname.startsWith("/_next/") || STATIC_FILE.test(pathname)) return "pass";
   return "redirect-login";

@@ -1,5 +1,15 @@
 # Agent handoff
 
+## S6-UI2 landing page (2026-12-22, branch `landing-page`)
+- `/` is now a public landing page (D103, D104) instead of a redirect to `/sessions`. Code in `frontend/components/landing/`, pictures in `frontend/public/landing/`; the app header is hidden there (`components/layout/app-chrome.tsx`).
+- `lib/auth/guard.ts` lets logged-out visitors open `/`; every other page and API rule is unchanged.
+- Verification: vitest 300 passed, eslint clean, `next build` succeeded. Checked in Chrome against the production build with a dummy Auth0 configuration and a generated session cookie: signed out and signed in at 1536 and 390 px, signed out also at 1440 and 820 px; no console errors, no horizontal scroll, photo rotation, gallery arrows and mouse drag. The four-step walk was compared with mockup B side by side at six scroll positions (1536 px) and at 390 px.
+- The header logo now leads to `/`; a "Lịch sử phiên" link in the header leads back to the history page (D105).
+- Pictures shown with `object-cover` need a `sizes` that follows the frame's height when the picture is wider than the frame; the blurry coat photo came from that and from a small source file.
+- On Windows run vitest from `C:\...` with a capital drive letter; from `c:\...` every file fails with "failed to find the current suite".
+- Not checked: a real Auth0 login and logout, production, touch swiping on a real phone. The Playwright E2E was not run for this change.
+- Next: merge the PR, then check login, logout and `/` on production. S6-INFRA1 real-microphone check is still open.
+
 ## S6-AI1 evaluation (2026-12-22, branch `s6-ai1-eval`)
 - `scripts.eval` now reads `.mp3` (full-03 was skipped silently before) and the report states model ids, prompt version, denominators and p95. Run it with `ASR_PROVIDER=groq LLM_PROVIDER=openrouter`; `backend/.env` leaves both at `mock`.
 - Result (`docs/eval/2026-12-22-s6.md`, Whisper large-v3 + `openai/gpt-5.4-mini`, `extract_v2`): precision 53/55, recall 53/56, WER 0.255, 0 guardrail rejects.

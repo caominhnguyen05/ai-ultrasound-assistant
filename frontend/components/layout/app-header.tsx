@@ -4,13 +4,14 @@ import { Suspense } from "react";
 import { primaryButtonClass } from "@/components/common/primary-button";
 
 import { AccountMenu } from "./account-menu";
+import { HistoryNavLink } from "./history-nav-link";
 import { NewSessionLink } from "./new-session-link";
 import { BrandLogo } from "@/components/layout/brand-logo";
 import { PageContainer } from "./page-container";
 
 const TITLE = "Trợ lý báo cáo siêu âm tim";
 
-/** App header (D85): brand link home, "Phiên mới". Sticky at the top
+/** App header (D85): brand link to the landing page and "Lịch sử phiên" (D105), "Phiên mới". Sticky at the top
  *  (height `--app-header-h`); the report tab bar and recorder panel sit below it. */
 export type HeaderAuth = "in" | "out" | "off" | "pending";
 
@@ -21,12 +22,12 @@ export type HeaderUser = {
 };
 
 /** `auth`: "out" shows only the sign-in link; "in" adds the profile menu; "off" (local development
- *  without login) shows the new-session button; "pending" shows the brand while the session is read. */
+ *  without login) shows the history and new-session links; "pending" shows the brand while the session is read. */
 export function AppHeader({ auth = "off", user }: { auth?: HeaderAuth; user?: HeaderUser }) {
   return (
     <header className="sticky top-0 z-30 h-14 border-b bg-background">
       <PageContainer className="flex h-full items-center justify-between gap-4">
-        <Link href="/sessions" aria-label={TITLE}
+        <Link href="/" aria-label={TITLE}
           className="flex min-w-0 items-center gap-2.5 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring/50">
           <BrandLogo className="shrink-0 text-action" />
           <span className="truncate font-semibold tracking-tight">{TITLE}</span>
@@ -35,6 +36,7 @@ export function AppHeader({ auth = "off", user }: { auth?: HeaderAuth; user?: He
           {(auth === "in" || auth === "off") && (
             /* usePathname() must stream inside Suspense (blocking-prerender-client-hook). */
             <Suspense fallback={null}>
+              <HistoryNavLink />
               <NewSessionLink />
             </Suspense>
           )}

@@ -1,0 +1,68 @@
+<!doctype html><html lang="vi" data-auth="out"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mẫu B: Phòng khám</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400..600&family=Be+Vietnam+Pro:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="shared.css">
+<style>
+:root{--ink:#122b3a;--mute:#566b78;--scrub:#0f4c6b;--glove:#8fcbe6;--mist:#edf4f7;--pad:clamp(20px,4.5vw,72px)}
+body{font:400 17px/1.65 "Be Vietnam Pro",sans-serif;color:var(--ink);background:#fff}
+h1,h2,.big{font-family:Newsreader,serif;font-weight:400;letter-spacing:-.022em;line-height:1.12}
+.btn{display:inline-block;padding:14px 26px;border-radius:999px;background:var(--scrub);color:#fff;font-weight:600;text-decoration:none;transition:background .15s}.btn:hover{background:#0a3950}
+.btn.w{background:#fff;color:var(--ink)}.btn.w:hover{background:var(--glove)}
+header{position:absolute;z-index:6;inset:0 0 auto;display:flex;justify-content:space-between;align-items:center;padding:24px var(--pad);color:#fff}
+[data-logo]{display:flex;gap:11px;align-items:center;font-weight:600}nav{display:flex;gap:28px;align-items:center}nav a{text-decoration:none}nav a:not(.btn):hover{text-decoration:underline;text-underline-offset:6px}nav .btn{padding:11px 22px}
+.hero{position:relative;height:100vh;min-height:640px;overflow:hidden;background:var(--ink);color:#fff}
+.hero .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .9s}.hero .bg.on{opacity:1}
+.hero::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,rgba(8,30,44,.62),rgba(8,30,44,0) 68%),linear-gradient(180deg,rgba(8,30,44,.78),rgba(8,30,44,.08) 26%,rgba(8,30,44,.12) 45%,rgba(8,30,44,.86))}
+.hero .in{position:absolute;z-index:2;left:var(--pad);right:var(--pad);bottom:clamp(76px,9vh,100px);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:50px;align-items:end}
+.hero h1{font-size:clamp(44px,6.6vw,112px)}.hero h1.hello{font-size:clamp(48px,7.6vw,130px)}
+.hero p{margin:20px 0 28px;font-size:clamp(17px,1.35vw,21px);max-width:33em}
+.thumbs{display:flex;gap:10px}.thumbs button{position:relative;width:104px;height:138px;padding:0;border:0;border-radius:10px;overflow:hidden;opacity:.72;transition:opacity .2s,transform .3s;background:none}.thumbs button:hover{opacity:1}.thumbs button[aria-pressed=true]{opacity:1;transform:translateY(-12px);box-shadow:0 0 0 3px #fff}
+.thumbs img{width:100%;height:100%;object-fit:cover}
+.intro{padding:clamp(90px,12vw,190px) var(--pad);display:grid;grid-template-columns:7fr 4fr;gap:8vw;align-items:end}.intro .big{font-size:clamp(32px,4vw,64px);line-height:1.2;text-wrap:pretty}.intro p:last-child{color:var(--mute)}
+.walk{height:560vh}.pin{position:sticky;top:0;height:100vh;min-height:600px;overflow:hidden;display:flex;align-items:center}
+.track{display:flex;gap:clamp(28px,4vw,72px);padding:0 var(--pad);will-change:transform;align-items:center}
+.f{flex:none;position:relative}.f img{height:100%;width:100%;object-fit:cover;border-radius:14px}
+.f.t{width:min(80vw,430px)}.f.t h2{font-size:clamp(38px,3.7vw,60px)}.f.t p{margin-top:18px;color:var(--mute)}.f.t span{display:block;color:var(--scrub);font-weight:600;margin-bottom:10px}
+.f.p{height:78vh;aspect-ratio:.78}.f.p.w{aspect-ratio:1.3}.f.p.low{height:58vh;align-self:flex-end;margin-bottom:11vh}
+.f.u{height:66vh;aspect-ratio:1.6}.f.u img{box-shadow:0 24px 70px rgba(18,43,58,.2);border:1px solid #d9e5eb;object-position:top}.f.d{height:86vh;aspect-ratio:.773}.f.d img{border-radius:3px;box-shadow:0 24px 70px rgba(18,43,58,.24)}
+.bar{position:absolute;left:var(--pad);right:var(--pad);bottom:28px;height:2px;background:#d9e5eb}.bar i{display:block;height:100%;background:var(--scrub);width:calc(var(--p,0)*100%)}
+.pact{background:var(--mist);display:grid;grid-template-columns:5fr 7fr}.pact>img{width:100%;height:100%;min-height:80vh;object-fit:cover;position:sticky;top:0;max-height:100vh}
+.pact>div{padding:clamp(70px,8vw,130px) clamp(20px,6vw,100px)}.pact h2,.faq h2{font-size:clamp(36px,4.2vw,68px)}
+.pact h3.g{margin-top:52px;font-weight:600;font-size:17px;color:var(--scrub)}.pact li{display:grid;grid-template-columns:12.5em 1fr;gap:26px;padding:20px 0;border-bottom:1px solid #cddde5}.pact li h3{font-size:18px;font-weight:600;line-height:1.45}.pact li p{color:var(--mute)}
+.faq{padding:clamp(90px,11vw,170px) var(--pad);max-width:1180px;margin:auto}.faq>div{margin-top:46px}
+details{border-top:1px solid #d3e0e6}details:last-child{border-bottom:1px solid #d3e0e6}summary{list-style:none;cursor:pointer;padding:24px 0;font:400 clamp(21px,1.9vw,28px)/1.35 Newsreader,serif;display:flex;justify-content:space-between}summary::after{content:"";width:11px;height:11px;border:solid var(--scrub);border-width:0 2px 2px 0;transform:rotate(45deg);flex:none;margin:8px 6px}details[open] summary::after{transform:rotate(225deg);margin-top:14px}details p{padding:0 60px 28px 0;color:var(--mute);max-width:44em}
+.end{margin:0 var(--pad) var(--pad);border-radius:20px;overflow:hidden;position:relative;color:#fff;height:min(82vh,760px);display:grid;place-items:center;text-align:center}.end>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.end::before{content:"";position:absolute;inset:0;z-index:1;background:rgba(9,38,54,.62)}.end>div{position:relative;z-index:2;padding:24px}.end h2{font-size:clamp(42px,6vw,100px);margin-bottom:30px}
+footer{padding:0 var(--pad) 110px;color:var(--mute);max-width:60em}
+@media(max-width:820px){nav a:not(.btn){display:none}[data-logo] span{font-size:15px;max-width:10em;line-height:1.25}.hero .in{grid-template-columns:1fr;gap:26px}.thumbs button{width:62px;height:80px}.intro,.pact{grid-template-columns:1fr}.pact>img{position:static;min-height:0;height:60vw}.pact li{grid-template-columns:1fr;gap:4px}
+.walk{height:auto}.pin{position:static;height:auto;display:block;padding:20px 0 50px;min-height:0}.track{overflow-x:auto;transform:none!important;scroll-snap-type:x mandatory}.f{scroll-snap-align:center}.f.p,.f.d,.f.p.low{height:58vh;margin:0;align-self:center}.f.u{height:auto;width:84vw}.bar{display:none}}
+</style></head><body data-page="b">
+<header><div data-logo></div><nav><a href="#ca-kham">Một ca khám</a><a href="#nguyen-tac">Nguyên tắc</a><a href="#hoi-dap">Hỏi đáp</a><a class="btn w" href="#login" data-when="out">Đăng nhập</a><a class="btn w" href="#app" data-when="in">Vào ứng dụng</a></nav></header>
+<main>
+<section class="hero"><img class="bg on" data-ph="console" data-w="2400" alt=""><img class="bg" data-ph="doctor" data-w="2400" alt=""><img class="bg" data-ph="probe" data-w="2400" alt=""><img class="bg" data-ph="room" data-w="2400" alt="">
+ <div class="in"><div><h1 data-when="out">Tay giữ đầu dò,<br>lời nói thành phiếu</h1><h1 class="hello" data-when="in">Xin chào, <span data-name></span></h1><p data-when="out">Đọc kết quả siêu âm tim thành tiếng. Ứng dụng điền phiếu, bạn kiểm tra và tải về.</p><p data-when="in">Bắt đầu một phiên mới, hoặc mở lại phiếu bạn đang làm dở.</p><a class="btn w" href="#login" data-when="out">Đăng nhập</a><a class="btn w" href="#app" data-when="in">Tạo phiên mới</a></div>
+ <div class="thumbs" role="group" aria-label="Chọn ảnh nền"><button aria-pressed="true" aria-label="Ảnh 1"><img data-ph="console" data-w="300" alt=""></button><button aria-label="Ảnh 2"><img data-ph="doctor" data-w="300" alt=""></button><button aria-label="Ảnh 3"><img data-ph="probe" data-w="300" alt=""></button><button aria-label="Ảnh 4"><img data-ph="room" data-w="300" alt=""></button></div></div></section>
+<section class="intro"><p class="big">Khi siêu âm, mắt bạn nên ở trên màn hình. Phần ghi chép cứ để giọng nói lo.</p><p>Trợ lý báo cáo siêu âm tim nghe tiếng Việt, nhận các chỉ số quen thuộc như LVIDd, EF, PASP và điền vào phiếu siêu âm tim theo mẫu tham khảo.</p></section>
+<section class="walk" id="ca-kham"><div class="pin"><div class="track">
+ <div class="f t"><span>Bước 1</span><h2>Tạo phiên</h2><p>Nhập tên và mã người bệnh giả lập. Mỗi ca siêu âm là một phiên riêng.</p></div>
+ <div class="f p"><img data-ph="gel" data-w="1200" alt="Chuẩn bị đầu dò với gel siêu âm"></div>
+ <div class="f u"><img src="img/history.webp" alt="Lịch sử phiên trong ứng dụng"></div>
+ <div class="f t"><span>Bước 2</span><h2>Nhấn Space và đọc</h2><p>“LVIDd 52 mm, LVIDs 38 mm, EF 52%.” Đọc xong nhấn Space lần nữa để dừng.</p></div>
+ <div class="f p"><img data-ph="keys" data-w="1200" alt="Tay bác sĩ trên bàn điều khiển máy siêu âm"></div>
+ <div class="f u"><img src="img/recording.webp" alt="Màn hình đang ghi âm"></div>
+ <div class="f t"><span>Bước 3</span><h2>Kiểm tra từng số</h2><p>Bấm “Nghe lượt #2” để nghe lại đúng câu đã đọc. Ô chưa chắc có nhãn “Cần xác nhận”.</p></div>
+ <div class="f u"><img src="img/values.webp" alt="Bảng thông số đã điền"></div>
+ <div class="f p low"><img data-ph="chambers" data-w="1200" alt="Mô hình cắt ngang các buồng tim"></div>
+ <div class="f u"><img src="img/assess.webp" alt="Phần đánh giá cấu trúc và chức năng tim"></div>
+ <div class="f t"><span>Bước 4</span><h2>Hoàn tất và tải DOCX</h2><p>Bạn xem lại cảnh báo và các mục để trống, rồi xác nhận. Phiếu sẵn sàng để in và ký.</p></div>
+ <div class="f d"><img src="img/docx.webp" alt="Phiếu kết quả siêu âm tim dạng DOCX"></div>
+</div><div class="bar"><i></i></div></div></section>
+<section class="pact" id="nguyen-tac"><img data-ph="coat" data-w="1400" alt="Bác sĩ mặc áo blouse trắng"><div><h2>Bác sĩ là người quyết định cuối cùng</h2><h3 class="g">Ứng dụng làm</h3><ul data-copy="does"></ul><h3 class="g">Ứng dụng không làm</h3><ul data-copy="doesnt"></ul></div></section>
+<section class="faq" id="hoi-dap"><h2>Trước khi bắt đầu</h2><div data-copy="faq"></div></section>
+<section class="end"><img data-ph="doctor" data-w="2000" alt=""><div><h2 data-when="out">Bắt đầu ca đầu tiên</h2><h2 data-when="in">Sẵn sàng cho ca tiếp theo</h2><a class="btn w" href="#login" data-when="out">Đăng nhập</a><a class="btn w" href="#app" data-when="in">Tạo phiên mới</a></div></section>
+</main><footer>Bản thử nghiệm, chưa được thẩm định lâm sàng. Chỉ dùng dữ liệu giả lập, không nhập thông tin người bệnh thật.</footer>
+<script src="shared.js"></script>
+<script>
+const bg=[...document.querySelectorAll('.bg')],tb=[...document.querySelectorAll('.thumbs button')];tb.forEach((b,i)=>b.onclick=()=>{bg.forEach((e,j)=>e.classList.toggle('on',j===i));tb.forEach((e,j)=>e.setAttribute('aria-pressed',j===i))});
+let sx=null;const hero=document.querySelector('.hero');hero.addEventListener('touchstart',e=>sx=e.touches[0].clientX,{passive:true});hero.addEventListener('touchend',e=>{const d=e.changedTouches[0].clientX-sx;if(Math.abs(d)>50){const i=bg.findIndex(x=>x.classList.contains('on'));tb[(i+(d<0?1:3))%4].click()}});
+const w=document.querySelector('.walk'),tr=document.querySelector('.track');onScroll(()=>{if(innerWidth<=820){tr.style.transform='';return}const p=progress(w);tr.style.transform=`translate3d(${-p*(tr.scrollWidth-innerWidth)}px,0,0)`;w.style.setProperty('--p',p)});addEventListener('load',()=>dispatchEvent(new Event('scroll')));
+</script></body></html>

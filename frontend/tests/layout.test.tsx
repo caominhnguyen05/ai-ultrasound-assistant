@@ -9,9 +9,9 @@ import { PageContainer } from "@/components/layout/page-container";
 
 beforeEach(() => pathname.mockReturnValue("/"));
 
-it("links the exact title to the home page", () => {
+it("the logo and title lead to the landing page", () => {
   render(<AppHeader />);
-  expect(screen.getByRole("link", { name: "Trợ lý báo cáo siêu âm tim" })).toHaveAttribute("href", "/sessions");
+  expect(screen.getByRole("link", { name: "Trợ lý báo cáo siêu âm tim" })).toHaveAttribute("href", "/");
 });
 
 it("shows no synthetic-data label in the header", () => {
@@ -30,8 +30,14 @@ it("offers a new session from a workspace, and hides the duplicate on both sessi
   next.unmount();
   pathname.mockReturnValue("/sessions");
   render(<AppHeader />);
-  expect(screen.queryByRole("link", { name: "Lịch sử" })).not.toBeInTheDocument();
+  expect(screen.queryByRole("link", { name: "Lịch sử phiên" })).not.toBeInTheDocument();
   expect(screen.queryByRole("link", { name: "Phiên mới" })).not.toBeInTheDocument();
+});
+
+it.each(["/sessions/abc", "/sessions/new"])("links back to the history page from %s", (path) => {
+  pathname.mockReturnValue(path);
+  render(<AppHeader auth="in" />);
+  expect(screen.getByRole("link", { name: "Lịch sử phiên" })).toHaveAttribute("href", "/sessions");
 });
 
 it("stays at the top while scrolling, above page content", () => {
@@ -52,7 +58,7 @@ it("header and pages share one container", () => {
 it("logged out: only the brand and the sign-in link", () => {
   render(<AppHeader auth="out" />);
   expect(screen.getByRole("link", { name: "Đăng nhập" })).toHaveAttribute("href", "/auth/login?returnTo=/sessions");
-  expect(screen.queryByRole("link", { name: "Lịch sử" })).not.toBeInTheDocument();
+  expect(screen.queryByRole("link", { name: "Lịch sử phiên" })).not.toBeInTheDocument();
   expect(screen.queryByRole("link", { name: "Phiên mới" })).not.toBeInTheDocument();
   expect(screen.queryByRole("link", { name: "Đăng xuất" })).not.toBeInTheDocument();
 });
@@ -60,7 +66,6 @@ it("logged out: only the brand and the sign-in link", () => {
 it("logged in: the header shows the profile menu alongside the new-session link", () => {
   pathname.mockReturnValue("/sessions/abc");
   render(<AppHeader auth="in" user={{ name: "Nguyen Cao Minh", email: "minhnc@example.com" }} />);
-  expect(screen.queryByRole("link", { name: "Lịch sử" })).not.toBeInTheDocument();
   expect(screen.getByRole("link", { name: "Phiên mới" })).toBeInTheDocument();
   const accountButton = screen.getByRole("button", { name: "Tài khoản của Nguyen Cao Minh" });
   expect(accountButton).toHaveTextContent("Nguyen Cao Minh");
@@ -82,14 +87,13 @@ it("without login (local development) there is no sign-in or sign-out link", () 
   render(<AppHeader auth="off" />);
   expect(screen.queryByRole("link", { name: "Đăng nhập" })).not.toBeInTheDocument();
   expect(screen.queryByRole("link", { name: "Đăng xuất" })).not.toBeInTheDocument();
-  expect(screen.queryByRole("link", { name: "Lịch sử" })).not.toBeInTheDocument();
 });
 
 it("while the session is read, shows the brand only", () => {
   render(<AppHeader auth="pending" />);
   expect(screen.getByRole("link", { name: "Trợ lý báo cáo siêu âm tim" })).toBeInTheDocument();
   expect(screen.queryByRole("link", { name: "Đăng nhập" })).not.toBeInTheDocument();
-  expect(screen.queryByRole("link", { name: "Lịch sử" })).not.toBeInTheDocument();
+  expect(screen.queryByRole("link", { name: "Lịch sử phiên" })).not.toBeInTheDocument();
 });
 
 it("shows the brand logo without changing the link's name", () => {

@@ -10,20 +10,12 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { getProfile } from "@/lib/auth/profile";
 import { cn } from "@/lib/utils";
 
 import type { HeaderUser } from "./app-header";
 
 const ITEM = "min-h-11 cursor-pointer gap-3 rounded-lg px-3 [&_svg:not([class*='size-'])]:size-[18px] [&_svg]:text-muted-foreground";
-
-/** Auth0 puts the email in `name` when the account has no real name. */
-function getProfile(user?: HeaderUser) {
-  const email = user?.email?.trim() || undefined;
-  const name = user?.name?.trim() || undefined;
-  const hasName = Boolean(name && name !== email);
-  const displayName = (hasName ? name : user?.nickname?.trim() || email?.split("@")[0]) || "Tài khoản";
-  return { email, hasName, displayName };
-}
 
 function getInitial(name: string) {
   const lastName = name.trim().split(/\s+/).pop() ?? "";
@@ -40,7 +32,7 @@ function Avatar({ initial, className }: { initial: string; className: string }) 
 }
 
 export function AccountMenu({ user }: { user?: HeaderUser }) {
-  const { email, hasName, displayName } = getProfile(user);
+  const { email, hasName, displayName = "Tài khoản" } = getProfile(user);
   const initial = getInitial(displayName);
   // Without a real name the box says who is signed in with the email alone, so it appears once.
   const heading = hasName || !email ? displayName : email;

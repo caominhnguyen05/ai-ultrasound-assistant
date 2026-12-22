@@ -11,7 +11,8 @@ it.each([
   ["/favicon.ico", "pass"],
   ["/sessions", "redirect-login"],
   ["/sessions/abc", "redirect-login"],
-  ["/", "redirect-login"],
+  ["/", "pass"], // the public landing page (D103)
+  ["/landing/console.jpg", "pass"],
   ["/authx", "redirect-login"],
   ["/loginx", "redirect-login"],
   ["/api/health/../sessions", "unauthorized"],

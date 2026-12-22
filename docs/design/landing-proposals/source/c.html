@@ -1,0 +1,69 @@
+<!doctype html><html lang="vi" data-auth="out"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mẫu C: Nhấn Space</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="shared.css">
+<style>
+:root{--blue:#1b3fae;--deep:#16348f;--soft:#eef2fc;--hl:#ffe27a;--ink:#10182b;--mute:#566178;--line:#dbe2f0;--pad:clamp(20px,5vw,80px)}
+body{font:400 17px/1.6 "Be Vietnam Pro",sans-serif;color:var(--ink);background:#fff}h1,h2{font-weight:600;letter-spacing:-.038em;line-height:1.14}
+header{position:sticky;top:0;z-index:9;display:flex;justify-content:space-between;align-items:center;padding:14px var(--pad);background:#fff}
+[data-logo]{display:flex;gap:10px;align-items:center;font-weight:600}[data-logo] svg{color:var(--blue)}nav{display:flex;gap:28px;align-items:center}nav a{text-decoration:none}nav a:not(.btn):hover{color:var(--blue)}
+.btn{display:inline-block;background:var(--blue);color:#fff;font-weight:600;text-decoration:none;padding:12px 24px;border-radius:9px}.btn:hover{background:var(--deep)}.btn.w{background:#fff;color:var(--blue)}.btn.w:hover{background:var(--hl);color:var(--ink)}
+.hero{padding:clamp(34px,5vh,64px) var(--pad) 0;text-align:center;min-height:calc(100vh - 72px);display:flex;flex-direction:column;align-items:center;overflow:hidden}
+.hero h1{font-size:clamp(40px,min(6vw,10.5vh),96px);max-width:14em}.hero h1.hello{font-size:clamp(46px,7.2vw,118px)}
+.hero>p{margin-top:16px;font-size:clamp(17px,1.35vw,21px);color:var(--mute);max-width:36em}
+.key{margin:30px 0 0;width:min(560px,86vw);height:84px;border:0;border-radius:16px;background:var(--blue);color:#fff;font-size:21px;font-weight:600;box-shadow:0 10px 0 #112a78;transition:transform .08s,box-shadow .08s;display:flex;align-items:center;justify-content:center;gap:16px}
+.key:hover{background:#2049c4}.key:active,.key.down{transform:translateY(8px);box-shadow:0 2px 0 #112a78}.key small{font-size:15px;font-weight:400;opacity:.85}
+.hero>.say{min-height:1.4em;margin:34px 0 24px;font-size:clamp(23px,2.7vw,42px);font-weight:500;letter-spacing:-.025em;line-height:1.3;display:flex;flex-wrap:wrap;justify-content:center;align-content:center;gap:0 .3em}
+.say b{font-weight:500;color:#aeb9cf;transition:color .15s;padding:0 .12em;border-radius:.15em}.say b.on{color:var(--ink)}.say b.hit{background:var(--hl)}
+.form{width:min(1120px,100%);border:1px solid var(--line);border-bottom:0;border-radius:18px 18px 0 0;padding:26px 30px 34px;text-align:left;box-shadow:0 -14px 60px rgba(27,63,174,.1);margin-top:auto}
+.form h2{font-size:18px;letter-spacing:-.01em;display:flex;justify-content:space-between}.form h2 span{font-weight:400;color:var(--mute);font-size:15px}
+.form dl{display:grid;grid-template-columns:repeat(8,1fr);gap:10px;margin-top:18px}.form dl>div{border-radius:12px;background:#f5f7fb;padding:12px 13px 6px;transition:background .3s}.form dt{font-size:14px;color:var(--mute)}.form dd{white-space:nowrap;font-size:30px;font-weight:600;letter-spacing:-.03em;line-height:1.25}.form dd small{font-size:15px;font-weight:400;color:var(--mute);letter-spacing:0}.form .hit{background:var(--hl)}.form .warn{background:#fff;box-shadow:inset 0 0 0 2px #e0a800}
+.form em{display:block;font-style:normal;font-size:12.5px;line-height:1.3;color:#7a5b00;min-height:36px}
+.film{background:var(--blue);color:#fff;padding:clamp(64px,6vw,100px) 0}.film .top{padding:0 var(--pad);display:flex;justify-content:space-between;align-items:end;gap:30px;margin-bottom:36px}.film h2{font-size:clamp(36px,4vw,64px)}
+.arrows{display:flex;gap:10px}.arrows button{width:56px;height:56px;border-radius:14px;border:0;background:#fff;color:var(--blue);display:grid;place-items:center}.arrows button:hover{background:var(--hl)}
+.rail{gap:28px;padding:0 var(--pad);scroll-padding:0 var(--pad)}.sl{flex:none;scroll-snap-align:start;width:min(86vw,1120px);display:grid;grid-template-columns:330px 1fr;background:#fff;color:var(--ink);border-radius:22px;overflow:hidden;height:min(66vh,580px)}
+.sl>div{padding:36px 32px;display:flex;flex-direction:column}.sl b{font-size:76px;font-weight:600;line-height:1;color:var(--blue);letter-spacing:-.05em}.sl h3{font-size:27px;line-height:1.25;letter-spacing:-.025em;font-weight:600;margin-top:auto}.sl p{margin-top:12px;color:var(--mute)}
+.sl .v{padding:0;position:relative;overflow:hidden;background:var(--soft)}.sl .v>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:left top}.sl .v .over{inset:auto;left:7%;bottom:8%;width:64%;height:auto;border-radius:12px;box-shadow:0 18px 60px rgba(6,20,60,.4)}
+.mix{padding:clamp(90px,11vw,170px) var(--pad);display:grid;grid-template-columns:1fr 1fr;gap:clamp(36px,7vw,120px);align-items:center}.mix h2{font-size:clamp(36px,4.4vw,70px)}.mix>div>p{margin-top:20px;font-size:19px;color:var(--mute);max-width:30em}.mix .doc{position:relative;height:min(94vh,900px)}
+.mix .doc img{position:absolute;box-shadow:0 20px 70px rgba(16,24,43,.2)}.mix .doc .pg{height:100%;right:0;border-radius:3px}.mix .doc .ph{width:44%;aspect-ratio:.8;object-fit:cover;left:0;bottom:-34px;border-radius:16px}
+.pact{background:var(--soft);padding:clamp(80px,10vw,150px) var(--pad)}.pact>h2{font-size:clamp(36px,5vw,80px);max-width:12em}.pact h3.g{margin-top:60px;font-size:24px;letter-spacing:-.02em}.pact ul{display:grid;grid-template-columns:repeat(3,1fr);gap:36px;margin-top:18px;border-top:2px solid var(--ink);padding-top:22px}.pact li h3{font-size:19px}.pact li p{color:var(--mute);margin-top:6px}
+.photos{display:grid;grid-template-columns:3fr 4fr 3fr;grid-template-rows:100%;gap:14px;height:min(62vh,600px);padding:0 14px;margin-top:14px}.photos img{width:100%;height:100%;object-fit:cover;border-radius:18px}
+.faq{padding:clamp(90px,10vw,150px) var(--pad);display:grid;grid-template-columns:4fr 7fr;gap:6vw}.faq h2{font-size:clamp(36px,4.4vw,70px)}details{background:#f5f7fb;border-radius:14px;margin-bottom:10px}summary{list-style:none;cursor:pointer;padding:20px 24px;font-weight:600;font-size:18px}details[open]{background:var(--soft)}details p{padding:0 24px 22px;color:var(--mute)}summary:hover{color:var(--blue)}
+.end{background:var(--blue);color:#fff;padding:clamp(80px,10vw,150px) var(--pad) 140px;text-align:center}.end h2{font-size:clamp(44px,7vw,120px);margin-bottom:34px}.end p{margin:46px auto 0;max-width:46em;color:#cfdaf8}
+@media(max-width:820px){nav a:not(.btn){display:none}[data-logo] span{font-size:15px;max-width:10em;line-height:1.25}.form dl{grid-template-columns:1fr 1fr}.form{padding:20px 16px 90px}.sl{grid-template-columns:1fr;grid-template-rows:auto 1fr;height:600px}.sl>div{padding:22px}.sl b{font-size:44px;margin-bottom:12px}.mix,.faq{grid-template-columns:1fr}.mix .doc{height:120vw}.pact ul{grid-template-columns:1fr}.photos{grid-template-columns:1fr 1fr;height:60vw}.photos img:last-child{display:none}.arrows{display:none}}
+</style></head><body data-page="c">
+<header><div data-logo></div><nav><a href="#cac-buoc">Các bước</a><a href="#nguyen-tac">Nguyên tắc</a><a href="#hoi-dap">Hỏi đáp</a><a class="btn" href="#login" data-when="out">Đăng nhập</a><a class="btn" href="#app" data-when="in">Vào ứng dụng</a></nav></header>
+<main>
+<section class="hero"><h1 data-when="out">Nhấn Space, đọc số,<br>xong phiếu</h1><h1 class="hello" data-when="in">Xin chào, <span data-name></span></h1><p data-when="out">Bạn đọc kết quả siêu âm tim, ứng dụng điền phiếu. Nhấn phím bên dưới để xem một câu đọc trở thành số liệu.</p><p data-when="in">Tạo phiên mới để bắt đầu, hoặc nhấn Space để xem lại cách ứng dụng điền phiếu.</p>
+ <button class="key" id="key"><span>Space</span><small id="hint">Nhấn để xem một câu mẫu</small></button>
+ <p class="say" id="say" aria-live="polite" style="color:inherit;max-width:none"></p>
+ <div class="form"><h2>Các thông số siêu âm tim <span>Ví dụ minh họa</span></h2><dl id="dl"></dl></div></section>
+<section class="film" id="cac-buoc"><div class="top"><h2>Năm bước cho một ca siêu âm</h2><div class="arrows"><button data-rail="r" value="-1" aria-label="Bước trước"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M13 3 6 10l7 7"/></svg></button><button data-rail="r" value="1" aria-label="Bước sau"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m7 3 7 7-7 7"/></svg></button></div></div>
+ <div class="rail" id="r">
+  <article class="sl"><div><b>1</b><h3>Tạo phiên</h3><p>Nhập tên và mã người bệnh giả lập.</p></div><div class="v"><img src="img/new.webp" alt="Màn hình tạo phiên mới"></div></article>
+  <article class="sl"><div><b>2</b><h3>Đọc kết quả</h3><p>Nhấn Space, đọc một câu ngắn, nhấn Space để dừng.</p></div><div class="v"><img data-ph="console" data-w="1300" alt="Bác sĩ thao tác trên máy siêu âm" style="object-position:center"><img class="over" src="img/crop-recorder.webp" alt="Khung ghi âm"></div></article>
+  <article class="sl"><div><b>3</b><h3>Xem phiếu tự điền</h3><p>Mỗi số nằm đúng ô, kèm nút nghe lại câu đã đọc.</p></div><div class="v"><img src="img/crop-table.webp" alt="Bảng thông số đã điền"></div></article>
+  <article class="sl"><div><b>4</b><h3>Kiểm tra và sửa</h3><p>Ô chưa chắc được đánh dấu. Bạn sửa được mọi giá trị.</p></div><div class="v"><img src="img/values.webp" alt="Màn hình phiên khám"></div></article>
+  <article class="sl"><div><b>5</b><h3>Hoàn tất và tải DOCX</h3><p>Ứng dụng nhắc lại các cảnh báo trước khi bạn xác nhận.</p></div><div class="v"><img data-ph="laptop" data-w="1300" alt="Bác sĩ làm việc trên máy tính" style="object-position:center"><img class="over" src="img/crop-dialog.webp" alt="Hộp thoại hoàn tất báo cáo"></div></article>
+ </div></section>
+<section class="mix"><div><h2>Phiếu Word, sẵn sàng để in và ký</h2><p>Đủ sáu phần của mẫu tham khảo, từ thông tin người bệnh đến kết luận. Mục bạn không nhắc tới vẫn để trống để bạn thấy ngay.</p></div><div class="doc"><img class="pg" src="img/docx.webp" alt="Phiếu kết quả siêu âm tim"><img class="ph" data-ph="heart" data-w="900" alt="Mô hình tim"></div></section>
+<section class="pact" id="nguyen-tac"><h2>Bác sĩ là người quyết định cuối cùng</h2><h3 class="g">Ứng dụng làm</h3><ul data-copy="does"></ul><h3 class="g">Ứng dụng không làm</h3><ul data-copy="doesnt"></ul></section>
+<div class="photos"><img data-ph="probe" data-w="900" alt="Đầu dò siêu âm trong tay bác sĩ"><img data-ph="doctor" data-w="1200" alt="Bác sĩ trước máy siêu âm"><img data-ph="keys" data-w="900" alt="Bàn điều khiển máy siêu âm"></div>
+<section class="faq" id="hoi-dap"><h2>Trước khi bắt đầu</h2><div data-copy="faq"></div></section>
+<section class="end"><h2 data-when="out">Đọc thử ca đầu tiên</h2><h2 data-when="in">Sẵn sàng cho ca tiếp theo</h2><a class="btn w" href="#login" data-when="out">Đăng nhập</a><a class="btn w" href="#app" data-when="in">Tạo phiên mới</a><p>Bản thử nghiệm, chưa được thẩm định lâm sàng. Chỉ dùng dữ liệu giả lập, không nhập thông tin người bệnh thật.</p></section>
+</main>
+<script src="shared.js"></script>
+<script>
+const F=[['LVIDd','mm'],['LVIDs','mm'],['LVEF','%'],['FS','%'],['LA','mm'],['Ao','mm'],['RV','mm'],['PASP','mmHg']];
+const LINES=[[['LVIDd 52 mm,',0,52],['LVIDs 38 mm,',1,38],['EF 52%,',2,52],['FS 27%.',3,27]],[['LA 41 mm,',4,41],['Ao 30,',5,30,'Không nghe thấy đơn vị'],['RV 24 mm.',6,24]],[['PASP 35 mmHg.',7,35]]];
+const dl=document.getElementById('dl'),say=document.getElementById('say'),key=document.getElementById('key'),hint=document.getElementById('hint');
+const reset=()=>{dl.innerHTML=F.map(([k,u])=>`<div><dt>${k}</dt><dd><span>–</span> <small>${u}</small></dd><em></em></div>`).join('')};
+const show=l=>say.innerHTML=l.map(w=>`<b>${w[0]}</b>`).join('');
+let n=0,busy=false;reset();show(LINES[0]);
+const wait=ms=>new Promise(r=>setTimeout(r,calm?0:ms));
+async function play(){if(busy)return;busy=true;if(n===0)reset();const l=LINES[n];show(l);hint.textContent='Đang đọc câu mẫu';dl.querySelectorAll('.hit').forEach(e=>e.classList.remove('hit'));
+ for(const [i,w] of l.entries()){const b=say.children[i],c=dl.children[w[1]];await wait(480);b.classList.add('on');await wait(230);b.classList.add('hit');c.querySelector('span').textContent=w[2];c.classList.add(w[3]?'warn':'hit');if(w[3]){c.querySelector('em').textContent=w[3];c.querySelector('small').textContent='?'}}
+ n=(n+1)%LINES.length;hint.textContent=n?'Nhấn để đọc câu tiếp theo':'Nhấn để xem lại từ đầu';busy=false}
+key.onclick=play;addEventListener('keydown',e=>{if(e.code==='Space'&&scrollY<innerHeight*.7&&!e.target.closest('a,summary,.mock,.rail')){e.preventDefault();if(!e.repeat){key.classList.add('down');play()}}});addEventListener('keyup',e=>{if(e.code==='Space'){key.classList.remove('down');if(e.target===key)e.preventDefault()}});
+if(q.has('shot'))key.click();
+</script></body></html>

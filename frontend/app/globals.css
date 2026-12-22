@@ -10,6 +10,11 @@
   --color-action-soft: var(--action-soft);
   --color-panel-card: var(--panel-card);
   --color-panel-muted: var(--panel-muted);
+  --color-landing-ink: var(--landing-ink);
+  --color-landing-muted: var(--landing-muted);
+  --color-landing-accent: var(--landing-accent);
+  --color-landing-mist: var(--landing-mist);
+  --font-display: var(--font-newsreader);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-sans);
@@ -138,6 +143,11 @@
     --panel-card: #f5f7f8;
     --panel-muted: #51626c;
     --panel-scrollbar: #cbd3d9;
+    /* Landing page (D103). */
+    --landing-ink: #122b3a;
+    --landing-muted: #566b78;
+    --landing-accent: #0f4c6b;
+    --landing-mist: #edf4f7;
   }
   * {
     @apply border-border outline-ring/50;
