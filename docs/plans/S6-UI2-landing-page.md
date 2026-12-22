@@ -15,7 +15,8 @@ Goal: a public page at `/` that introduces the app to doctors and leads them to 
 | `components/landing/gallery.tsx` | Picture strip: drag, swipe, arrows, arrow keys (client) |
 | `components/landing/floating-header.tsx` | Fixed header frame that becomes a floating box (client) |
 | `components/landing/case-walk.tsx` | The four steps of mockup B, moved sideways by scrolling (client) |
-| `components/landing/content-sections.tsx` | Principles, FAQ |
+| `components/landing/principles.tsx`, `principle-samples.tsx` | Principles as a sample report sheet over the doctor's photo (D107); the two samples a visitor can try (client) |
+| `components/landing/content-sections.tsx` | FAQ |
 | `components/landing/landing-header.tsx`, `hero-copy.tsx`, `end-section.tsx` | Header, title or greeting, closing section |
 | `lib/auth/profile.ts` | Display name shared with the account menu |
 

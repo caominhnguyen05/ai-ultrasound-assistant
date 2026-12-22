@@ -1,0 +1,44 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mẫu B: Tờ phiếu</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400&family=Be+Vietnam+Pro:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="shared.css">
+<style>
+/* The list is a report sheet. What the app does is filled in; what it does not do is left blank.
+   The photo stays pinned full width while the sheet slides up over its empty left side. */
+.b{position:relative;background:var(--night);color:#fff}
+.photo{position:sticky;top:0;height:100vh;min-height:600px;overflow:hidden}
+.photo img{width:100%;height:100%;object-fit:cover;object-position:18% 50%}
+.over{position:relative;margin-top:max(-100vh,-9999px);padding:clamp(100px,14vh,140px) var(--edge) clamp(70px,12vh,120px)}
+@media(max-height:600px){.over{margin-top:-600px}}
+.over h2{font-size:clamp(44px,5.4vw,96px)}
+.sheet{width:min(57vw,900px);margin-top:clamp(56px,13vh,120px);padding:clamp(28px,3.4vw,56px);background:#fff;color:var(--ink);border-radius:3px;box-shadow:0 30px 90px rgb(0 0 0/.5)}
+.sheet h3:not(:first-child){margin-top:64px}
+.sheet li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(24px,3vw,52px);align-items:center;padding:30px 0;border-bottom:1px solid var(--line)}
+.sheet li:last-child{border-bottom:0}.sheet li p{color:var(--muted);margin-top:4px}
+.sheet label{font-size:15px;line-height:1.4;font-weight:500;color:var(--muted)}
+.v{display:grid;grid-template-columns:62px auto 1fr;align-items:baseline;column-gap:10px}
+.v b,.v input{font-size:68px;line-height:1;font-weight:500;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.v i{font-style:normal;font-size:20px;color:var(--muted)}
+.v input{width:1.86ch;padding:0;border:0;border-bottom:2px solid var(--action);background:none;border-radius:0;outline-offset:6px}
+.v em{width:92px;height:62px;border-bottom:2px dotted #8fa3af}
+q{display:block;margin-top:14px;font-size:15px;line-height:1.6;color:var(--muted);quotes:"“" "”"}mark{background:#d6ebf6;color:var(--ink);padding:2px 0;box-shadow:3px 0 #d6ebf6,-3px 0 #d6ebf6}
+.act{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px;min-height:36px}
+.tag{font-size:14px;line-height:1;font-weight:500;padding:7px 11px;border:1px solid #c6d2d9;border-radius:99px;background:#f5f7f8}.warn{background:#fff3d6;border-color:#e6c16a;color:#6b4700}
+.act button{cursor:pointer;font-size:14px;line-height:1;font-weight:600;padding:10px 14px;border:0;border-radius:8px;background:var(--action);color:#fff}.act button:hover{background:#16348f}
+.lines{display:grid;gap:4px}.lines span{border-bottom:2px dotted #8fa3af;color:var(--muted);line-height:1.9}
+.sign{display:flex;flex-direction:column;justify-content:space-between;height:150px;padding:12px 16px;border:1.5px solid #8fa3af}.sign span{font-size:15px;color:var(--muted)}
+@media(max-width:1250px){.photo img{object-position:36% 50%}}
+@media(max-width:1000px){.over h2{font-size:clamp(36px,9.4vw,64px)}.photo{height:78vh;min-height:0}.photo img{object-position:79% 50%;opacity:.8}.over{margin-top:-78vh;padding-top:96px}.photo::after{content:"";position:absolute;inset:0;background:linear-gradient(rgb(17 21 28/.88),rgb(17 21 28/.1) 70%)}
+.sheet{width:auto;margin:36vh -8px 0}.sheet li{grid-template-columns:1fr;gap:20px}}
+</style></head><body><main>
+<section class="b" id="nguyen-tac"><div class="photo"><img src="../../../frontend/public/landing/coat.jpg" alt="Bác sĩ mặc áo blouse trắng, khoanh tay cầm ống nghe"></div>
+<div class="over"><h2 class="display">Bác sĩ là người<br><span class="nb">quyết định</span> cuối cùng</h2>
+<div class="sheet"><h3>Ứng dụng làm</h3><ul><li><div class="ex"><div class="v"><label>LVIDd</label><b>52</b><i>mm</i></div><q><mark>LVIDd 52 mm</mark>, LVIDs 38 mm, EF 52%.</q></div><div><h4>Ghi đúng điều bạn nói</h4><p>Mỗi giá trị trên phiếu đều nghe lại được đúng câu bạn đã đọc.</p></div></li><li><div class="ex"><div class="v" id="ao"><label>Ao</label><b>30</b><i>?</i></div><div class="act"><span class="tag warn" role="status">Cần xác nhận</span><button type="button">Xác nhận mm</button></div></div><div><h4>Báo chỗ chưa chắc</h4><p>Thiếu đơn vị hoặc nghe chưa rõ, ô đó được đánh dấu <span class="nb">“Cần xác nhận”.</span></p></div></li><li><div class="ex"><div class="v"><label for="la">LA</label><input id="la" value="41" inputmode="numeric" maxlength="3" autocomplete="off"><i>mm</i></div><div class="act"><span class="tag" id="latag" role="status">Đã ghi nhận</span></div></div><div><h4>Để bạn quyết định</h4><p>Bạn sửa được mọi ô. Phiếu chỉ được tạo khi bạn bấm “Hoàn tất &amp; tải DOCX”.</p></div></li></ul><h3>Ứng dụng không làm</h3><ul><li><div class="ex"><div class="lines"><label>Kết luận</label><span>1.</span><span>2.</span><span>3.</span></div></div><div><h4>Không chẩn đoán</h4><p>Ứng dụng không tự thêm kết luận hay đề nghị.</p></div></li><li><div class="ex"><div class="v"><label>PASP</label><em></em><i>mmHg</i></div><div class="act"><span class="tag">Chưa ghi nhận</span></div></div><div><h4>Không đoán giá trị thiếu</h4><p>Mục bạn không nhắc tới sẽ để trống, không ghi <span class="nb">là bình thường.</span></p></div></li><li><div class="ex"><div class="sign"><label>Bác sĩ đọc kết quả</label><span>Họ tên:</span></div></div><div><h4>Không ký thay</h4><p>Phần chữ ký trên phiếu luôn để trống <span class="nb">cho bác sĩ.</span></p></div></li></ul></div></div></section>
+</main><script src="shared.js"></script>
+<script>
+// The two samples a visitor can try: confirm a missing unit, correct a value.
+const ao=document.getElementById("ao"),row=ao.parentElement,btn=row.querySelector("button"),tag=row.querySelector(".tag");
+btn.onclick=()=>{ao.querySelector("i").textContent="mm";tag.textContent="Đã ghi nhận";tag.classList.remove("warn");btn.style.visibility="hidden"};
+const la=document.getElementById("la");
+la.oninput=()=>{la.value=la.value.replace(/\D/g,"");la.style.width=Math.max(2,la.value.length)*.93+"ch";document.getElementById("latag").textContent=!la.value?"Chưa ghi nhận":la.value==="41"?"Đã ghi nhận":"Nhập tay"};
+</script></body></html>

@@ -1,0 +1,40 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mẫu A: Ranh giới</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400&family=Be+Vietnam+Pro:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="shared.css">
+<style>
+/* One headline, two rooms. The doctor's half slides over the app's half and stops at --x;
+   the headline exists in both layers at the same place, so it changes colour exactly on the boundary. */
+.a{--x:35%;height:190vh;background:var(--mist)}
+.pin{position:sticky;top:0;height:100vh;min-height:680px;overflow:hidden}
+.side{position:absolute;inset:0;padding:clamp(100px,14vh,150px) var(--edge) 0}
+.side h2{font-size:clamp(44px,5.1vw,92px)}
+.side h3{margin-top:clamp(32px,6vh,76px)}
+.side li{padding-top:clamp(16px,2.6vh,26px)}.side li p{color:var(--muted);font-size:clamp(17px,1.02vw,20px)}.side li h4{font-size:clamp(18px,1.15vw,22px)}
+.app{background:var(--mist)}.app>img{position:absolute;right:0;top:0;width:46%;height:100%;object-fit:cover;object-position:50% 62%}
+.app .list{width:calc(35vw - var(--edge) - 48px)}
+.doc{background:var(--night);color:#fff;clip-path:inset(0 0 0 var(--x))}
+.doc>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:4% 50%}
+.doc>*:not(img){position:relative}.doc .list{margin-left:calc(35vw - var(--edge) + 48px);width:min(19.5vw,360px)}
+.doc h3{color:#8fcbe6}.doc li p{color:#c3ced6}
+@media(max-width:1250px){.doc>img{object-position:24% 50%}}
+@media(max-width:1000px){.side h2{font-size:clamp(36px,9.4vw,64px)}.app{display:flex;flex-direction:column}.app>img{order:1}.app .list{order:2}.a{height:auto}.pin{position:static;height:auto;min-height:0}.side{position:relative;padding:100px var(--edge) 72px}
+.app>img{position:static;width:100%;height:56vw;margin-top:40px;border-radius:14px}.app .list,.doc .list{width:auto;margin:0}
+.doc{clip-path:none;padding-top:86vw}.doc h2{display:none}.doc h3{margin-top:0}.doc>img{height:80vw;object-position:82% 50%;mask:linear-gradient(#000 70%,transparent)}}
+@media(prefers-reduced-motion:reduce){.a{height:auto}}
+</style></head><body><main>
+<section class="a" id="nguyen-tac"><div class="pin">
+<div class="side app"><img src="../../../frontend/public/landing/keys.jpg" alt="Tay bác sĩ trên bàn điều khiển máy siêu âm"><h2 class="display">Bác sĩ là người<br><span class="nb">quyết định</span> cuối cùng</h2><div class="list"><h3>Ứng dụng làm</h3><ul><li><h4>Ghi đúng điều bạn nói</h4><p>Mỗi giá trị trên phiếu đều nghe lại được đúng câu bạn đã đọc.</p></li><li><h4>Báo chỗ chưa chắc</h4><p>Thiếu đơn vị hoặc nghe chưa rõ, ô đó được đánh dấu <span class="nb">“Cần xác nhận”.</span></p></li><li><h4>Để bạn quyết định</h4><p>Bạn sửa được mọi ô. Phiếu chỉ được tạo khi bạn bấm “Hoàn tất &amp; tải DOCX”.</p></li></ul></div></div>
+<div class="side doc"><img src="../../../frontend/public/landing/coat.jpg" alt="Bác sĩ mặc áo blouse trắng, khoanh tay cầm ống nghe"><h2 class="display" aria-hidden="true">Bác sĩ là người<br><span class="nb">quyết định</span> cuối cùng</h2><div class="list"><h3>Ứng dụng không làm</h3><ul><li><h4>Không chẩn đoán</h4><p>Ứng dụng không tự thêm kết luận hay đề nghị.</p></li><li><h4>Không đoán giá trị thiếu</h4><p>Mục bạn không nhắc tới sẽ để trống, không ghi <span class="nb">là bình thường.</span></p></li><li><h4>Không ký thay</h4><p>Phần chữ ký trên phiếu luôn để trống <span class="nb">cho bác sĩ.</span></p></li></ul></div></div>
+</div></section>
+</main><script src="shared.js"></script>
+<script>
+const s=document.querySelector(".a"),still=matchMedia("(prefers-reduced-motion:reduce)"),REST=35;
+function place(){
+  if(still.matches)return s.style.removeProperty("--x");
+  const r=s.getBoundingClientRect(),run=(r.height-innerHeight)*.8; // the last fifth holds still
+  const p=Math.min(1,Math.max(0,-r.top/run)),e=1-(1-p)**2;
+  s.style.setProperty("--x",100-(100-REST)*e+"%");
+}
+addEventListener("scroll",()=>requestAnimationFrame(place),{passive:true});addEventListener("resize",place);place();
+</script></body></html>

@@ -1,0 +1,44 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mẫu C: Đường quét</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400&family=Be+Vietnam+Pro:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="shared.css">
+<style>
+/* The photo lives inside a cardiac probe's scan sector (34 degrees each side of the apex).
+   The headline reads across the apex and both lists run along the sector's edges (shape-outside). */
+@property --a{syntax:"<angle>";inherits:true;initial-value:69deg}
+.c{--h:clamp(560px,80vh,900px);--w:calc(var(--h)*1.1184);position:relative;overflow:hidden;background:#0b2636;color:#fff;padding:clamp(96px,13vh,130px) 0 clamp(56px,9vh,96px)}
+.fan{--a:69deg;position:absolute;left:50%;width:var(--w);height:var(--h);margin-left:calc(var(--w)/-2);clip-path:polygon(50% 0,0.00% 82.90%,3.73% 85.57%,7.56% 88.02%,11.51% 90.26%,15.54% 92.28%,19.66% 94.07%,23.86% 95.63%,28.12% 96.96%,32.43% 98.05%,36.78% 98.90%,41.17% 99.51%,45.58% 99.88%,50.00% 100.00%,54.42% 99.88%,58.83% 99.51%,63.22% 98.90%,67.57% 98.05%,71.88% 96.96%,76.14% 95.63%,80.34% 94.07%,84.46% 92.28%,88.49% 90.26%,92.44% 88.02%,96.27% 85.57%,100.00% 82.90%);background:#05121b}
+.fan.wait{--a:0deg}.fan.sweep{transition:--a 2.6s cubic-bezier(.45,.05,.35,1)}
+.fan>*{position:absolute;inset:0}.fan img{width:100%;height:100%;object-fit:cover;object-position:83% 50%}
+.echo{filter:grayscale(1) contrast(1.15) brightness(.8)}.echo::after{content:"";position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.16 .42' numOctaves='3' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 2.6 0 0 0 -.85'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.real{mask-image:conic-gradient(from 146deg at 50% 0,transparent 0 calc(68deg - var(--a)),#000 calc(68deg - var(--a) + .3deg))}
+.beam{background:conic-gradient(from 146deg at 50% 0,transparent 0 calc(68deg - var(--a) - 9deg),rgb(143 203 230/0) calc(68deg - var(--a) - 9deg),rgb(143 203 230/.55) calc(68deg - var(--a)),transparent calc(68deg - var(--a) + .25deg))}
+.cols{position:relative;display:grid;grid-template-columns:1fr 1fr;min-height:var(--h);pointer-events:none}
+.col{padding:0 0 0 var(--edge);text-align:right}.col+.col{padding:0 var(--edge) 0 0;text-align:left}
+.col::before{content:"";float:right;width:calc(var(--w)/2);height:var(--h);shape-outside:polygon(100% 0,0.00% 82.90%,7.45% 85.57%,15.13% 88.02%,23.01% 90.26%,31.08% 92.28%,39.33% 94.07%,47.72% 95.63%,56.23% 96.96%,64.86% 98.05%,73.57% 98.90%,82.34% 99.51%,91.16% 99.88%,100.00% 100.00%);shape-margin:34px}
+.col+.col::before{float:left;shape-outside:polygon(0 0,100.00% 82.90%,92.55% 85.57%,84.87% 88.02%,76.99% 90.26%,68.92% 92.28%,60.67% 94.07%,52.28% 95.63%,43.77% 96.96%,35.14% 98.05%,26.43% 98.90%,17.66% 99.51%,8.84% 99.88%,0.00% 100.00%)}
+.half{font-size:clamp(40px,4vw,78px);white-space:nowrap}
+.col h3{margin-top:clamp(28px,6vh,60px)}.col li{padding-top:clamp(16px,3.6vh,38px)}.col li p{color:#b4c6d1}.c h3{color:#8fcbe6}.col li p,.col h3{font-size:clamp(17px,1.02vw,20px)}.col li h4{font-size:clamp(18px,1.15vw,22px)}
+.one{display:none}
+@media(max-width:1100px){.c{--h:min(82vw,640px);padding-inline:var(--edge)}.half{display:none}.one{display:block;font-size:clamp(38px,7vw,64px);margin-bottom:28px}
+.fan{position:relative;left:auto;margin:0 auto}.cols{display:block;min-height:0}.col,.col+.col{padding:0;text-align:left}.col::before{display:none}}
+</style></head><body><main>
+<section class="c" id="nguyen-tac"><h2 class="display one">Bác sĩ là người<br><span class="nb">quyết định</span> cuối cùng</h2>
+<div class="fan"><div class="echo"><img src="../../../frontend/public/landing/coat.jpg" alt=""></div><div class="real"><img src="../../../frontend/public/landing/coat.jpg" alt="Bác sĩ mặc áo blouse trắng, khoanh tay cầm ống nghe"></div><div class="beam"></div></div>
+<div class="cols"><div class="col"><h2 class="display half" aria-label="Bác sĩ là người quyết định cuối cùng">Bác sĩ là người</h2><h3>Ứng dụng làm</h3><ul><li><h4>Ghi đúng điều bạn nói</h4><p>Mỗi giá trị trên phiếu đều nghe lại được đúng câu bạn đã đọc.</p></li><li><h4>Báo chỗ chưa chắc</h4><p>Thiếu đơn vị hoặc nghe chưa rõ, ô đó được đánh dấu <span class="nb">“Cần xác nhận”.</span></p></li><li><h4>Để bạn quyết định</h4><p>Bạn sửa được mọi ô. Phiếu chỉ được tạo khi bạn bấm “Hoàn tất &amp; tải DOCX”.</p></li></ul></div>
+<div class="col"><p class="display half" aria-hidden="true">quyết định cuối cùng</p><h3>Ứng dụng không làm</h3><ul><li><h4>Không chẩn đoán</h4><p>Ứng dụng không tự thêm kết luận hay đề nghị.</p></li><li><h4>Không đoán giá trị thiếu</h4><p>Mục bạn không nhắc tới sẽ để trống, không ghi <span class="nb">là bình thường.</span></p></li><li><h4>Không ký thay</h4><p>Phần chữ ký trên phiếu luôn để trống <span class="nb">cho bác sĩ.</span></p></li></ul></div></div></section>
+</main><script src="shared.js"></script>
+<script>
+const fan=document.querySelector(".fan"),FULL=68;
+if(!matchMedia("(prefers-reduced-motion:reduce)").matches){
+  // One sweep when the sector comes into view; afterwards the pointer steers the beam.
+  fan.classList.add("wait");
+  new IntersectionObserver((e,o)=>{if(e[0].isIntersecting){fan.classList.add("sweep");fan.classList.remove("wait");o.disconnect()}},{threshold:.55}).observe(fan);
+  fan.addEventListener("pointermove",e=>{
+    if(e.pointerType!=="mouse")return;
+    const r=fan.getBoundingClientRect(),t=Math.atan2(e.clientX-r.left-r.width/2,e.clientY-r.top)*180/Math.PI;
+    fan.style.transition="--a .18s ease-out";fan.style.setProperty("--a",Math.min(FULL,Math.max(0,t+FULL/2))+"deg");
+  });
+  fan.addEventListener("pointerleave",()=>{fan.style.transition="--a 1.1s ease-out";fan.style.removeProperty("--a")});
+}
+</script></body></html>

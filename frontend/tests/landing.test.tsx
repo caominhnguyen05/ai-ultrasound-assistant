@@ -6,12 +6,13 @@ vi.mock("@/lib/auth/auth0", () => ({ auth0: { getSession } }));
 vi.mock("next/navigation", () => ({ usePathname: () => pathname() }));
 
 import { CaseWalk } from "@/components/landing/case-walk";
-import { FAQ, Principles } from "@/components/landing/content-sections";
+import { FAQ } from "@/components/landing/content-sections";
 import { EndCopy } from "@/components/landing/end-section";
 import { Gallery } from "@/components/landing/gallery";
 import { HeroCopy } from "@/components/landing/hero-copy";
 import { HERO_PHOTOS, HeroSlideshow, SLIDE_MS } from "@/components/landing/hero-slideshow";
 import { LandingHeader } from "@/components/landing/landing-header";
+import { Principles } from "@/components/landing/principles";
 import { getViewer } from "@/components/landing/viewer";
 import { AppChrome } from "@/components/layout/app-chrome";
 
@@ -213,6 +214,27 @@ it("lists the principles and the questions", () => {
   }
   expect(screen.getByText("Có dùng được cho người bệnh thật không?")).toBeInTheDocument();
   expect(screen.queryByText(/Khi siêu âm, mắt bạn/)).toBeNull();
+});
+
+it("the sample sheet lets a visitor confirm a missing unit", () => {
+  render(<Principles />);
+  expect(screen.getByText("Cần xác nhận")).toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", { name: "Xác nhận mm" }));
+  expect(screen.queryByText("Cần xác nhận")).toBeNull();
+  expect(screen.queryByRole("button", { name: "Xác nhận mm" })).toBeNull();
+});
+
+it("the sample sheet marks a corrected value as typed by hand", () => {
+  render(<Principles />);
+  const input = screen.getByRole("textbox", { name: "LA" });
+  const type = (value: string) => fireEvent.change(input, { target: { value } });
+  type("43 mm");
+  expect(input).toHaveValue("43");
+  expect(screen.getByText("Nhập tay")).toBeInTheDocument();
+  type("");
+  expect(screen.getAllByText("Chưa ghi nhận")).toHaveLength(2); // this one and PASP
+  type("41");
+  expect(screen.queryByText("Nhập tay")).toBeNull();
 });
 
 it("the gallery keeps the approved pictures and captions, in order", () => {

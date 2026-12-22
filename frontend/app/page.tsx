@@ -2,12 +2,13 @@ import type { Metadata } from "next";
 import { Newsreader } from "next/font/google";
 
 import { CaseWalk } from "@/components/landing/case-walk";
-import { FAQ, Principles } from "@/components/landing/content-sections";
+import { FAQ } from "@/components/landing/content-sections";
 import { EndCopy, EndSection } from "@/components/landing/end-section";
 import { Gallery } from "@/components/landing/gallery";
 import { HeroCopy } from "@/components/landing/hero-copy";
 import { HeroSlideshow } from "@/components/landing/hero-slideshow";
 import { LandingHeader } from "@/components/landing/landing-header";
+import { Principles } from "@/components/landing/principles";
 import { ForViewer } from "@/components/landing/viewer";
 import { cn } from "@/lib/utils";
 
