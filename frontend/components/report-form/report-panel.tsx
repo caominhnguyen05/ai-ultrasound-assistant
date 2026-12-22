@@ -18,6 +18,7 @@ import {
   REPORT_SECTIONS, STATUS_CHIP_VI, TECHNICAL_FIELDS, WARNING_CHIP_VI, WARNING_VI, fieldLabel, fieldMeta,
   formatFieldValue,
 } from "@/lib/session/labels";
+import { cn } from "cn";
 
 type EvidenceProps = {
   seqById: Record<string, number>;
@@ -30,7 +31,7 @@ function FieldDetails({
   const needsCheck = field.warnings?.includes("newer_value_rejected");
   return (
     <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-      <Badge className="h-auto min-h-5 max-w-full whitespace-normal"
+      <Badge className="h-auto min-h-5 max-w-full border-foreground/20 whitespace-normal"
         variant={field.status === "recorded" ? "secondary" : "outline"}>
         {STATUS_CHIP_VI[field.status ?? "unrecorded"]}
       </Badge>
@@ -299,11 +300,8 @@ export function ReportPanel({
           <nav aria-label="Các mục báo cáo" className="flex flex-wrap gap-1">
             {REPORT_SECTIONS.map(({ id, short }) => (
               <a key={id} href={`#report-${id}`} aria-current={id === activeSection ? "location" : undefined}
-                className={buttonVariants({
-                  variant: id === activeSection ? "secondary" : "ghost",
-                  size: "sm",
-                  className: "min-h-9",
-                })}>
+                className={cn(buttonVariants({ variant: "ghost", size: "sm" }),
+                  "min-h-9 aria-[current=location]:bg-action-soft aria-[current=location]:text-action hover:border-transparent")}>
                 {id}. {short}
               </a>
             ))}

@@ -161,3 +161,19 @@ it("keeps the search box and Phiên mới usable while loading, on error and wit
   await screen.findByText("Chưa có phiên nào. Bấm “Phiên mới” để bắt đầu.");
   usable();
 });
+
+it("the delete dialog's close button closes it without deleting, and is disabled while deleting", async () => {
+  list.mockResolvedValue(page());
+  remove.mockReturnValue(new Promise(() => {}));
+  render(<SessionHistory />);
+  const open = async () => {
+    fireEvent.click(await screen.findByRole("button", { name: `Xoá phiên ${row.patient_name}` }));
+    return within(screen.getByRole("alertdialog"));
+  };
+  fireEvent.click((await open()).getByRole("button", { name: "Đóng" }));
+  await waitFor(() => expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument());
+  expect(remove).not.toHaveBeenCalled();
+  const dialog = await open();
+  fireEvent.click(dialog.getByRole("button", { name: "Xoá phiên" }));
+  expect(dialog.getByRole("button", { name: "Đóng" })).toBeDisabled();
+});

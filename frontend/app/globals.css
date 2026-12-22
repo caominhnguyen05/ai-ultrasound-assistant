@@ -123,6 +123,10 @@
 }
 
 @layer base {
+  /* Every clickable control shows the hand, not only links. */
+  button:not(:disabled), [role="option"]:not([data-disabled]), [role="menuitem"]:not([data-disabled]), [role="checkbox"]:not([data-disabled]) {
+    cursor: pointer;
+  }
   :root {
     /* Height of the sticky app header (D85); sticky offsets below it add this. */
     --app-header-h: 3.5rem;

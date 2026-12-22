@@ -9,11 +9,11 @@ const buttonVariants = cva(
       variant: {
         default: "bg-primary text-primary-foreground hover:bg-primary/80",
         outline:
-          "border-border bg-background hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50",
+          "border-border bg-background hover:border-action hover:bg-action-soft hover:text-action aria-expanded:bg-action-soft aria-expanded:text-action dark:border-input dark:bg-input/30 dark:hover:bg-input/50",
         secondary:
           "bg-secondary text-secondary-foreground hover:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)] aria-expanded:bg-secondary aria-expanded:text-secondary-foreground",
         ghost:
-          "hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:hover:bg-muted/50",
+          "hover:border-action hover:bg-action-soft hover:text-action aria-expanded:bg-action-soft aria-expanded:text-action dark:hover:bg-muted/50",
         destructive:
           "bg-destructive/10 text-destructive hover:bg-destructive/20 focus-visible:border-destructive/40 focus-visible:ring-destructive/20 dark:bg-destructive/20 dark:hover:bg-destructive/30 dark:focus-visible:ring-destructive/40",
         link: "text-primary underline-offset-4 hover:underline",
@@ -39,6 +39,10 @@ const buttonVariants = cva(
   }
 )
 
+/** One look for every "Hủy" button. Grey hover: leaving is not an action to highlight. */
+const CANCEL_STYLE =
+  "min-h-10 rounded-[6px] font-semibold hover:border-border hover:bg-muted hover:text-foreground"
+
 function Button({
   className,
   variant = "default",
@@ -54,4 +58,4 @@ function Button({
   )
 }
 
-export { Button, buttonVariants }
+export { Button, buttonVariants, CANCEL_STYLE }

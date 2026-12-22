@@ -39,6 +39,10 @@ function DialogOverlay({
   )
 }
 
+/** The round × in the top right corner of every dialog. */
+const DIALOG_CLOSE_CLASS =
+  "absolute top-3 right-3 rounded-full bg-muted text-muted-foreground hover:border-transparent hover:bg-neutral-200 hover:text-foreground"
+
 function DialogContent({
   className,
   children,
@@ -65,14 +69,14 @@ function DialogContent({
             render={
               <Button
                 variant="ghost"
-                className="absolute top-2 right-2"
+                className={DIALOG_CLOSE_CLASS}
                 size="icon-sm"
               />
             }
           >
             <XIcon
             />
-            <span className="sr-only">Close</span>
+            <span className="sr-only">Đóng</span>
           </DialogPrimitive.Close>
         )}
       </DialogPrimitive.Popup>
@@ -147,6 +151,7 @@ function DialogDescription({
 }
 
 export {
+  DIALOG_CLOSE_CLASS,
   Dialog,
   DialogClose,
   DialogContent,

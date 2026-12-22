@@ -4,7 +4,7 @@ import { FileDown, Loader2, TriangleAlert } from "lucide-react";
 import { useRef, useState } from "react";
 
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Button } from "@/components/ui/button";
+import { Button, CANCEL_STYLE } from "@/components/ui/button";
 import { PrimaryButton } from "@/components/common/primary-button";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
@@ -115,9 +115,9 @@ export function FinalizeDialog({
       <DialogTrigger render={<PrimaryButton />}>
         <FileDown aria-hidden /> {ACTION}
       </DialogTrigger>
-      <DialogContent showCloseButton={false} className="sm:max-w-xl"
+      <DialogContent className="sm:max-w-xl"
         finalFocus={() => jumpTarget.current ?? true}>
-        <DialogHeader className="-mx-4 gap-1.5 border-b px-5 pb-4">
+        <DialogHeader className="-mx-4 gap-1.5 border-b px-5 pr-14 pb-4">
           <DialogTitle className="text-lg font-semibold">Hoàn tất báo cáo</DialogTitle>
           <DialogDescription>Tệp DOCX được tạo từ phiên bản hiện tại của báo cáo.</DialogDescription>
         </DialogHeader>
@@ -193,8 +193,8 @@ export function FinalizeDialog({
           </div>
         )}
         {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
-        <DialogFooter>
-          <DialogClose render={<Button variant="outline" className="min-h-10" />}>Hủy</DialogClose>
+        <DialogFooter className="sm:grid sm:grid-cols-2">
+          <DialogClose render={<Button variant="outline" className={CANCEL_STYLE} />}>Hủy</DialogClose>
           <PrimaryButton disabled={disabled} onClick={confirm}>
             {sending ? <><Loader2 aria-hidden className="motion-safe:animate-spin" /> Đang tạo tệp…</>
               : <><FileDown aria-hidden /> {ACTION}</>}
