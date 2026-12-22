@@ -147,6 +147,7 @@ Rules for agents: never change PENDING/ASSUMED to CONFIRMED without explicit use
 | D92 | CONFIRMED | App font is Be Vietnam Pro, weights 400 to 700, replacing Inter (user chose it 2026-12-22 after comparing both in the running app). |
 | D93 | CONFIRMED | The server status badge on the history page is hidden when server and database work; the waiting and failure messages stay (user, 2026-12-22). |
 | D94 | CONFIRMED | The header no longer shows the "Dữ liệu giả lập" label (user, 2026-12-22; changes D85). The synthetic-data confirmation when creating a session stays (`docs/SAFETY.md`). |
+| D95 | CONFIRMED | The session patient bar (name, code, date, status, exports, "Hoàn tất & tải DOCX") stays pinned under the app header. At the top of the page it looks as before; once scrolled it becomes a rounded box with a very light grey background (user, 2026-12-22). |
 
 ## Still open
 | ID | Status | Question |
