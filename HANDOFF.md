@@ -1,5 +1,11 @@
 # Agent handoff
 
+## S6-UI1 visual refresh (2026-12-22, branch `s6-ui1-visual-refresh`, not pushed)
+- Shared primary button, new logo and tab icon, compact recordings list, restyled history page (D91). Frontend only.
+- Verification: vitest 246 passed (31 files), eslint clean, `next build` succeeded. Screenshots with mocked API at 1440 and 1024 px; the report card is pixel-identical to `main` at both widths. Keyboard focus visible on the search box, primary buttons, session name, recording header and "Nghe lại".
+- Not checked: the login page on screen (it redirects when login is disabled; its link carries the new class); real microphone and production.
+- Next: user review in the browser, then push/PR. Open: the paper-form report.
+
 ## S5-QA1 result (production, 2026-12-22)
 Account `doctor-test-1`, session QA-S5-001 (synthetic, deleted at the end), clips full-01 01–03. Plan: `docs/plans/S5-QA1-reopen-reexport-delete.md`.
 - **Prepare:** the session was created in the UI; the three clips were uploaded from the signed-in page (Chrome cannot grant the microphone); extraction ran from "Thử lại" (report v2: LVIDd 52, LVIDs 38, FS 27, LA 41, RV 24 recorded, Ao 30 "cần xác nhận"). Finalize showed 4 non-blocking warnings and 12 blank items; with the acknowledgement ticked it created export v2 (`phieu-sieu-am-tim_QA-S5-001_20261222_v2.docx`) and the browser saved it.
