@@ -58,3 +58,20 @@ it("shows the exam date read-only", () => {
   render(<NewSessionForm />);
   expect(screen.getByText("Ngày thực hiện")).toBeInTheDocument();
 });
+
+// Next keeps this page mounted after navigating away (cacheComponents), so it must reset itself.
+it("is blank and usable again after a session is created", async () => {
+  createSession.mockResolvedValue({ id: "abc" });
+  render(<NewSessionForm />);
+  const name = screen.getByLabelText(/Họ và tên/);
+  const confirm = screen.getByRole("checkbox", { name: /dữ liệu giả lập/ });
+  fireEvent.change(name, { target: { value: "Nguyễn Văn Thử" } });
+  fireEvent.change(screen.getByLabelText(/Mã người bệnh/), { target: { value: "BN001" } });
+  fireEvent.click(confirm);
+  fireEvent.click(screen.getByRole("button", { name: "Tạo phiên" }));
+  await waitFor(() => expect(push).toHaveBeenCalled());
+  expect(screen.getByRole("button", { name: "Tạo phiên" })).toBeEnabled();
+  expect(name).toHaveValue("");
+  expect(screen.getByLabelText(/Mã người bệnh/)).toHaveValue("");
+  expect(confirm).not.toBeChecked();
+});

@@ -65,6 +65,9 @@ export function NewSessionForm() {
         ...rest,
         sex: sex === "" ? null : sex,
       });
+      // Next keeps this page's state after navigating away, so leave it ready for the next session.
+      setValues(emptyNewSession);
+      setSubmitting(false);
       router.push(`/sessions/${created.id}`);
     } catch (error) {
       setApiError(
