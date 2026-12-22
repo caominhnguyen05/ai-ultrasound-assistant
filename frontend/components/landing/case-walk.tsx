@@ -23,7 +23,7 @@ const FRAMES = {
     sizes: "(max-width: 820px) 84vw, 106vh",
   },
   document: {
-    box: "h-[58vh] aspect-[.773] min-[821px]:h-[86vh]",
+    box: "h-[58vh] aspect-[.773] min-[821px]:h-[80vh]",
     img: "rounded-[3px] shadow-[0_24px_70px_rgb(18_43_58/.24)]", sizes: "67vh",
   },
 };
@@ -43,7 +43,7 @@ const ITEMS: Item[] = [
   { src: "/landing/docx.webp", alt: "Phiếu kết quả siêu âm tim dạng DOCX", frame: "document" },
 ];
 
-/** One exam in four steps (mockup B). On wide screens the section is pinned and scrolling down
+/** One exam in four steps (mockup B; the top padding and the 80vh document leave room for the header). On wide screens the section is pinned and scrolling down
  *  moves the strip sideways; on narrow screens the strip is swiped. */
 export function CaseWalk() {
   const section = useRef<HTMLElement>(null);
@@ -83,7 +83,7 @@ export function CaseWalk() {
 
   return (
     <section ref={section} id="ca-kham" aria-label="Một ca khám" className="min-[821px]:h-[560vh]">
-      <div className="pt-14 pb-[50px] min-[821px]:sticky min-[821px]:top-0 min-[821px]:flex min-[821px]:h-screen min-[821px]:min-h-[600px] min-[821px]:items-center min-[821px]:overflow-hidden min-[821px]:py-0">
+      <div className="pt-14 pb-[50px] min-[821px]:sticky min-[821px]:top-0 min-[821px]:flex min-[821px]:h-screen min-[821px]:min-h-[600px] min-[821px]:items-center min-[821px]:overflow-hidden min-[821px]:pt-14 min-[821px]:pb-0">
         <div ref={track} data-slot="walk-track"
           className={cn("flex snap-x snap-mandatory items-center gap-[clamp(28px,4vw,72px)] overflow-x-auto",
             "min-[821px]:w-max min-[821px]:snap-none min-[821px]:overflow-visible min-[821px]:will-change-transform", EDGE)}>

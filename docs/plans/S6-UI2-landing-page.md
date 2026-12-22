@@ -13,6 +13,7 @@ Goal: a public page at `/` that introduces the app to doctors and leads them to 
 | `components/landing/viewer.tsx` | Reads the session on the server; streams the signed-in parts |
 | `components/landing/hero-slideshow.tsx` | Rotating photos and thumbnails (client) |
 | `components/landing/gallery.tsx` | Picture strip: drag, swipe, arrows, arrow keys (client) |
+| `components/landing/floating-header.tsx` | Fixed header frame that becomes a floating box (client) |
 | `components/landing/case-walk.tsx` | The four steps of mockup B, moved sideways by scrolling (client) |
 | `components/landing/content-sections.tsx` | Principles, FAQ |
 | `components/landing/landing-header.tsx`, `hero-copy.tsx`, `end-section.tsx` | Header, title or greeting, closing section |

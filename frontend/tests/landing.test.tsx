@@ -64,6 +64,19 @@ it("the landing header links its logo to the page itself and names the walk sect
   expect(screen.getByRole("link", { name: "Một ca khám" })).toHaveAttribute("href", "#ca-kham");
 });
 
+it("the header stays on screen and becomes a dark floating box once the page is scrolled", () => {
+  const scrollTo = (y: number) => { vi.stubGlobal("scrollY", y); fireEvent.scroll(window); };
+  render(<LandingHeader viewer={GUEST} />);
+  const header = screen.getByRole("banner");
+  const box = header.firstElementChild!;
+  expect(header).toHaveClass("fixed");
+  expect(box).not.toHaveClass("bg-landing-ink");
+  scrollTo(400);
+  expect(box).toHaveClass("bg-landing-ink", "rounded-[10px]");
+  scrollTo(0);
+  expect(box).not.toHaveClass("bg-landing-ink");
+});
+
 it("the closing section keeps the prototype notice next to its button", () => {
   render(<EndCopy viewer={GUEST} />);
   expect(screen.getByRole("link", { name: "Đăng nhập" })).toHaveAttribute("href", LOGIN);

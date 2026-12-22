@@ -11,7 +11,7 @@ import type { Viewer } from "./viewer";
 export function EndSection({ children }: { children: ReactNode }) {
   return (
     <section className={cn("pb-[clamp(20px,4.5vw,72px)]", EDGE)}>
-      <div className="relative flex min-h-[min(82vh,760px)] items-end overflow-hidden rounded-[20px] bg-landing-ink text-white">
+      <div className="relative flex min-h-[min(77vh,760px)] items-end overflow-hidden rounded-[20px] bg-landing-ink text-white">
         <Image src="/landing/doctor.jpg" alt="" fill sizes="max(92vw, 55vh)" className="object-cover" />
         <div aria-hidden className="absolute inset-0 bg-[linear-gradient(90deg,rgb(9_38_54/.6),rgb(9_38_54/.1)_80%),linear-gradient(0deg,rgb(9_38_54/.9),rgb(9_38_54/.25)_75%)]" />
         <div className="relative p-[clamp(24px,4.5vw,72px)]">{children}</div>
