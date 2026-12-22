@@ -1,5 +1,12 @@
 # Agent handoff
 
+## S6-UI1 done (production, 2026-12-22, after PR #51)
+Vercel reported the deploy of `6133af9` as successful. Checked on the live site with test accounts.
+- **Passed:** account menu for an account without a name (header shows the part before "@", box shows the email once) and with a name (name beside the avatar; name and full email in the box); sign-out from the menu; 390 px width (avatar only, no horizontal scroll); 404 page; missing session ("Không tìm thấy phiên." with "Về lịch sử phiên", no retry).
+- **Not checked on production:** a very long name (checked locally), the crash page, the Space fix, the loading skeletons, the header on the exam screen, a real microphone.
+- **Open:** "Cài đặt tài khoản" is a placeholder and does nothing.
+- **Next:** S6-QA1 (Playwright E2E; the new dependency needs approval). S6-AI1 waits for the full-03 recording (P07).
+
 ## Account menu (2026-12-22, branch `s6-ui1-states`)
 - `components/layout/account-menu.tsx` restyled after the Auth0 menu (D101). `main` (with PR #50) is merged into the branch.
 - Checked locally with a temporary preview page (long name, email as name, 390 px); not checked on production.
