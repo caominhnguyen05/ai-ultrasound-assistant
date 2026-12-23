@@ -12,6 +12,7 @@ import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
+import { Toaster } from "@/components/ui/toast";
 import { TableCell } from "@/components/ui/table";
 import { listAccounts, resendPasswordEmail, unlockAccount } from "@/lib/api/admin";
 import { ApiError } from "@/lib/api/client";
@@ -21,6 +22,7 @@ import { formatExportTime } from "@/lib/session/finalize";
 import { ADMIN_PAGE_SIZE, AdminTable, AdminTableRow, AdminTableSkeleton } from "./admin-table";
 import { CreateAccountDialog } from "./create-account-dialog";
 import { LockAccountDialog } from "./lock-account-dialog";
+import { notify, type NoticeType } from "./notify";
 import { RenameAccountDialog } from "./rename-account-dialog";
 import { useAction } from "./use-action";
 
@@ -30,13 +32,14 @@ type Open = { kind: "create" } | { kind: "rename" | "lock"; account: Account };
 const MENU_ITEM = "min-h-10 cursor-pointer rounded-lg px-3";
 const RESEND_HINT = "hãy chọn “Gửi lại email đặt mật khẩu”.";
 
-function createdMessage({ email_sent, already_in_auth0 }: AccountCreated): string {
+/** A warning when the doctor may still have no password link. */
+function createdNotice({ email_sent, already_in_auth0 }: AccountCreated): [NoticeType, string] {
   if (already_in_auth0) {
-    return `Đã thêm tài khoản có sẵn trên Auth0. Mật khẩu cũ vẫn dùng được; nếu bác sĩ chưa có mật khẩu, ${RESEND_HINT}`;
+    return ["warning", `Đã thêm tài khoản có sẵn trên Auth0. Mật khẩu cũ vẫn dùng được; nếu bác sĩ chưa có mật khẩu, ${RESEND_HINT}`];
   }
   return email_sent
-    ? "Đã tạo tài khoản và gửi email đặt mật khẩu."
-    : "Đã tạo tài khoản nhưng chưa gửi được email. Hãy chọn “Gửi lại email đặt mật khẩu”.";
+    ? ["success", "Đã tạo tài khoản và gửi email đặt mật khẩu."]
+    : ["warning", "Đã tạo tài khoản nhưng chưa gửi được email. Hãy chọn “Gửi lại email đặt mật khẩu”."];
 }
 
 function AccountStatus({ status }: { status: Account["status"] }) {
@@ -60,8 +63,7 @@ export function AccountsTable() {
   const [result, setResult] = useState<{ query: Query; data: AccountPage }>();
   const [failure, setFailure] = useState<{ query: Query; message: string }>();
   const [open, setOpen] = useState<Open>();
-  const [notice, setNotice] = useState<string>();
-  const action = useAction();
+  const action = useAction((message) => notify("error", message));
 
   useEffect(() => {
     const q = input.trim();
@@ -91,14 +93,13 @@ export function AccountsTable() {
   const error = failure?.query === query ? failure.message : undefined;
   const reload = () => setQuery((current) => ({ ...current }));
 
-  function done(message: string) {
+  function done(message: string, type: NoticeType = "success") {
     setOpen(undefined);
-    setNotice(message);
+    notify(type, message);
     reload();
   }
 
   function runRowAction(call: () => Promise<unknown>, message: string) {
-    setNotice(undefined);
     void action.run(async () => {
       await call();
       done(message);
@@ -118,10 +119,6 @@ export function AccountsTable() {
           <Plus aria-hidden /> Tạo tài khoản
         </PrimaryButton>
       </div>
-      <div aria-live="polite" className="empty:hidden">
-        {notice && <Alert role="status">{notice}</Alert>}
-      </div>
-      {action.error && <Alert variant="destructive">{action.error}</Alert>}
       <div aria-busy={loading && !error} className="grid min-w-0 gap-3">
         {error ? (
           <div className="grid justify-items-start gap-2">
@@ -183,7 +180,10 @@ export function AccountsTable() {
         )}
       </div>
       {open?.kind === "create" && (
-        <CreateAccountDialog onClose={() => setOpen(undefined)} onCreated={(created) => done(createdMessage(created))} />
+        <CreateAccountDialog onClose={() => setOpen(undefined)} onCreated={(created) => {
+          const [type, message] = createdNotice(created);
+          done(message, type);
+        }} />
       )}
       {open?.kind === "rename" && (
         <RenameAccountDialog account={open.account} onClose={() => setOpen(undefined)}
@@ -193,6 +193,7 @@ export function AccountsTable() {
         <LockAccountDialog account={open.account} onClose={() => setOpen(undefined)}
           onLocked={() => done(`Đã khóa tài khoản ${open.account.name}.`)} />
       )}
+      <Toaster />
     </section>
   );
 }

@@ -1,5 +1,9 @@
 # Agent handoff
 
+## Admin notices as toasts (2026-12-23, branch `admin-toast`, not merged)
+- The results of actions on the accounts page are shadcn/ui toasts at the bottom centre (`components/ui/toast.tsx`, `components/admin/notify.ts`). Success closes after 4 s; warnings and errors stay until closed; one notice at a time. This also settles the two deferred review notes about notices (an unsent email looked like success; an old error stayed beside a later success).
+- Verification: frontend 352 passed, eslint, tsc and `next build` clean. Seen in Chrome with login disabled at 1536 and 390 px. No new package.
+
 ## Admins do not work with sessions (2026-12-23, branch `admin-no-sessions`, not merged)
 - D109: an account with `manage:accounts` gets 403 `admin_no_sessions` on session routes (`require_doctor` in `app/api/deps.py`); `frontend/proxy.ts` sends it from `/sessions` to `/admin` (`lib/auth/role.ts`), and the header offers it no session links.
 - Verification: backend 492 passed, ruff clean; frontend 349 passed, eslint, tsc and `next build` clean; 4 E2E scenarios passed. Not tried with a real Auth0 login.
