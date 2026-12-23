@@ -17,7 +17,7 @@ export function AdminTable({ label, columns, menuColumn, children }: Columns & {
           {columns.map((column) => (
             <TableHead key={column} className="h-9 text-[13px] text-panel-muted">{column}</TableHead>
           ))}
-          {menuColumn && <TableHead><span className="sr-only">{menuColumn}</span></TableHead>}
+          {menuColumn && <TableHead className="h-9"><span className="sr-only">{menuColumn}</span></TableHead>}
         </TableRow>
       </TableHeader>
       <TableBody>{children}</TableBody>
