@@ -146,7 +146,7 @@ Auth0 calls (connection `Username-Password-Authentication`):
 
 | Route | Result |
 |---|---|
-| `GET /api/admin/accounts?q&page&limit` | `AccountPage {items: AccountOut[], total, page, limit}`, name order |
+| `GET /api/admin/accounts?q&page&limit` | `AccountPage {items: AccountOut[], total, page, limit}`, latest sign-in first, never signed in last by name |
 | `POST /api/admin/accounts` `{name, email}` | 201 `AccountCreated {account, email_sent: bool, already_in_auth0: bool}` |
 | `PATCH /api/admin/accounts/{account_id}` `{name}` | `AccountOut` |
 | `POST .../{account_id}/lock`, `/unlock` | `AccountOut` |

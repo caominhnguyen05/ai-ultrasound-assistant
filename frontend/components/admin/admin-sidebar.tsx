@@ -5,9 +5,11 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 import {
-  Sidebar, SidebarContent, SidebarFooter, SidebarGroup, SidebarGroupLabel, SidebarMenu, SidebarMenuButton,
-  SidebarMenuItem, useSidebar,
+  Sidebar, SidebarContent, SidebarFooter, SidebarGroup, SidebarGroupLabel, SidebarHeader, SidebarMenu,
+  SidebarMenuButton, SidebarMenuItem, useSidebar,
 } from "@/components/ui/sidebar";
+
+import { SidebarBrand } from "./sidebar-brand";
 
 const PAGES = [
   { href: "/admin", label: "Tài khoản", icon: Users },
@@ -23,13 +25,16 @@ export function AdminHeading() {
   return <h1 className="text-2xl font-bold">{PAGES.find((page) => page.href === path)?.label ?? "Quản trị"}</h1>;
 }
 
-/** The admin pages, with sign-out at the end. It starts below the app header; on a phone it is a
- *  panel over the page, which a chosen link closes. */
-export function AdminSidebar() {
+/** The whole frame of the admin pages: brand on top, the pages, then who is signed in and sign-out.
+ *  On a phone it is a panel over the page, which a chosen link closes. */
+export function AdminSidebar({ account }: { account: string | null }) {
   const path = usePathname();
   const { setOpenMobile } = useSidebar();
   return (
-    <Sidebar collapsible="icon" className="top-(--app-header-h) h-[calc(100svh-var(--app-header-h))]">
+    <Sidebar collapsible="icon">
+      <SidebarHeader className="border-b">
+        <SidebarBrand />
+      </SidebarHeader>
       <SidebarContent>
         <nav aria-label="Các trang quản trị">
           <SidebarGroup>
@@ -49,6 +54,11 @@ export function AdminSidebar() {
         </nav>
       </SidebarContent>
       <SidebarFooter className="border-t">
+        {account && (
+          <p title={account} className="truncate px-3 pt-1 text-[13px] text-panel-muted group-data-[collapsible=icon]:hidden">
+            {account}
+          </p>
+        )}
         <SidebarMenu>
           <SidebarMenuItem>
             {/* A plain anchor: /auth/logout is served by the Auth0 SDK, not by a page. */}

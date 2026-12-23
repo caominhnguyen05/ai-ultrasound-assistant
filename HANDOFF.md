@@ -1,15 +1,19 @@
 # Agent handoff
 
-## Admin notices as toasts (2026-12-23, branch `admin-toast`, not merged)
+## Admin sidebar and list order (2026-12-23, branch `admin-sidebar-brand`, not merged)
+- D110: the toggle is inside the sidebar (`components/admin/sidebar-brand.tsx`); closed, the logo turns into it on hover or keyboard focus. Admin pages have no app header: logo and signed-in account are in the sidebar; phones keep a toggle beside the page heading. Accounts are listed by latest sign-in, never signed in last by name.
+- Verification: backend 493 passed, ruff clean; frontend 357 of 358 passed in the full run, the one timeout (`workspace.test.tsx`) passed when rerun alone (10/10); eslint, tsc, `next build` and 4 E2E scenarios passed. Seen with Playwright and login disabled at 1270 and 390 px. Not tried with a real Auth0 login.
+
+## Admin notices as toasts (2026-12-23, branch `admin-toast`, merged in PR #62)
 - The results of actions on the accounts page are shadcn/ui toasts at the bottom centre (`components/ui/toast.tsx`, `components/admin/notify.ts`). Success closes after 4 s; warnings and errors stay until closed; one notice at a time. This also settles the two deferred review notes about notices (an unsent email looked like success; an old error stayed beside a later success).
 - Verification: frontend 352 passed, eslint, tsc and `next build` clean. Seen in Chrome with login disabled at 1536 and 390 px. No new package.
 
-## Admins do not work with sessions (2026-12-23, branch `admin-no-sessions`, not merged)
+## Admins do not work with sessions (2026-12-23, branch `admin-no-sessions`, merged in PR #61)
 - D109: an account with `manage:accounts` gets 403 `admin_no_sessions` on session routes (`require_doctor` in `app/api/deps.py`); `frontend/proxy.ts` sends it from `/sessions` to `/admin` (`lib/auth/role.ts`), and the header offers it no session links.
 - Verification: backend 492 passed, ruff clean; frontend 349 passed, eslint, tsc and `next build` clean; 4 E2E scenarios passed. Not tried with a real Auth0 login.
 - Admin work and exams need two accounts. No new settings or migration.
 
-## Admin dashboard (2026-12-23, branch `admin-dashboard`, not merged)
+## Admin dashboard (2026-12-23, branch `admin-dashboard`, merged in PR #60)
 - `/admin` manages doctor accounts, shows usage numbers and an action log (D108). Backend: `app/auth/gate.py` (who may come in), `app/auth/directory.py` (Auth0), `app/services/accounts.py`, `app/api/routes/admin.py`. Frontend: `components/admin/`.
 - **Do not merge before the import.** The app now refuses every Auth0 user who is not in `accounts`. Follow `docs/AUTH0_SETUP.md` section 8: Auth0 settings, Render values, migration `0007_accounts`, `python -m scripts.import_auth0_users`, then merge.
 - Verification: backend 489 passed (after the fixes from an independent review of the branch), ruff clean; frontend 343 passed, eslint and tsc clean, `next build` succeeded; the 4 existing E2E scenarios passed. Admin pages checked in Chrome with login disabled at 390, 1024 and 1440 px: no horizontal page scroll, focus visible. The three pages are entries of a shadcn/ui sidebar with sign-out at its end; both tables share one style (`components/admin/admin-table.tsx`): 40 px rows, 15 a page.

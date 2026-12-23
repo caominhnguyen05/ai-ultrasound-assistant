@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { primaryButtonClass } from "@/components/common/primary-button";
 
 import { AccountMenu } from "./account-menu";
+import { HideOnAdminPages } from "./app-chrome";
 import { HistoryNavLink } from "./history-nav-link";
 import { NewSessionLink } from "./new-session-link";
 import { BrandLogo } from "@/components/layout/brand-logo";
@@ -12,7 +13,8 @@ import { PageContainer } from "./page-container";
 const TITLE = "Trợ lý báo cáo siêu âm tim";
 
 /** App header (D85): brand link to the landing page and "Lịch sử phiên" (D105), "Phiên mới". Sticky at the top
- *  (height `--app-header-h`); the report tab bar and recorder panel sit below it. */
+ *  (height `--app-header-h`); the report tab bar and recorder panel sit below it. Not on the admin
+ *  pages, unless a doctor opens one and gets the 404 page there. */
 export type HeaderAuth = "in" | "out" | "off" | "pending";
 
 export type HeaderUser = {
@@ -24,7 +26,7 @@ export type HeaderUser = {
 /** `auth`: "out" shows only the sign-in link; "in" adds the profile menu; "off" (local development
  *  without login) shows the history and new-session links; an `admin` gets neither (D109); "pending" shows the brand while the session is read. */
 export function AppHeader({ auth = "off", user, admin = false }: { auth?: HeaderAuth; user?: HeaderUser; admin?: boolean }) {
-  return (
+  const header = (
     <header className="sticky top-0 z-30 h-14 border-b bg-background">
       <PageContainer className="flex h-full items-center justify-between gap-4">
         <Link href="/" aria-label={TITLE}
@@ -48,5 +50,12 @@ export function AppHeader({ auth = "off", user, admin = false }: { auth?: Header
         </div>
       </PageContainer>
     </header>
+  );
+  if (auth === "out" || (auth === "in" && !admin)) return header;
+  // usePathname() must stream inside Suspense; until then the header stands as it is.
+  return (
+    <Suspense fallback={header}>
+      <HideOnAdminPages>{header}</HideOnAdminPages>
+    </Suspense>
   );
 }

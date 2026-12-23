@@ -94,3 +94,26 @@ it("opens the sidebar as a panel on a phone and closes it after a page is chosen
   fireEvent.click(link);
   await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
 });
+
+it("holds the brand and the toggle inside the sidebar, above the pages", async () => {
+  me.mockResolvedValue({ name: "A", email: "a@x.test", is_admin: true, can_use_sessions: false });
+  show();
+  const brand = await screen.findByRole("link", { name: "Trợ lý báo cáo siêu âm tim" });
+  const sidebar = brand.closest<HTMLElement>("[data-slot=sidebar-container]")!;
+  expect(brand.querySelector("[data-slot=brand-logo]")).not.toBeNull();
+  expect(within(sidebar).getByRole("button", { name: "Đóng thanh bên" })).toBeInTheDocument();
+  expect(within(sidebar).getByText("A")).toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: "Mở thanh bên" })).not.toBeInTheDocument();
+});
+
+it("turns the logo of a closed sidebar into the button that opens it", async () => {
+  me.mockResolvedValue({ name: "A", email: "a@x.test", is_admin: true, can_use_sessions: false });
+  show();
+  fireEvent.click(await screen.findByRole("button", { name: "Đóng thanh bên" }));
+  const open = screen.getByRole("button", { name: "Mở thanh bên" });
+  expect(open.querySelector("[data-slot=brand-logo]")).not.toBeNull();
+  expect(screen.queryByRole("button", { name: "Đóng thanh bên" })).not.toBeInTheDocument();
+  fireEvent.click(open);
+  expect(screen.getByRole("button", { name: "Đóng thanh bên" })).toBeInTheDocument();
+});
+

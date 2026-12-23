@@ -345,3 +345,27 @@ def test_a_failed_statement_does_not_print_its_values(client, db_app):
     with pytest.raises(SQLAlchemyError) as caught, db_app.state.engine.connect() as conn:
         conn.execute(text("SELECT * FROM missing WHERE email = :e"), {"e": "an@x.test"})
     assert "an@x.test" not in str(caught.value)
+
+
+def test_accounts_are_listed_by_latest_sign_in(client, db_app, admin):
+    """Never signed in goes last, in name order."""
+    for name, sub, signed_in in (
+        ("BS. An", "auth0|an", None),
+        ("BS. Bình", "auth0|binh", "2026-12-01T08:00:00+00:00"),
+        ("BS. Chi", "auth0|chi", "2026-12-02T08:00:00+00:00"),
+        ("BS. Dũng", "auth0|dung", None),
+    ):
+        add_account(db_app, sub, name=name)
+        with db_app.state.engine.begin() as conn:
+            conn.execute(
+                text("UPDATE accounts SET last_login_at = :at WHERE auth0_sub = :sub"),
+                {"at": signed_in, "sub": sub},
+            )
+    assert names(accounts(client, admin)) == [
+        "BS. Chi",
+        "BS. Bình",
+        "BS. An",
+        "BS. Dũng",
+        "Quản Trị",
+    ]
+    assert names(accounts(client, admin, page=2, limit=2)) == ["BS. An", "BS. Dũng"]
