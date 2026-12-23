@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 
 import { cn } from "@/lib/utils";
 
-import { LandingLink, LoginButton } from "./landing-button";
+import { LoginButton, StartLink } from "./landing-button";
 import { Reveal } from "./reveal";
 import { DISPLAY, EDGE } from "./styles";
 import type { Viewer } from "./viewer";
@@ -28,11 +28,11 @@ export function EndCopy({ viewer }: { viewer: Viewer }) {
     <>
       <Reveal>
         <h2 className={cn(DISPLAY, "mb-7 text-[clamp(42px,6vw,100px)] leading-[1.12]")}>
-          {viewer.signedIn ? "Sẵn sàng cho ca tiếp theo" : "Bắt đầu ca đầu tiên"}
+          {!viewer.signedIn ? "Bắt đầu ca đầu tiên" : viewer.admin ? "Quản lý ứng dụng" : "Sẵn sàng cho ca tiếp theo"}
         </h2>
       </Reveal>
       <Reveal order={1}>
-        {viewer.signedIn ? <LandingLink href="/sessions/new">Tạo phiên mới</LandingLink> : <LoginButton />}
+        {viewer.signedIn ? <StartLink admin={viewer.admin} /> : <LoginButton />}
       </Reveal>
       <Reveal order={2}>
         <p className="mt-7 max-w-[44em]">

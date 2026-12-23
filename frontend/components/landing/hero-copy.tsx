@@ -1,6 +1,6 @@
 import { cn } from "@/lib/utils";
 
-import { LandingLink, LoginButton } from "./landing-button";
+import { LoginButton, StartLink } from "./landing-button";
 import { Rise } from "./rise";
 import { DISPLAY } from "./styles";
 import type { Viewer } from "./viewer";
@@ -14,8 +14,10 @@ export function HeroCopy({ viewer }: { viewer: Viewer }) {
         <h1 className={cn(DISPLAY, "text-[clamp(46px,7.2vw,124px)] leading-[1.12] wrap-anywhere")}>
           <Rise as="span" className="inline-block">Xin chào{viewer.name && `, ${viewer.name}`}</Rise>
         </h1>
-        <Rise as="p" order={1} className={SUBTITLE}>Bắt đầu một phiên mới, hoặc mở lại phiếu bạn đang làm dở.</Rise>
-        <Rise order={2}><LandingLink href="/sessions/new">Tạo phiên mới</LandingLink></Rise>
+        <Rise as="p" order={1} className={SUBTITLE}>
+          {viewer.admin ? "Quản lý tài khoản bác sĩ và xem số liệu sử dụng." : "Bắt đầu một phiên mới, hoặc mở lại phiếu bạn đang làm dở."}
+        </Rise>
+        <Rise order={2}><StartLink admin={viewer.admin} /></Rise>
       </div>
     );
   }

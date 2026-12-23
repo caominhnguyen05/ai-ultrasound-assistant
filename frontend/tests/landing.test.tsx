@@ -46,6 +46,18 @@ it("a signed-in doctor is greeted by name and can start a session", () => {
   expect(screen.queryByRole("link", { name: "Đăng nhập" })).toBeNull();
 });
 
+it("an admin is led to the admin pages, never to exam sessions", () => {
+  const viewer = { signedIn: true, name: "Quản Trị", admin: true } as const;
+  render(<><LandingHeader viewer={viewer} /><HeroCopy viewer={viewer} /><EndCopy viewer={viewer} /></>);
+  expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Xin chào, Quản Trị");
+  expect(screen.getByText("Quản lý tài khoản bác sĩ và xem số liệu sử dụng.")).toBeInTheDocument();
+  expect(screen.getByRole("heading", { level: 2 })).toHaveTextContent("Quản lý ứng dụng");
+  const links = screen.getAllByRole("link", { name: "Vào trang quản trị" });
+  expect(links.map((a) => a.getAttribute("href"))).toEqual(["/admin", "/admin"]);
+  expect(screen.getByRole("link", { name: "Vào ứng dụng" })).toHaveAttribute("href", "/admin");
+  expect(screen.queryByText(/phiên mới/i)).toBeNull();
+});
+
 it("greets without a dangling comma when no name is known", () => {
   render(<HeroCopy viewer={{ signedIn: true }} />);
   expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Xin chào");
@@ -97,6 +109,9 @@ it("reads the viewer from the Auth0 session, with the same name as the account m
   expect(await getViewer()).toEqual({ signedIn: false });
   getSession.mockResolvedValue({ user: { name: "lananh@example.com", nickname: "lananh", email: "lananh@example.com" } });
   expect(await getViewer()).toEqual({ signedIn: true, name: "lananh" });
+  const accessToken = `h.${btoa(JSON.stringify({ permissions: ["manage:accounts"] }))}.s`;
+  getSession.mockResolvedValue({ user: { email: "qt@example.com" }, tokenSet: { accessToken } });
+  expect(await getViewer()).toEqual({ signedIn: true, name: "qt", admin: true });
 });
 
 it("without login (local development) the viewer is signed in and no session is read", async () => {

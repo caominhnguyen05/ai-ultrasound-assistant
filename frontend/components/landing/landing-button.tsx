@@ -10,6 +10,13 @@ export function LoginButton() {
   return <a href="/auth/login?returnTo=/sessions" className={WHITE}>Đăng nhập</a>;
 }
 
+/** Where someone signed in goes to work: an admin has no exam sessions (D109). */
+export function StartLink({ admin }: { admin?: boolean }) {
+  return admin
+    ? <LandingLink href="/admin">Vào trang quản trị</LandingLink>
+    : <LandingLink href="/sessions/new">Tạo phiên mới</LandingLink>;
+}
+
 export function LandingLink({ href, children }: { href: string; children: string }) {
   return <Link href={href} className={WHITE}>{children}</Link>;
 }
