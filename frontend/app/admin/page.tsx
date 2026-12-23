@@ -1,3 +1,5 @@
+import { AccountsTable } from "@/components/admin/accounts-table";
+
 export default function AdminAccountsPage() {
-  return null;
+  return <AccountsTable />;
 }

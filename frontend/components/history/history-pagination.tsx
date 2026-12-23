@@ -11,16 +11,18 @@ export function pageWindow(page: number, pages: number): (number | "gap")[] {
   );
 }
 
-type Props = { page: number; pages: number; total: number; limit: number; onPage: (page: number) => void };
+type Props = { page: number; pages: number; total: number; limit: number; onPage: (page: number) => void;
+  /** What is counted, and the name of this pagination. */
+  noun?: string; label?: string };
 
-export function HistoryPagination({ page, pages, total, limit, onPage }: Props) {
+export function HistoryPagination({ page, pages, total, limit, onPage, noun = "phiên", label = "Phân trang lịch sử" }: Props) {
   if (total <= limit) return null;
   return (
     <div className="flex flex-wrap items-center justify-between gap-2 border-t px-3 pt-3">
       <p className="text-sm text-muted-foreground">
-        Hiển thị {(page - 1) * limit + 1}–{Math.min(page * limit, total)} trên {total} phiên
+        Hiển thị {(page - 1) * limit + 1}–{Math.min(page * limit, total)} trên {total} {noun}
       </p>
-      <Pagination aria-label="Phân trang lịch sử" className="mx-0 w-auto max-w-full justify-start">
+      <Pagination aria-label={label} className="mx-0 w-auto max-w-full justify-start">
         <PaginationContent className="flex-wrap">
           <PaginationItem>
             <Button aria-label="Trước" size="sm" variant="ghost" disabled={page === 1} onClick={() => onPage(page - 1)}>
