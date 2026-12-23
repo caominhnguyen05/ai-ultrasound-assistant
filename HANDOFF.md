@@ -1,8 +1,12 @@
 # Agent handoff
 
-## Admin list without the signed-in admin (2026-12-23, branch `admin-hide-self`, not merged)
+## Landing page for admins (2026-12-23, branch `admin-landing-copy`, not merged)
+- D113: `getViewer` marks an admin (`isAdminSession`), and the hero, closing section and header lead to `/admin` (`StartLink` in `components/landing/landing-button.tsx`). The sidebar's account box is smaller (264 px wide, `components/admin/sidebar-account.tsx`).
+- Verification: frontend 369 passed, eslint, tsc and `next build` clean; the box measured in Chrome at 1100 and 390 px. The admin landing texts are covered by tests only, not seen with a real login.
+
+## Admin list without the signed-in admin (2026-12-23, branch `admin-hide-self`, merged in PR #66)
 - D112: `list_accounts` and `overview` in `app/storage/admin_queries.py` leave out the caller's own account. The row must stay in `accounts`; deleting it locks the admin out. No migration, no frontend change.
-- Verification: backend 494 passed, ruff clean; the 34 frontend admin tests passed. Not tried on production.
+- Verification: backend 494 passed, ruff clean; the 34 frontend admin tests passed. Checked on production after the merge: list, search, overview and log.
 
 ## Landing page motion (2026-12-23, branch `landing-motion`, merged in PR #65)
 - D111, new dependency `motion` 15 (about 20 kB gzipped on `/`). Shared rhythm in `components/landing/motion.ts`; `rise.tsx` (hero lines), `reveal.tsx` (principles, gallery and closing section), `faq-item.tsx`, a spring in `case-walk.tsx`, photo drift in `hero-slideshow.tsx`.

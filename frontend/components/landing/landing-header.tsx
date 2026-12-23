@@ -26,7 +26,7 @@ export function LandingHeader({ viewer }: { viewer: Viewer }) {
             {label}
           </a>
         ))}
-        {viewer.signedIn ? <LandingLink href="/sessions">Vào ứng dụng</LandingLink> : <LoginButton />}
+        {viewer.signedIn ? <LandingLink href={viewer.admin ? "/admin" : "/sessions"}>Vào ứng dụng</LandingLink> : <LoginButton />}
       </nav>
     </FloatingHeader>
   );
