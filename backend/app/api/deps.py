@@ -6,6 +6,7 @@ from sqlalchemy.orm import Session, sessionmaker
 
 from app.ai.asr.base import ASRProvider
 from app.ai.extract.base import Extractor
+from app.auth.directory import AccountDirectory
 from app.auth.gate import ADMIN_PERMISSION, is_admin
 from app.auth.verifier import LOCAL_DEV_SUB, TokenError, TokenVerifier
 from app.core.config import Settings
@@ -54,6 +55,13 @@ def get_session_factory(request: Request) -> sessionmaker[Session]:
 
 ExtractorDep = Annotated[Extractor, Depends(get_extractor)]
 FactoryDep = Annotated[sessionmaker[Session], Depends(get_session_factory)]
+
+
+def get_directory(request: Request) -> AccountDirectory:
+    return request.app.state.directory
+
+
+DirectoryDep = Annotated[AccountDirectory, Depends(get_directory)]
 
 
 def get_verifier(request: Request) -> TokenVerifier:
