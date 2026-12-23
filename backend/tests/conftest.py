@@ -59,7 +59,10 @@ def db_app(migrated_db_url: str):
     app = create_app(settings)
     with app.state.engine.begin() as conn:
         conn.execute(
-            text("TRUNCATE extraction_runs, utterances, reports, sessions, usage_counters CASCADE")
+            text(
+                "TRUNCATE extraction_runs, utterances, reports, sessions, usage_counters,"
+                " admin_actions, accounts CASCADE"
+            )
         )
     return app
 

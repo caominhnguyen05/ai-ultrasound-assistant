@@ -110,3 +110,31 @@ class UsageCounterRow(Base):
 
     day: Mapped[date] = mapped_column(Date, primary_key=True)
     utterance_count: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
+
+
+class AccountRow(Base):
+    """Who may use the app. Auth0 holds the password; the lock lives only here."""
+
+    __tablename__ = "accounts"
+
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    auth0_sub: Mapped[str] = mapped_column(Text, unique=True)
+    email: Mapped[str] = mapped_column(Text, unique=True)
+    name: Mapped[str] = mapped_column(Text)
+    search_key: Mapped[str] = mapped_column(Text)
+    status: Mapped[str] = mapped_column(Text, default="active", server_default="active")
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    last_login_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+
+class AdminActionRow(Base):
+    """What an admin did to an account. Append-only; it stores no old or new values."""
+
+    __tablename__ = "admin_actions"
+
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    # Not a foreign key: with AUTH_PROVIDER=disabled the actor `local|dev` has no account.
+    actor_sub: Mapped[str] = mapped_column(Text)
+    account_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("accounts.id"))
+    action: Mapped[str] = mapped_column(Text)
