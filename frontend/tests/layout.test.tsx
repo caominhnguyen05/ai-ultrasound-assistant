@@ -108,3 +108,17 @@ it.each(["/admin", "/sessions/abc"])("gives an admin no way to sessions from %s"
   expect(screen.queryByRole("link", { name: "Lịch sử phiên" })).not.toBeInTheDocument();
   expect(screen.queryByRole("link", { name: "Phiên mới" })).not.toBeInTheDocument();
 });
+
+it.each([["in", true], ["off", false], ["pending", false]] as const)(
+  "leaves the admin pages to their sidebar (auth %s)", (auth, admin) => {
+    pathname.mockReturnValue("/admin/overview");
+    render(<AppHeader auth={auth} admin={admin} />);
+    expect(screen.queryByRole("banner")).not.toBeInTheDocument();
+  });
+
+it("keeps the header for a doctor who opens an admin address", () => {
+  pathname.mockReturnValue("/admin");
+  render(<AppHeader auth="in" />);
+  expect(screen.getByRole("banner")).toBeInTheDocument();
+});
+

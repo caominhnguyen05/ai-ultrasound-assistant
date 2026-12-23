@@ -61,7 +61,10 @@ def list_accounts(
     rows = db.execute(
         _accounts()
         .where(matches)
-        .order_by(AccountRow.search_key, AccountRow.id)
+        # Latest sign-in first; accounts never signed in come last, by name.
+        .order_by(
+            AccountRow.last_login_at.desc().nulls_last(), AccountRow.search_key, AccountRow.id
+        )
         .offset(_offset(page, limit))
         .limit(limit)
     ).all()

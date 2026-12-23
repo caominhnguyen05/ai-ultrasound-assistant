@@ -21,12 +21,17 @@ const BLOCKED = ["account_locked", "account_not_registered"];
  *  the permission again on every call, so this decides only what is on screen. */
 export function AdminGate({ children }: { children: ReactNode }) {
   const [state, setState] = useState<State>("checking");
+  const [account, setAccount] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     let active = true;
     getMe().then(
-      (me) => { if (active) setState(me.is_admin ? "admin" : "refused"); },
+      (me) => {
+        if (!active) return;
+        setAccount(me.name || me.email);
+        setState(me.is_admin ? "admin" : "refused");
+      },
       (error: unknown) => {
         if (!active) return;
         if (error instanceof ApiError && BLOCKED.includes(error.code)) {
@@ -43,11 +48,12 @@ export function AdminGate({ children }: { children: ReactNode }) {
   if (state === "admin") {
     return (
       <SidebarProvider className="min-h-0 flex-1" style={{ "--sidebar-width": "14rem" } as CSSProperties}>
-        <AdminSidebar />
+        <AdminSidebar account={account} />
         <SidebarInset className="min-w-0">
           <PageContainer className="grid gap-4 py-5">
             <div className="flex items-center gap-2">
-              <SidebarTrigger className="-ml-1.5 text-panel-muted" />
+              {/* On a wider screen the toggle is in the sidebar itself. */}
+              <SidebarTrigger className="-ml-1.5 text-panel-muted md:hidden" />
               <AdminHeading />
             </div>
             {children}
