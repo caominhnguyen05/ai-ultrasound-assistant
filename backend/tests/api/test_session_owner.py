@@ -4,7 +4,7 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import text
 
-from tests.auth_helpers import bearer, make_key, token, use_auth0
+from tests.auth_helpers import add_account, bearer, make_key, token, use_auth0
 
 A_SUB = "auth0|doctor-a"
 B_SUB = "auth0|doctor-b"
@@ -18,6 +18,8 @@ def key():
 @pytest.fixture
 def client(db_app, key):
     use_auth0(db_app, key)
+    add_account(db_app, A_SUB)
+    add_account(db_app, B_SUB)
     return TestClient(db_app, raise_server_exceptions=False)
 
 

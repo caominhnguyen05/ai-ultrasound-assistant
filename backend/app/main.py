@@ -8,8 +8,9 @@ from sqlalchemy.orm import sessionmaker
 
 from app.ai.factory import build_asr, build_extractor
 from app.api.deps import current_user
-from app.api.routes import exports, extraction, health, reports, sessions, utterances
+from app.api.routes import exports, extraction, health, me, reports, sessions, utterances
 from app.auth.factory import build_verifier
+from app.auth.gate import AccountGate
 from app.core.config import Settings, get_settings
 from app.core.errors import register_error_handlers
 from app.core.logging import configure_logging, install_request_logging
@@ -40,6 +41,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.verifier = verifier
     app.state.engine = engine
     app.state.session_factory = sessionmaker(engine, expire_on_commit=False)
+    app.state.account_gate = AccountGate(app.state.session_factory)
     app.state.registry = load_registry()
     app.state.asr = build_asr(settings)
     app.state.extractor = build_extractor(settings)
@@ -55,6 +57,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     register_error_handlers(app)
     protected = [Depends(current_user)]
     app.include_router(health.router, prefix="/api")
+    app.include_router(me.router, prefix="/api", dependencies=protected)
     app.include_router(reports.router, prefix="/api", dependencies=protected)
     app.include_router(sessions.router, prefix="/api", dependencies=protected)
     app.include_router(utterances.router, prefix="/api", dependencies=protected)

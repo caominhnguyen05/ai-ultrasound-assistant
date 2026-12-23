@@ -21,6 +21,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Me */
+        get: operations["me_api_me_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/sessions/{session_id}/report": {
         parameters: {
             query?: never;
@@ -328,6 +345,15 @@ export interface components {
             /** Included */
             included: boolean;
         };
+        /** MeOut */
+        MeOut: {
+            /** Name */
+            name: string | null;
+            /** Email */
+            email: string | null;
+            /** Is Admin */
+            is_admin: boolean;
+        };
         /** NewSessionRequest */
         NewSessionRequest: {
             /** Patient Name */
@@ -595,6 +621,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": unknown;
+                };
+            };
+        };
+    };
+    me_api_me_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MeOut"];
                 };
             };
         };

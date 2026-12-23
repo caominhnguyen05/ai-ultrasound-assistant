@@ -6,6 +6,7 @@ from sqlalchemy.orm import Session, sessionmaker
 
 from app.ai.asr.base import ASRProvider
 from app.ai.extract.base import Extractor
+from app.auth.gate import ADMIN_PERMISSION, is_admin
 from app.auth.verifier import LOCAL_DEV_SUB, TokenError, TokenVerifier
 from app.core.config import Settings
 from app.core.errors import AppError
@@ -63,9 +64,10 @@ def current_user(
     request: Request, verifier: Annotated[TokenVerifier, Depends(get_verifier)]
 ) -> dict[str, Any]:
     """Requires `Authorization: Bearer <valid access token>` (D88) whose `sub` is a non-empty
-    string (D90: the session owner). Returns the claims; nothing about the user is logged."""
+    string (D90: the session owner) with an active account. Returns the claims; nothing about the
+    user is logged. Without login, every request is `local|dev`, who is also an admin."""
     if not verifier.requires_token:
-        return {"sub": LOCAL_DEV_SUB}
+        return {"sub": LOCAL_DEV_SUB, "permissions": [ADMIN_PERMISSION]}
     scheme, _, token = request.headers.get("authorization", "").partition(" ")
     token = token.strip()
     if scheme.lower() != "bearer" or not token:
@@ -77,6 +79,7 @@ def current_user(
     sub = claims.get("sub")
     if not isinstance(sub, str) or not sub.strip():
         raise _unauthenticated()
+    request.app.state.account_gate.check(claims)
     return claims
 
 
@@ -87,6 +90,11 @@ def current_owner(claims: Annotated[dict[str, Any], Depends(current_user)]) -> s
 
 
 Owner = Annotated[str, Depends(current_owner)]
+
+
+def require_admin(claims: Annotated[dict[str, Any], Depends(current_user)]) -> None:
+    if not is_admin(claims):
+        raise AppError("admin_required", "Bạn không có quyền quản trị.", 403)
 
 
 def _unauthenticated() -> AppError:
