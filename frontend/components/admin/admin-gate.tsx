@@ -12,6 +12,7 @@ import { getMe } from "@/lib/api/admin";
 import { ApiError, goToBlockedPage } from "@/lib/api/client";
 
 import { AdminHeading, AdminSidebar } from "./admin-sidebar";
+import type { SignedIn } from "./sidebar-account";
 
 type State = "checking" | "admin" | "refused" | { error: string };
 
@@ -21,7 +22,7 @@ const BLOCKED = ["account_locked", "account_not_registered"];
  *  the permission again on every call, so this decides only what is on screen. */
 export function AdminGate({ children }: { children: ReactNode }) {
   const [state, setState] = useState<State>("checking");
-  const [account, setAccount] = useState<string | null>(null);
+  const [account, setAccount] = useState<SignedIn | null>(null);
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
@@ -29,7 +30,7 @@ export function AdminGate({ children }: { children: ReactNode }) {
     getMe().then(
       (me) => {
         if (!active) return;
-        setAccount(me.name || me.email);
+        setAccount({ name: me.name ?? undefined, email: me.email ?? undefined });
         setState(me.is_admin ? "admin" : "refused");
       },
       (error: unknown) => {

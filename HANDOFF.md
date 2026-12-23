@@ -1,6 +1,10 @@
 # Agent handoff
 
-## Admin sidebar and list order (2026-12-23, branch `admin-sidebar-brand`, not merged)
+## Admin account box in the sidebar (2026-12-23, branch `admin-sidebar-account`, not merged)
+- The end of the admin sidebar shows initial, name and email; pressing it opens a box above with the same lines and "Đăng xuất" (`components/admin/sidebar-account.tsx`). Avatar and name lines are shared with the header menu (`components/layout/account-identity.tsx`). No settings entry (user's choice).
+- Verification: frontend 358 passed, tsc, eslint (components) and `next build` clean. Seen with Playwright and a mocked API at 1100 and 390 px. E2E and backend tests not run (no doctor page flow or backend change).
+
+## Admin sidebar and list order (2026-12-23, branch `admin-sidebar-brand`, merged in PR #63)
 - D110: the toggle is inside the sidebar (`components/admin/sidebar-brand.tsx`); closed, the logo turns into it on hover or keyboard focus. Admin pages have no app header: logo and signed-in account are in the sidebar; phones keep a toggle beside the page heading. Accounts are listed by latest sign-in, never signed in last by name.
 - Verification: backend 493 passed, ruff clean; frontend 357 of 358 passed in the full run, the one timeout (`workspace.test.tsx`) passed when rerun alone (10/10); eslint, tsc, `next build` and 4 E2E scenarios passed. Seen with Playwright and login disabled at 1270 and 390 px. Not tried with a real Auth0 login.
 
