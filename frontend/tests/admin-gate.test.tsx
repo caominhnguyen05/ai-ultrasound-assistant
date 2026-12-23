@@ -72,13 +72,22 @@ it("lists the pages in the sidebar, marks the current one and names it in the he
   expect(screen.getByRole("heading", { level: 1, name: "Tổng quan" })).toBeInTheDocument();
 });
 
-it("signs out from the end of the sidebar", async () => {
-  me.mockResolvedValue({ name: "A", email: "a@x.test", is_admin: true, can_use_sessions: true });
+it("opens the admin's account from the end of the sidebar and signs out there", async () => {
+  me.mockResolvedValue({ name: "Trần Quản Trị", email: "qt@x.test", is_admin: true, can_use_sessions: false });
   show();
-  const signOut = await screen.findByRole("link", { name: "Đăng xuất" });
-  expect(signOut).toHaveAttribute("href", "/auth/logout");
+  const trigger = await screen.findByRole("button", { name: "Tài khoản của Trần Quản Trị" });
+  expect(trigger).toHaveTextContent("Trần Quản Trị");
+  expect(trigger).toHaveTextContent("qt@x.test");
   const nav = screen.getByRole("navigation", { name: "Các trang quản trị" });
-  expect(nav.compareDocumentPosition(signOut) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  expect(nav.compareDocumentPosition(trigger) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  expect(screen.queryByRole("menuitem")).not.toBeInTheDocument();
+
+  fireEvent.click(trigger);
+  const menu = await screen.findByRole("menu");
+  expect(menu).toHaveTextContent("Trần Quản Trị");
+  expect(menu).toHaveTextContent("qt@x.test");
+  expect(within(menu).getAllByRole("menuitem").map((item) => item.textContent)).toEqual(["Đăng xuất"]);
+  expect(within(menu).getByRole("menuitem", { name: "Đăng xuất" })).toHaveAttribute("href", "/auth/logout");
 });
 
 it("opens the sidebar as a panel on a phone and closes it after a page is chosen", async () => {
@@ -102,7 +111,7 @@ it("holds the brand and the toggle inside the sidebar, above the pages", async (
   const sidebar = brand.closest<HTMLElement>("[data-slot=sidebar-container]")!;
   expect(brand.querySelector("[data-slot=brand-logo]")).not.toBeNull();
   expect(within(sidebar).getByRole("button", { name: "Đóng thanh bên" })).toBeInTheDocument();
-  expect(within(sidebar).getByText("A")).toBeInTheDocument();
+  expect(within(sidebar).getByRole("button", { name: "Tài khoản của A" })).toBeInTheDocument();
   expect(screen.queryByRole("button", { name: "Mở thanh bên" })).not.toBeInTheDocument();
 });
 

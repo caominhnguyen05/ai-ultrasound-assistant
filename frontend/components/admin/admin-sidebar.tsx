@@ -1,6 +1,6 @@
 "use client";
 
-import { ChartColumn, LogOut, ScrollText, Users } from "lucide-react";
+import { ChartColumn, ScrollText, Users } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -9,6 +9,7 @@ import {
   SidebarMenuButton, SidebarMenuItem, useSidebar,
 } from "@/components/ui/sidebar";
 
+import { SidebarAccount, type SignedIn } from "./sidebar-account";
 import { SidebarBrand } from "./sidebar-brand";
 
 const PAGES = [
@@ -25,9 +26,9 @@ export function AdminHeading() {
   return <h1 className="text-2xl font-bold">{PAGES.find((page) => page.href === path)?.label ?? "Quản trị"}</h1>;
 }
 
-/** The whole frame of the admin pages: brand on top, the pages, then who is signed in and sign-out.
+/** The whole frame of the admin pages: brand on top, the pages, then who is signed in, with sign-out.
  *  On a phone it is a panel over the page, which a chosen link closes. */
-export function AdminSidebar({ account }: { account: string | null }) {
+export function AdminSidebar({ account }: { account: SignedIn | null }) {
   const path = usePathname();
   const { setOpenMobile } = useSidebar();
   return (
@@ -54,20 +55,7 @@ export function AdminSidebar({ account }: { account: string | null }) {
         </nav>
       </SidebarContent>
       <SidebarFooter className="border-t">
-        {account && (
-          <p title={account} className="truncate px-3 pt-1 text-[13px] text-panel-muted group-data-[collapsible=icon]:hidden">
-            {account}
-          </p>
-        )}
-        <SidebarMenu>
-          <SidebarMenuItem>
-            {/* A plain anchor: /auth/logout is served by the Auth0 SDK, not by a page. */}
-            <SidebarMenuButton tooltip="Đăng xuất" className={ITEM} render={<a href="/auth/logout" />}>
-              <LogOut aria-hidden />
-              <span>Đăng xuất</span>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
-        </SidebarMenu>
+        {account && <SidebarAccount account={account} />}
       </SidebarFooter>
     </Sidebar>
   );
