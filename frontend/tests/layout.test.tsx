@@ -101,3 +101,10 @@ it("shows the brand logo without changing the link's name", () => {
   const home = screen.getByRole("link", { name: "Trợ lý báo cáo siêu âm tim" });
   expect(home.querySelector("[data-slot=brand-logo]")).not.toBeNull();
 });
+
+it.each(["/admin", "/sessions/abc"])("gives an admin no way to sessions from %s", (path) => {
+  pathname.mockReturnValue(path);
+  render(<AppHeader auth="in" admin />);
+  expect(screen.queryByRole("link", { name: "Lịch sử phiên" })).not.toBeInTheDocument();
+  expect(screen.queryByRole("link", { name: "Phiên mới" })).not.toBeInTheDocument();
+});

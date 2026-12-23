@@ -25,7 +25,7 @@ The project owner creates doctor accounts and removes access inside the app inst
   - locked: 403 `account_locked`;
   - no row: 403 `account_not_registered` (fail closed);
   - database check fails: the request fails.
-- An admin can also work as a doctor and then sees only their own sessions. The owner check of D90 does not change.
+- **Changed by D109:** an admin does not work with exam sessions. Every session route answers them 403 `admin_no_sessions`, and `/sessions` leads to `/admin`. Someone who is both needs two accounts. With `AUTH_PROVIDER=disabled` the one local user keeps both.
 - A request already running when the lock is set may finish. Audio links already issued expire on their own.
 
 ### Data (migration `0007`)

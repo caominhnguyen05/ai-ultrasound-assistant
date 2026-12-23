@@ -55,7 +55,7 @@ Sessions created before D90 have no owner and are hidden from everyone until the
 1. *Applications → APIs → AI Ultrasound API → Permissions*: add `manage:accounts` ("Manage doctor accounts").
 2. Same API, *Settings → RBAC Settings*: turn on **both** "Enable RBAC" and "Add Permissions in the Access Token".
 3. Same API, *Application Access*: the web application's user-delegated access must include `manage:accounts`.
-4. *User Management → Roles*: create "Admin", add the permission `manage:accounts` of this API, and assign the role to yourself. Assign it to nobody else unless they should manage accounts.
+4. *User Management → Roles*: create "Admin", add the permission `manage:accounts` of this API, and assign the role to an account kept for managing accounts. An admin account cannot create or open exam sessions (D109), so give a doctor account no role. Assign it to nobody else unless they should manage accounts.
 5. *Applications → Create Application → Machine to Machine*, named "AI Ultrasound account management". Authorize it for the **Auth0 Management API** with only `read:users`, `create:users`, `update:users`.
 6. *Branding → Email Templates → Change Password*: write it in Vietnamese so that it suits both a first password and a reset.
 7. Check the email: on the login page choose "Forgot password" for a test account. If nothing arrives (also look in spam), set up your own email provider under *Branding → Email Provider* before inviting doctors; Auth0's built-in sender is meant for testing.

@@ -3,7 +3,7 @@
 Status: **DRAFT for user approval** (updated 2026-12-18 after review: evidence binding, utterance basis, report storage, single finalize action). Implement from this file once approved. Decision IDs (Dxx) refer to [DECISIONS.md](DECISIONS.md); rules in [SAFETY.md](SAFETY.md) always apply. UI text is Vietnamese; this document is English with Vietnamese UI labels quoted.
 
 ## 1. Users and core flow
-Main role: **doctor**, signed in with an Auth0 account that an admin created in the app (login only, no sign-up, D88, D108). An **admin** also manages accounts and sees usage numbers and the action log at `/admin`, but never another doctor's sessions (D108). Core flow:
+Main role: **doctor**, signed in with an Auth0 account that an admin created in the app (login only, no sign-up, D88, D108). An **admin** account manages accounts and sees usage numbers and the action log at `/admin`; it does not work with exam sessions, and login takes it to `/admin` (D108, D109). Core flow:
 
 1. Doctor opens the demo, sees session history, clicks "Phiên mới".
 2. Enters synthetic patient info (name + patient ID required), confirms the synthetic-data notice, creates the session.

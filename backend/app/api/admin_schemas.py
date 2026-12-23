@@ -11,6 +11,7 @@ class MeOut(BaseModel):
     name: str | None
     email: str | None
     is_admin: bool
+    can_use_sessions: bool
 
 
 AccountName = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=100)]

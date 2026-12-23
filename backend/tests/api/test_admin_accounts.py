@@ -292,15 +292,14 @@ def new_session(client, headers):
 def test_session_count_is_per_doctor(client, admin, doctor, doctor_id):
     new_session(client, doctor)
     new_session(client, doctor)
-    new_session(client, admin)
     counts = {a["name"]: a["session_count"] for a in accounts(client, admin)["items"]}
-    assert counts == {"BS. Đỗ Bình": 2, "Quản Trị": 1}
+    assert counts == {"BS. Đỗ Bình": 2, "Quản Trị": 0}
 
 
-def test_admin_still_cannot_open_a_doctors_session(client, admin, doctor, doctor_id):
+def test_an_admin_cannot_open_a_doctors_session(client, admin, doctor, doctor_id):
     sid = new_session(client, doctor)
     response = client.get(f"/api/sessions/{sid}", headers=admin)
-    assert (response.status_code, response.json()["code"]) == (404, "session_not_found")
+    assert (response.status_code, response.json()["code"]) == (403, "admin_no_sessions")
 
 
 def test_no_private_data(client, db_app, admin, doctor, doctor_id):

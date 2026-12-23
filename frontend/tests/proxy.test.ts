@@ -53,3 +53,24 @@ it("passes a signed-in request through", async () => {
   getSession.mockResolvedValue({ user: {} });
   expect((await proxy(req("/sessions"))).status).toBe(200);
 });
+
+const signedInWith = (permissions?: string[]) => ({
+  user: {},
+  tokenSet: { accessToken: `h.${Buffer.from(JSON.stringify({ permissions })).toString("base64url")}.s` },
+});
+
+it.each(["/sessions", "/sessions/new", "/sessions/abc"])("sends an admin from %s to the admin pages", async (path) => {
+  getSession.mockResolvedValue(signedInWith(["manage:accounts"]));
+  const res = await proxy(req(path));
+  expect(res.status).toBe(307);
+  expect(new URL(res.headers.get("location")!).pathname).toBe("/admin");
+});
+
+it("leaves a doctor on the session pages, and an admin on the admin pages", async () => {
+  getSession.mockResolvedValue(signedInWith([]));
+  expect((await proxy(req("/sessions"))).status).toBe(200);
+  getSession.mockResolvedValue({ user: {}, tokenSet: { accessToken: "not-a-token" } });
+  expect((await proxy(req("/sessions"))).status).toBe(200);
+  getSession.mockResolvedValue(signedInWith(["manage:accounts"]));
+  expect((await proxy(req("/admin"))).status).toBe(200);
+});

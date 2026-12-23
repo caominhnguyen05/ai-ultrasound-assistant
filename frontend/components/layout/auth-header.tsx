@@ -1,6 +1,7 @@
 import { AppHeader } from "@/components/layout/app-header";
 import { auth0 } from "@/lib/auth/auth0";
 import { authDisabled } from "@/lib/auth/backend";
+import { isAdminSession } from "@/lib/auth/role";
 
 /** Reads the session on the server and renders the header for it. */
 export async function AuthHeader() {
@@ -10,6 +11,7 @@ export async function AuthHeader() {
   return (
     <AppHeader
       auth="in"
+      admin={isAdminSession(session)}
       user={{
         name: session.user.name,
         nickname: session.user.nickname,

@@ -107,7 +107,7 @@ Accounts (D108): `current_user` also asks `AccountGate` whether the token's `sub
 | `PATCH /api/sessions/{id}/report` | `{expected_version, changes[]}`: manual edits (incl. Section I) and conflict resolution |
 | `POST /api/sessions/{id}/finalize` | `{expected_version, blank_fields_acknowledged}`; checks SPEC §6, creates export, returns download URL |
 | `GET /api/sessions/{id}/exports/{eid}` | 307 to a presigned S3 URL (300 s, attachment filename, D83) for any export of the session; local storage streams the file |
-| `GET /api/me` | Name, email and `is_admin` of the caller |
+| `GET /api/me` | Name, email, `is_admin` and `can_use_sessions` of the caller. Session routes refuse an admin with 403 `admin_no_sessions` (D109) |
 | `GET, POST /api/admin/accounts` | Paged list with search; create (Auth0 user, app account, password email). `email_sent` and `already_in_auth0` tell what happened |
 | `PATCH /api/admin/accounts/{id}`, `POST .../lock`, `/unlock`, `/resend-email` | Rename (Auth0 first), lock and unlock (app only), send the password email again |
 | `GET /api/admin/overview`, `GET /api/admin/actions` | Usage numbers of the last 30 Vietnam days; paged action log |

@@ -567,6 +567,8 @@ export interface components {
             email: string | null;
             /** Is Admin */
             is_admin: boolean;
+            /** Can Use Sessions */
+            can_use_sessions: boolean;
         };
         /** NewSessionRequest */
         NewSessionRequest: {

@@ -27,7 +27,7 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllGlobals());
 
 it("shows the pages to an admin, after a loading state", async () => {
-  me.mockResolvedValue({ name: "A", email: "a@x.test", is_admin: true });
+  me.mockResolvedValue({ name: "A", email: "a@x.test", is_admin: true, can_use_sessions: true });
   show();
   expect(screen.getByRole("status", { name: "Đang kiểm tra quyền quản trị" })).toBeInTheDocument();
   expect(screen.queryByText("Nội dung quản trị")).not.toBeInTheDocument();
@@ -36,7 +36,7 @@ it("shows the pages to an admin, after a loading state", async () => {
 });
 
 it("shows a doctor the ordinary 404 page", async () => {
-  me.mockResolvedValue({ name: "B", email: "b@x.test", is_admin: false });
+  me.mockResolvedValue({ name: "B", email: "b@x.test", is_admin: false, can_use_sessions: true });
   show();
   expect(await screen.findByText("Không tìm thấy trang")).toBeInTheDocument();
   expect(screen.queryByText("Nội dung quản trị")).not.toBeInTheDocument();
@@ -51,7 +51,7 @@ it("sends a locked account to the blocked page", async () => {
 
 it("offers a retry when the check fails", async () => {
   me.mockRejectedValueOnce(new ApiError("network_error", "Không kết nối được máy chủ.", 0, false));
-  me.mockResolvedValue({ name: "A", email: "a@x.test", is_admin: true });
+  me.mockResolvedValue({ name: "A", email: "a@x.test", is_admin: true, can_use_sessions: true });
   show();
   expect(await screen.findByText("Không kết nối được máy chủ.")).toBeInTheDocument();
   fireEvent.click(screen.getByRole("button", { name: "Thử lại" }));
@@ -60,7 +60,7 @@ it("offers a retry when the check fails", async () => {
 
 it("lists the pages in the sidebar, marks the current one and names it in the heading", async () => {
   path.value = "/admin/overview";
-  me.mockResolvedValue({ name: "A", email: "a@x.test", is_admin: true });
+  me.mockResolvedValue({ name: "A", email: "a@x.test", is_admin: true, can_use_sessions: true });
   show();
   const nav = await screen.findByRole("navigation", { name: "Các trang quản trị" });
   const links = within(nav).getAllByRole("link");
@@ -73,7 +73,7 @@ it("lists the pages in the sidebar, marks the current one and names it in the he
 });
 
 it("signs out from the end of the sidebar", async () => {
-  me.mockResolvedValue({ name: "A", email: "a@x.test", is_admin: true });
+  me.mockResolvedValue({ name: "A", email: "a@x.test", is_admin: true, can_use_sessions: true });
   show();
   const signOut = await screen.findByRole("link", { name: "Đăng xuất" });
   expect(signOut).toHaveAttribute("href", "/auth/logout");
@@ -83,7 +83,7 @@ it("signs out from the end of the sidebar", async () => {
 
 it("opens the sidebar as a panel on a phone and closes it after a page is chosen", async () => {
   vi.stubGlobal("innerWidth", 390);
-  me.mockResolvedValue({ name: "A", email: "a@x.test", is_admin: true });
+  me.mockResolvedValue({ name: "A", email: "a@x.test", is_admin: true, can_use_sessions: true });
   show();
   const toggle = await screen.findByRole("button", { name: "Ẩn hoặc hiện thanh bên" });
   expect(screen.queryByRole("navigation", { name: "Các trang quản trị" })).not.toBeInTheDocument();

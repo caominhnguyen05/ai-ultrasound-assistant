@@ -7,7 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.orm import sessionmaker
 
 from app.ai.factory import build_asr, build_extractor
-from app.api.deps import current_user
+from app.api.deps import current_user, require_doctor
 from app.api.routes import admin, exports, extraction, health, me, reports, sessions, utterances
 from app.auth.directory import build_directory
 from app.auth.factory import build_verifier
@@ -58,12 +58,13 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     )
     register_error_handlers(app)
     protected = [Depends(current_user)]
+    doctors = [*protected, Depends(require_doctor)]
     app.include_router(health.router, prefix="/api")
     app.include_router(admin.router, prefix="/api", dependencies=protected)
     app.include_router(me.router, prefix="/api", dependencies=protected)
-    app.include_router(reports.router, prefix="/api", dependencies=protected)
-    app.include_router(sessions.router, prefix="/api", dependencies=protected)
-    app.include_router(utterances.router, prefix="/api", dependencies=protected)
-    app.include_router(extraction.router, prefix="/api", dependencies=protected)
-    app.include_router(exports.router, prefix="/api", dependencies=protected)
+    app.include_router(reports.router, prefix="/api", dependencies=doctors)
+    app.include_router(sessions.router, prefix="/api", dependencies=doctors)
+    app.include_router(utterances.router, prefix="/api", dependencies=doctors)
+    app.include_router(extraction.router, prefix="/api", dependencies=doctors)
+    app.include_router(exports.router, prefix="/api", dependencies=doctors)
     return app

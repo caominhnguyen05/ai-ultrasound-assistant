@@ -1,5 +1,10 @@
 # Agent handoff
 
+## Admins do not work with sessions (2026-12-23, branch `admin-no-sessions`, not merged)
+- D109: an account with `manage:accounts` gets 403 `admin_no_sessions` on session routes (`require_doctor` in `app/api/deps.py`); `frontend/proxy.ts` sends it from `/sessions` to `/admin` (`lib/auth/role.ts`), and the header offers it no session links.
+- Verification: backend 492 passed, ruff clean; frontend 349 passed, eslint, tsc and `next build` clean; 4 E2E scenarios passed. Not tried with a real Auth0 login.
+- Admin work and exams need two accounts. No new settings or migration.
+
 ## Admin dashboard (2026-12-23, branch `admin-dashboard`, not merged)
 - `/admin` manages doctor accounts, shows usage numbers and an action log (D108). Backend: `app/auth/gate.py` (who may come in), `app/auth/directory.py` (Auth0), `app/services/accounts.py`, `app/api/routes/admin.py`. Frontend: `components/admin/`.
 - **Do not merge before the import.** The app now refuses every Auth0 user who is not in `accounts`. Follow `docs/AUTH0_SETUP.md` section 8: Auth0 settings, Render values, migration `0007_accounts`, `python -m scripts.import_auth0_users`, then merge.

@@ -141,8 +141,14 @@ def test_database_failure_refuses_the_request(key):
 def test_me_reports_admin(client, db_app, key, claims, is_admin):
     add_account(db_app, SUB, name="BS. An", email="an@x.test")
     response = client.get("/api/me", headers=bearer(token(key, sub=SUB, **claims)))
-    assert response.json() == {"name": "BS. An", "email": "an@x.test", "is_admin": is_admin}
+    assert response.json() == {
+        "name": "BS. An",
+        "email": "an@x.test",
+        "is_admin": is_admin,
+        "can_use_sessions": not is_admin,
+    }
 
 
 def test_me_without_login_is_a_nameless_admin(db_client):
-    assert db_client.get("/api/me").json() == {"name": None, "email": None, "is_admin": True}
+    body = {"name": None, "email": None, "is_admin": True, "can_use_sessions": True}
+    assert db_client.get("/api/me").json() == body
