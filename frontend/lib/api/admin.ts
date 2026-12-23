@@ -1,5 +1,5 @@
 import { request } from "./client";
-import type { Account, AccountCreated, AccountPage, Me } from "./types";
+import type { Account, AccountCreated, AccountPage, AdminActionPage, Me, Overview } from "./types";
 
 /** Who is signed in, and whether they are an admin. Never leaves the page for a locked account:
  *  the blocked page's own header makes this call too. */
@@ -46,4 +46,14 @@ export function unlockAccount(id: string) {
 
 export function resendPasswordEmail(id: string) {
   return send<void>("POST", `${ACCOUNTS}/${encodeURIComponent(id)}/resend-email`);
+}
+
+export function getOverview(): Promise<Overview> {
+  return request<Overview>("/api/admin/overview", { cache: "no-store" });
+}
+
+export function listActions(params: { page: number; limit?: number }, signal?: AbortSignal): Promise<AdminActionPage> {
+  const search = new URLSearchParams({ page: String(params.page) });
+  if (params.limit !== undefined) search.set("limit", String(params.limit));
+  return request<AdminActionPage>(`/api/admin/actions?${search}`, { signal, cache: "no-store" });
 }
