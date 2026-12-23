@@ -28,6 +28,12 @@ services:
         sync: false
       - key: AUTH0_AUDIENCE
         sync: false
+      - key: AUTH0_CLIENT_ID
+        sync: false
+      - key: AUTH0_MGMT_CLIENT_ID
+        sync: false
+      - key: AUTH0_MGMT_CLIENT_SECRET
+        sync: false
       - key: AUDIO_STORE
         value: s3
       - key: AWS_REGION

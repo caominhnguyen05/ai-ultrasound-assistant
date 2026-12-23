@@ -9,6 +9,7 @@ from sqlalchemy.orm import sessionmaker
 from app.ai.factory import build_asr, build_extractor
 from app.api.deps import current_user
 from app.api.routes import exports, extraction, health, me, reports, sessions, utterances
+from app.auth.directory import build_directory
 from app.auth.factory import build_verifier
 from app.auth.gate import AccountGate
 from app.core.config import Settings, get_settings
@@ -42,6 +43,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.engine = engine
     app.state.session_factory = sessionmaker(engine, expire_on_commit=False)
     app.state.account_gate = AccountGate(app.state.session_factory)
+    app.state.directory = build_directory(settings)
     app.state.registry = load_registry()
     app.state.asr = build_asr(settings)
     app.state.extractor = build_extractor(settings)

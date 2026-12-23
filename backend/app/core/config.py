@@ -39,6 +39,10 @@ class Settings(BaseSettings):
     auth_provider: Literal["auth0", "disabled"] = "auth0"
     auth0_domain: str | None = None
     auth0_audience: str | None = None
+    # Account management only (admin pages); without them the app runs but cannot change accounts.
+    auth0_client_id: str | None = None
+    auth0_mgmt_client_id: str | None = None
+    auth0_mgmt_client_secret: str | None = None
 
     @field_validator("daily_utterance_cap", mode="before")
     @classmethod
