@@ -1,5 +1,9 @@
 # Agent handoff
 
+## Admin part in the user guide (2026-12-23, branch `docs-admin-guide`)
+- `docs/huong-dan/` guide: new "Phần 3. Dành cho quản trị viên" (3.1 to 3.3, figures 22 and 23 with made-up data), plus the subtitle, table of contents, 2.1, 2.2 and 2.15. "Người quản lý ứng dụng" is now "quản trị viên", as in the app.
+- Verification: schema validation passed; rendered with Word (22 pages), changed pages looked at, table of contents page numbers match. No code change, so no tests run.
+
 ## ADMIN-QA closed and task statuses updated (2026-12-23, branch `docs-task-status`)
 - ADMIN-QA is DONE: the user reports checking it on production and receiving the Auth0 password email. The steps of plan task 10 were not reported one by one (lock and unlock of a signed-in doctor, Render logs).
 - `docs/TASKS.md` now shows the landing page and admin work as merged. Open: the S6-INFRA1 real-microphone check.
