@@ -98,6 +98,7 @@ Status: `NOT STARTED` | `IN PROGRESS` | `BLOCKED` | `DONE`. Mark `DONE` only aft
 |---|---|---|---|
 | S6-UI1 | UI | UI polish pass (visual refresh plan `docs/plans/S6-UI1-visual-refresh.md`, D91) | DONE 2026-12-22: visual refresh (#47), loading skeletons (#49), error pages, Space shortcut and account menu (#50, #51, D101); no paper form (D100). Review checklist and live checks in HANDOFF |
 | S6-UI2 | UI | Public landing page (plan `docs/plans/S6-UI2-landing-page.md`, D103, D104) | IN REVIEW 2026-12-22: built and checked locally on branch `landing-page`; not deployed |
+| S6-UI3 | UI | Landing page motion (D111) | IN REVIEW 2026-12-23 on branch `landing-motion`: tests, lint and build passed, measured on a local production build; not deployed |
 | S6-QA1 | QA | Playwright E2E (plan `docs/plans/S6-QA1-e2e.md`) | DONE 2026-12-22: 4 scenarios pass locally (happy path, extraction failure, conflict, stale version; blockers asserted in the last three). Not in CI |
 | S6-AI1 | AI | Full evaluation + model choice (D71) | DONE (2026-12-22): report `docs/eval/2026-12-22-s6.md` (precision 53/55, recall 53/56, `lvef` wrong on full-02 from a transcription error). D71 keeps `openai/gpt-5.4-mini`; the `lvef` error is an accepted limitation (D102) |
 | S6-INFRA1 | INFRA | Production release + docs + demo | IN PROGRESS: README, `.env.example` and agent notes updated (`s6-infra1-docs`). Demo rehearsed on production with recorded audio (2026-12-22, HANDOFF). Remaining: a check with a real microphone |

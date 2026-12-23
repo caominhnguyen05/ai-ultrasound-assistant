@@ -1,10 +1,12 @@
 "use client";
 
+import { useSpring } from "motion/react";
 import Image from "next/image";
 import { useEffect, useRef } from "react";
 
 import { cn } from "@/lib/utils";
 
+import { motionAllowed } from "./motion";
 import { DISPLAY, EDGE } from "./styles";
 
 type Item =
@@ -43,16 +45,29 @@ const ITEMS: Item[] = [
   { src: "/landing/docx.webp", alt: "Phiếu kết quả siêu âm tim dạng DOCX", frame: "document" },
 ];
 
+/** How the strip follows the scroll: about a third of a second behind, without swinging past. */
+const FOLLOW = { stiffness: 160, damping: 26, mass: 0.6, restDelta: 0.0001, restSpeed: 0.0005 };
+const LEAP = 0.4;
+
 /** One exam in four steps (mockup B; the top padding and the 80vh document leave room for the header). On wide screens the section is pinned and scrolling down
  *  moves the strip sideways; on narrow screens the strip is swiped. */
 export function CaseWalk() {
   const section = useRef<HTMLElement>(null);
   const track = useRef<HTMLDivElement>(null);
 
+  const spring = useSpring(0, FOLLOW);
+
   useEffect(() => {
     const wide = window.matchMedia("(min-width: 821px)");
     let queued = false;
-    const place = () => {
+    let distance = 0;
+    const draw = (progress: number) => {
+      const strip = track.current;
+      if (!strip || !wide.matches) return;
+      strip.style.transform = `translate3d(${-progress * distance}px, 0, 0)`;
+      section.current?.style.setProperty("--walk-progress", String(progress));
+    };
+    const follow = () => {
       queued = false;
       const el = section.current;
       const strip = track.current;
@@ -63,23 +78,31 @@ export function CaseWalk() {
       }
       const { top, height } = el.getBoundingClientRect();
       const progress = Math.min(1, Math.max(0, -top / (height - window.innerHeight)));
-      const distance = strip.offsetWidth - strip.parentElement!.clientWidth;
-      strip.style.transform = `translate3d(${-progress * distance}px, 0, 0)`;
-      el.style.setProperty("--walk-progress", String(progress));
+      distance = strip.offsetWidth - strip.parentElement!.clientWidth;
+      // A leap (a menu link, a reload halfway down) lands at once; the strip must not race past.
+      if (!motionAllowed() || Math.abs(progress - spring.get()) > LEAP) {
+        spring.jump(progress);
+        draw(progress);
+      } else {
+        spring.set(progress);
+        draw(spring.get()); // the distance may have changed with the window
+      }
     };
     const onScroll = () => {
       if (queued) return;
       queued = true;
-      requestAnimationFrame(place);
+      requestAnimationFrame(follow);
     };
-    place();
+    const stopDrawing = spring.on("change", draw);
+    follow();
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll);
     return () => {
+      stopDrawing();
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
     };
-  }, []);
+  }, [spring]);
 
   return (
     <section ref={section} id="ca-kham" aria-label="Một ca khám" className="min-[821px]:h-[560vh]">
@@ -102,7 +125,7 @@ export function CaseWalk() {
           ))}
         </div>
         <div aria-hidden className="absolute inset-x-[clamp(20px,4.5vw,72px)] bottom-7 hidden h-0.5 bg-[#d9e5eb] min-[821px]:block">
-          <div className="h-full w-[calc(var(--walk-progress,0)*100%)] bg-landing-accent" />
+          <div className="h-full origin-left scale-x-[var(--walk-progress,0)] bg-landing-accent" />
         </div>
       </div>
     </section>

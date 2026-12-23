@@ -23,7 +23,7 @@ let reducedMotion = false;
 beforeEach(() => {
   reducedMotion = false;
   vi.stubEnv("AUTH_PROVIDER", "auth0");
-  vi.stubGlobal("matchMedia", () => ({ matches: reducedMotion }));
+  vi.stubGlobal("matchMedia", () => ({ matches: reducedMotion, addEventListener: () => {}, removeEventListener: () => {} }));
 });
 afterEach(() => {
   vi.useRealTimers();

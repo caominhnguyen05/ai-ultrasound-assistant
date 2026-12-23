@@ -127,6 +127,20 @@
   --sidebar-ring: oklch(0.556 0 0);
 }
 
+/* Landing page lines that rise in (components/landing/rise.tsx). If the script has not run after
+   three seconds, or never does, they simply appear. */
+@layer components {
+  .landing-rise {
+    opacity: 0;
+    transform: translateY(24px);
+    animation: landing-show 0s 3s forwards;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .landing-rise { opacity: 1; transform: none; animation: none; }
+  }
+}
+@keyframes landing-show { to { opacity: 1; transform: none; } }
+
 @layer base {
   /* Every clickable control shows the hand, not only links. */
   button:not(:disabled), [role="option"]:not([data-disabled]), [role="menuitem"]:not([data-disabled]), [role="checkbox"]:not([data-disabled]) {
