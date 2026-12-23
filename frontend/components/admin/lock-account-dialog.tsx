@@ -23,7 +23,7 @@ export function LockAccountDialog({ account, onClose, onLocked }: {
         <AlertDialogHeader>
           <AlertDialogTitle className="pr-8">Khóa tài khoản này?</AlertDialogTitle>
           <AlertDialogDescription>
-            {`${account.name} sẽ không dùng được ứng dụng ngay lập tức. Các phiên đã tạo vẫn được giữ lại.`}
+            {`${account.name} sẽ mất quyền dùng ứng dụng ngay lập tức. Các phiên đã tạo vẫn được giữ lại.`}
           </AlertDialogDescription>
         </AlertDialogHeader>
         {error && <Alert variant="destructive">{error}</Alert>}

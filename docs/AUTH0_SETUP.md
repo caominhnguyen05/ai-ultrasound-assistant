@@ -39,7 +39,7 @@ For the project owner. Do the Auth0 steps once, type every secret into the Verce
 - Accounts are created, renamed and locked in the app at `/admin`. A user made directly in Auth0 cannot use the app until an admin adds the same email there.
 
 ## 5. Lock a doctor
-In the app: *Quản trị → Tài khoản → ⋯ → Khóa*. It works from the doctor's next action, also when they are signed in. Their sessions stay and are visible to no one else; *Mở khóa* gives access back. Do not delete the user in Auth0: a new user with the same email gets a new ID and would not see the old sessions.
+In the app: *Quản trị → Tài khoản → ⋯ → Khóa*. It works from the doctor's next action, also when they are signed in. Their sessions stay and are visible to no one else; *Mở khóa* gives access back. A user who was blocked in the Auth0 dashboard must also be unblocked there, because the app does not change Auth0's own block. Do not delete the user in Auth0: a new user with the same email gets a new ID and would not see the old sessions.
 
 ## 6. After deploying D90 (once)
 Sessions created before D90 have no owner and are hidden from everyone until they are assigned.
@@ -64,9 +64,19 @@ Sessions created before D90 have no owner and are hidden from everyone until the
 
 **Database, before merging.** From `backend/` on the branch, in a shell that has `DATABASE_URL` (Neon), `AUTH_PROVIDER=auth0`, `AUTH0_DOMAIN`, `AUTH0_AUDIENCE` and the three values above:
 1. `alembic upgrade head`
-2. `python -m scripts.import_auth0_users`, which prints `Imported <n> account(s).`
+2. `python -m scripts.import_auth0_users`. It prints the database host and three counts, for example:
+   ```
+   Database host: ep-....neon.tech
+   Auth0 users: 3. Imported: 3. Already listed: 0.
+   Accounts that can use the app now: 3.
+   ```
 
-The number must equal the number of users in *User Management → Users* (blocked ones are imported as locked). **If it is 0, or your own account is missing, do not merge: the app refuses every account that is not on its list, including yours.** Running it again is safe and prints 0.
+Check all three before merging, because the app refuses every account that is not on its list, including yours:
+- **The host is Neon, not `localhost`.** A variable missing from your shell is taken from `backend/.env`, so both commands may have run on your local database.
+- "Auth0 users" equals the number of username-password users in *User Management → Users*.
+- Your own account is there: in the Neon SQL editor, `SELECT email, status FROM accounts;` lists your email as `active`.
+
+The command can be run again; it then imports 0 and lists the rest as "Already listed". Users blocked in Auth0 are imported as locked.
 
 **After the deploy:** sign out and in again, because only a new token carries the admin permission. "Quản trị" then appears in the account menu.
 

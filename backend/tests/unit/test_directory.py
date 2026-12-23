@@ -204,8 +204,9 @@ def test_timeouts_and_errors_become_failed(reply):
     assert "an@x.test" not in str(caught.value)
 
 
-def test_a_refused_management_login_is_failed():
-    client = httpx.Client(transport=httpx.MockTransport(lambda r: httpx.Response(401)))
+@pytest.mark.parametrize("status", [400, 401, 403])
+def test_a_refused_management_login_is_failed(status):
+    client = httpx.Client(transport=httpx.MockTransport(lambda r: httpx.Response(status)))
     d = Auth0Directory(DOMAIN, "web-id", "m2m-id", "bad", client=client)
     with pytest.raises(DirectoryError) as caught:
         d.create_user("an@x.test", "BS. An")
@@ -273,3 +274,52 @@ def test_missing_settings_give_the_unconfigured_directory(missing):
         with pytest.raises(DirectoryError) as caught:
             call()
         assert caught.value.kind == "unconfigured"
+
+
+def test_a_corrected_permission_works_without_a_restart():
+    """The cached management token keeps its old scopes, so a refusal fetches a new one."""
+    answers = iter([httpx.Response(403), httpx.Response(200, json=AN)])
+    fake = FakeAuth0(lambda r: next(answers))
+    directory(fake).rename("auth0|an", "BS. An")
+    assert (len(fake.token_requests), len(fake.requests)) == (2, 2)
+
+
+def test_a_lasting_refusal_is_tried_twice_only():
+    fake = FakeAuth0(lambda r: httpx.Response(403))
+    with pytest.raises(DirectoryError) as caught:
+        directory(fake).rename("auth0|an", "BS. An")
+    assert caught.value.kind == "failed"
+    assert len(fake.requests) == 2
+
+
+@pytest.mark.parametrize(
+    "reply,expected",
+    [(lambda r: httpx.Response(429), "status=429"), (_timeout, "ConnectTimeout")],
+)
+def test_failures_are_logged_without_private_data(caplog, reply, expected):
+    configure_logging("INFO")
+    d = directory(FakeAuth0(reply))
+    for call in (
+        lambda: d.rename("auth0|an", "BS. An"),
+        lambda: d.find_by_email("an@x.test"),
+        lambda: d.send_password_email("an@x.test"),
+    ):
+        with pytest.raises(DirectoryError):
+            call()
+    lines = [r.getMessage() for r in caplog.records if r.name == "app.directory"]
+    assert len(lines) == 3 and all(expected in line for line in lines)
+    assert "rename" in lines[0] and "send_password_email" in lines[2]
+    for private in ("x.test", "auth0|", "auth0%7C", "BS. An", "secret", "mgmt-token"):
+        assert private not in caplog.text
+
+
+def test_create_user_reports_a_refused_email():
+    fake = FakeAuth0(lambda r: httpx.Response(400, json={"message": "invalid email"}))
+    with pytest.raises(DirectoryError) as caught:
+        directory(fake).create_user("an@x.test,", "BS. An")
+    assert caught.value.kind == "invalid"
+
+
+def test_users_of_other_connections_may_have_no_email():
+    fake = FakeAuth0(lambda r: httpx.Response(200, json=[{"user_id": "sms|1"}, AN]))
+    assert directory(fake).list_users() == [AN_USER]

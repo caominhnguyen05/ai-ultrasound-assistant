@@ -105,6 +105,6 @@ Status: `NOT STARTED` | `IN PROGRESS` | `BLOCKED` | `DONE`. Mark `DONE` only aft
 ## Admin dashboard (D108)
 | ID | Layer | Task | Status |
 |---|---|---|---|
-| ADMIN-BE | BE | Accounts table, account check on every request, Auth0 directory, admin API, import command (plan `docs/plans/ADMIN-dashboard.md` tasks 1–5) | DONE on `admin-dashboard` 2026-12-23: 477 backend tests passed, ruff clean, migration `0007_accounts` round-trips. Not deployed |
+| ADMIN-BE | BE | Accounts table, account check on every request, Auth0 directory, admin API, import command (plan `docs/plans/ADMIN-dashboard.md` tasks 1–5) | DONE on `admin-dashboard` 2026-12-23: 489 backend tests passed after the fixes from an independent review, ruff clean, migration `0007_accounts` round-trips. Not deployed |
 | ADMIN-FE | UI | Accounts, overview and log pages, blocked page, admin entry in the account menu (tasks 6–8) | DONE on `admin-dashboard` 2026-12-23: 341 frontend tests passed, eslint, tsc and `next build` clean, 4 E2E scenarios passed, screens checked at 390, 1024 and 1440 px. Not deployed |
 | ADMIN-QA | QA | Auth0 and Render settings, import, production check (task 10) | TODO, with the user. The import must run before merging |

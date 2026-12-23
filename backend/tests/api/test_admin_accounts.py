@@ -6,8 +6,9 @@ import uuid
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import text
+from sqlalchemy.exc import SQLAlchemyError
 
-from app.auth.directory import DirectoryUser, MockDirectory, UnconfiguredDirectory
+from app.auth.directory import DirectoryError, DirectoryUser, MockDirectory, UnconfiguredDirectory
 from tests.auth_helpers import add_account, bearer, make_key, token, use_auth0
 
 ADMIN = "auth0|admin"
@@ -324,3 +325,24 @@ def test_an_admin_without_login_is_logged_without_a_name(db_client, db_app):
     assert log["actor_name"] is None
     with db_app.state.engine.connect() as conn:
         assert conn.execute(text("SELECT actor_sub FROM admin_actions")).scalar() == "local|dev"
+
+
+def test_an_email_auth0_refuses_is_explained(client, admin, directory, monkeypatch):
+    def refuse(email, name):
+        raise DirectoryError("invalid")
+
+    monkeypatch.setattr(directory, "create_user", refuse)
+    response = client.post(ACCOUNTS, json={**AN, "email": "an@x.test,"}, headers=admin)
+    assert response.status_code == 422
+    assert response.json() == {
+        "code": "email_refused",
+        "message_vi": "Auth0 không chấp nhận email này. Vui lòng kiểm tra lại.",
+    }
+    assert accounts(client, admin)["total"] == 1
+
+
+def test_a_failed_statement_does_not_print_its_values(client, db_app):
+    """The server prints unhandled errors, and SQLAlchemy puts the values in the text."""
+    with pytest.raises(SQLAlchemyError) as caught, db_app.state.engine.connect() as conn:
+        conn.execute(text("SELECT * FROM missing WHERE email = :e"), {"e": "an@x.test"})
+    assert "an@x.test" not in str(caught.value)

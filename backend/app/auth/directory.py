@@ -1,6 +1,7 @@
 """Doctor accounts in Auth0: create, rename, find, and ask Auth0 to email the password link.
 Errors carry a kind only, never the response or the email."""
 
+import logging
 import secrets
 import threading
 import time
@@ -16,6 +17,10 @@ CONNECTION = "Username-Password-Authentication"
 _SUB_PREFIX = "auth0|"  # users of the password database; social and other logins are ignored
 _PAGE_SIZE = 100
 
+logger = logging.getLogger("app.directory")
+
+Kind = Literal["exists", "invalid", "failed", "unconfigured"]
+
 
 @dataclass(frozen=True)
 class DirectoryUser:
@@ -26,7 +31,7 @@ class DirectoryUser:
 
 
 class DirectoryError(Exception):
-    def __init__(self, kind: Literal["exists", "failed", "unconfigured"]) -> None:
+    def __init__(self, kind: Kind) -> None:
         super().__init__(kind)
         self.kind = kind
 
@@ -65,6 +70,7 @@ class Auth0Directory:
 
     def create_user(self, email: str, name: str) -> DirectoryUser:
         data = self._api(
+            "create_user",
             "POST",
             "/users",
             json={
@@ -79,48 +85,75 @@ class Auth0Directory:
         return _user(data)
 
     def find_by_email(self, email: str) -> DirectoryUser | None:
-        users = _users(self._api("GET", "/users-by-email", params={"email": email}))
+        users = _users(
+            self._api("find_by_email", "GET", "/users-by-email", params={"email": email})
+        )
         return users[0] if users else None
 
     def rename(self, sub: str, name: str) -> None:
-        self._api("PATCH", f"/users/{quote(sub, safe='')}", json={"name": name})
+        self._api("rename", "PATCH", f"/users/{quote(sub, safe='')}", json={"name": name})
 
     def send_password_email(self, email: str) -> None:
-        self._send(
-            "POST",
-            "/dbconnections/change_password",
-            json={"client_id": self._client_id, "email": email, "connection": CONNECTION},
+        _checked(
+            self._send(
+                "send_password_email",
+                "POST",
+                "/dbconnections/change_password",
+                json={"client_id": self._client_id, "email": email, "connection": CONNECTION},
+            )
         )
 
     def list_users(self) -> list[DirectoryUser]:
         found: list[DirectoryUser] = []
         page = 0
         while True:
-            data = self._api("GET", "/users", params={"page": page, "per_page": _PAGE_SIZE})
+            data = self._api(
+                "list_users", "GET", "/users", params={"page": page, "per_page": _PAGE_SIZE}
+            )
             found += _users(data)
             if len(data) < _PAGE_SIZE:
                 return found
             page += 1
 
-    def _api(self, method: str, path: str, **kwargs: Any) -> Any:
-        headers = {"Authorization": f"Bearer {self._management_token()}"}
-        return _json(self._send(method, f"/api/v2{path}", headers=headers, **kwargs))
+    def _api(self, operation: str, method: str, path: str, **kwargs: Any) -> Any:
+        """One Management API call. A refused token is replaced once: it keeps the permissions it
+        was issued with, so one from before a correction in Auth0 would fail until it expires."""
+        for last_try in (False, True):
+            token = self._management_token()
+            response = self._send(
+                operation,
+                method,
+                f"/api/v2{path}",
+                headers={"Authorization": f"Bearer {token}"},
+                **kwargs,
+            )
+            if response.status_code not in (401, 403) or last_try:
+                break
+            self._forget(token)
+        return _json(_checked(response))
+
+    def _forget(self, token: str) -> None:
+        with self._lock:
+            if self._token == token:
+                self._token_until = 0.0
 
     def _management_token(self) -> str:
         with self._lock:
             if time.monotonic() >= self._token_until:
-                data = _json(
-                    self._send(
-                        "POST",
-                        "/oauth/token",
-                        json={
-                            "grant_type": "client_credentials",
-                            "client_id": self._mgmt_client_id,
-                            "client_secret": self._mgmt_client_secret,
-                            "audience": f"{self._base}/api/v2/",
-                        },
-                    )
+                response = self._send(
+                    "management_token",
+                    "POST",
+                    "/oauth/token",
+                    json={
+                        "grant_type": "client_credentials",
+                        "client_id": self._mgmt_client_id,
+                        "client_secret": self._mgmt_client_secret,
+                        "audience": f"{self._base}/api/v2/",
+                    },
                 )
+                if not response.is_success:  # never "invalid": that would blame the email
+                    raise DirectoryError("failed")
+                data = _json(response)
                 try:
                     self._token = data["access_token"]
                     self._token_until = time.monotonic() + data["expires_in"] - 60
@@ -128,16 +161,23 @@ class Auth0Directory:
                     raise DirectoryError("failed") from None
             return self._token
 
-    def _send(self, method: str, path: str, **kwargs: Any) -> httpx.Response:
+    def _send(self, operation: str, method: str, path: str, **kwargs: Any) -> httpx.Response:
+        """Failures are logged by operation and status only: addresses and bodies hold emails."""
         try:
             response = self._client.request(method, f"{self._base}{path}", **kwargs)
-        except httpx.HTTPError:
+        except httpx.HTTPError as exc:
+            logger.warning("auth0 %s failed type=%s", operation, type(exc).__name__)
             raise DirectoryError("failed") from None
-        if response.status_code == 409:
-            raise DirectoryError("exists")
         if not response.is_success:
-            raise DirectoryError("failed")
+            logger.warning("auth0 %s failed status=%d", operation, response.status_code)
         return response
+
+
+def _checked(response: httpx.Response) -> httpx.Response:
+    if response.is_success:
+        return response
+    kinds: dict[int, Kind] = {400: "invalid", 409: "exists"}
+    raise DirectoryError(kinds.get(response.status_code, "failed"))
 
 
 def _json(response: httpx.Response) -> Any:
@@ -163,7 +203,12 @@ def _user(data: Any) -> DirectoryUser:
 def _users(data: Any) -> list[DirectoryUser]:
     if not isinstance(data, list):
         raise DirectoryError("failed")
-    return [u for u in map(_user, data) if u.sub.startswith(_SUB_PREFIX)]
+    # Filter first: a user of another connection may have no email at all.
+    return [
+        _user(item)
+        for item in data
+        if isinstance(item, dict) and str(item.get("user_id", "")).startswith(_SUB_PREFIX)
+    ]
 
 
 class MockDirectory:

@@ -144,7 +144,7 @@ it("locks only after confirmation", async () => {
   const dialog = await screen.findByRole("alertdialog");
   expect(within(dialog).getByText("Khóa tài khoản này?")).toBeInTheDocument();
   expect(within(dialog).getByText(
-    "BS. An sẽ không dùng được ứng dụng ngay lập tức. Các phiên đã tạo vẫn được giữ lại.")).toBeInTheDocument();
+    "BS. An sẽ mất quyền dùng ứng dụng ngay lập tức. Các phiên đã tạo vẫn được giữ lại.")).toBeInTheDocument();
   expect(lockAccount).not.toHaveBeenCalled();
   fireEvent.click(within(dialog).getByRole("button", { name: "Khóa tài khoản" }));
   expect(await screen.findByText("Đã khóa tài khoản BS. An.")).toBeInTheDocument();

@@ -79,6 +79,10 @@ def _auth0_user(directory: AccountDirectory, name: str, email: str) -> tuple[Dir
     try:
         return directory.create_user(email, name), False
     except DirectoryError as exc:
+        if exc.kind == "invalid":
+            raise AppError(
+                "email_refused", "Auth0 không chấp nhận email này. Vui lòng kiểm tra lại.", 422
+            ) from None
         if exc.kind != "exists":
             raise
     user = directory.find_by_email(email)

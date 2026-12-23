@@ -52,21 +52,44 @@ def test_imported_doctors_can_be_searched(db_client, db_app):
 
 @pytest.fixture
 def command(db_app, monkeypatch):
-    def _run(directory):
-        monkeypatch.setattr(script, "get_settings", lambda: db_app.state.settings)
+    def _run(directory, auth_provider="auth0"):
+        settings = db_app.state.settings.model_copy(update={"auth_provider": auth_provider})
+        monkeypatch.setattr(script, "get_settings", lambda: settings)
         monkeypatch.setattr(script, "build_directory", lambda _s: directory)
         return script.main()
 
     return _run
 
 
-def test_import_prints_no_email(command, capsys, db_app):
+def test_import_shows_where_it_wrote_and_how_many_can_sign_in(command, capsys, db_app):
+    add_account(db_app, "auth0|a", email="a@x.test")
     directory = MockDirectory()
-    directory.add(user("a"))
+    for u in (user("a"), user("b"), user("c", blocked=True)):
+        directory.add(u)
     assert command(directory) == 0
     out = capsys.readouterr()
-    assert (out.out, out.err) == ("Imported 1 account(s).\n", "")
-    assert len(rows(db_app)) == 1
+    host = db_app.state.engine.url.host
+    assert out.out == (
+        f"Database host: {host}\n"
+        "Auth0 users: 3. Imported: 2. Already listed: 1.\n"
+        "Accounts that can use the app now: 2.\n"
+    )
+    assert out.err == ""
+
+
+def test_import_refuses_to_run_without_auth0(command, capsys, db_app):
+    """AUTH_PROVIDER from backend/.env is `disabled`; that would import nothing and look fine."""
+    directory = MockDirectory()
+    directory.add(user("a"))
+    assert command(directory, auth_provider="disabled") == 2
+    out = capsys.readouterr()
+    assert out.out == "" and "AUTH_PROVIDER" in out.err
+    assert rows(db_app) == []
+
+
+def test_import_fails_when_auth0_has_no_users(command, capsys, db_app):
+    assert command(MockDirectory()) == 1
+    assert capsys.readouterr().err
 
 
 @pytest.mark.parametrize(
@@ -74,6 +97,5 @@ def test_import_prints_no_email(command, capsys, db_app):
 )
 def test_import_reports_failures(command, capsys, db_app, directory, code):
     assert command(directory) == code
-    out = capsys.readouterr()
-    assert out.out == "" and out.err
+    assert capsys.readouterr().err
     assert rows(db_app) == []
