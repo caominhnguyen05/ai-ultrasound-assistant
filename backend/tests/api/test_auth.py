@@ -12,7 +12,7 @@ from fastapi.testclient import TestClient
 from app.auth.verifier import Auth0Verifier
 from app.core.config import Settings
 from app.main import create_app
-from tests.auth_helpers import AUDIENCE, DOMAIN, token
+from tests.auth_helpers import AUDIENCE, DOMAIN, OpenGate, token
 
 URL = "postgresql+psycopg://u:p@127.0.0.1:1/none"
 _token = token
@@ -33,6 +33,7 @@ def _auth0_app(key):
     )
     app = create_app(settings)
     app.state.verifier = Auth0Verifier(DOMAIN, AUDIENCE, key_resolver=lambda _t: key.public_key())
+    app.state.account_gate = OpenGate()  # there is no database here; see test_account_gate.py
     return app
 
 

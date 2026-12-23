@@ -182,7 +182,7 @@ def stored_rejections(db: Session, session_id: uuid.UUID) -> list[RejectedOut]:
     return out
 
 
-def _escape_like(term: str) -> str:
+def escape_like(term: str) -> str:
     return term.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
 
 
@@ -203,9 +203,7 @@ def list_sessions(
     )
     term = search_term(q or "")
     if term:
-        matching = matching.where(
-            SessionRow.search_key.like(f"%{_escape_like(term)}%", escape="\\")
-        )
+        matching = matching.where(SessionRow.search_key.like(f"%{escape_like(term)}%", escape="\\"))
     totals = select(func.count().label("total")).select_from(matching.subquery()).subquery()
     # PostgreSQL accepts a signed bigint offset. Beyond that range the page is necessarily empty.
     offset = min((page - 1) * limit, 2**63 - 1)

@@ -69,8 +69,8 @@ def main() -> None:
         with app.state.engine.begin() as conn:
             conn.execute(
                 text(
-                    "TRUNCATE extraction_runs, utterances, reports, sessions, usage_counters"
-                    " CASCADE"
+                    "TRUNCATE extraction_runs, utterances, reports, sessions, usage_counters,"
+                    " admin_actions, accounts CASCADE"
                 )
             )
         extractor = app.state.extractor = SwitchableExtractor()

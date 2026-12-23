@@ -14,6 +14,9 @@ def configure_logging(level: str) -> None:
     logging.getLogger().setLevel(level.upper())
     # Uvicorn's access logger includes the query string. Use app.request instead.
     logging.getLogger("uvicorn.access").disabled = True
+    # httpx logs whole request addresses at INFO; an Auth0 lookup has a doctor's email in it.
+    for name in ("httpx", "httpcore"):
+        logging.getLogger(name).setLevel(logging.WARNING)
 
 
 def install_request_logging(app: FastAPI) -> None:

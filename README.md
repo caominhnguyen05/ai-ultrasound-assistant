@@ -129,7 +129,7 @@ docker run --rm -p 8000:8000 -e AUTH_PROVIDER=disabled -e DATABASE_URL=postgresq
 
 Environment variables per service (values only in the dashboards):
 - Render: `ASR_PROVIDER=groq`, `LLM_PROVIDER=openrouter`, `AUTH_PROVIDER=auth0`, `AUDIO_STORE=s3`, `AWS_REGION`, `GROQ_ASR_MODEL`, `OPENROUTER_MODEL` are set in `render.yaml`; secrets `GROQ_API_KEY`, `OPENROUTER_API_KEY`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` and `AWS_S3_BUCKET` are entered in the dashboard; plus `DATABASE_URL` (Neon URL), `CORS_ORIGINS` (the Vercel production URL), `CORS_ORIGIN_REGEX` (matches Vercel preview URLs, e.g. `https://<project>-[a-z0-9-]+-<team>\.vercel\.app`); `LOG_LEVEL=INFO` is set in `render.yaml`.
-- Vercel (Production): `AUTH0_DOMAIN`, `AUTH0_CLIENT_ID`, `AUTH0_CLIENT_SECRET`, `AUTH0_SECRET`, `AUTH0_AUDIENCE`, `APP_BASE_URL`, `BACKEND_API_URL`; Render: `AUTH0_DOMAIN`, `AUTH0_AUDIENCE`. Set them before merging; the full table and the Auth0 dashboard steps are in `docs/AUTH0_SETUP.md`. `NEXT_PUBLIC_API_BASE_URL` is no longer read.
+- Vercel (Production): `AUTH0_DOMAIN`, `AUTH0_CLIENT_ID`, `AUTH0_CLIENT_SECRET`, `AUTH0_SECRET`, `AUTH0_AUDIENCE`, `APP_BASE_URL`, `BACKEND_API_URL`; Render: `AUTH0_DOMAIN`, `AUTH0_AUDIENCE`, and for account management `AUTH0_CLIENT_ID`, `AUTH0_MGMT_CLIENT_ID`, `AUTH0_MGMT_CLIENT_SECRET`. Set them before merging; the full table and the Auth0 dashboard steps are in `docs/AUTH0_SETUP.md`. `NEXT_PUBLIC_API_BASE_URL` is no longer read.
 
 Migrations are run manually, never on container start. With `DATABASE_URL` set to the Neon URL in your shell only (do not save it to a file):
 ```

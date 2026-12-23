@@ -1,6 +1,8 @@
 "use client";
 
-import { LogOut, Settings } from "lucide-react";
+import { LogOut, Settings, ShieldCheck } from "lucide-react";
+import Link from "next/link";
+import { useEffect, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -10,12 +12,24 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { getMe } from "@/lib/api/admin";
 import { getProfile } from "@/lib/auth/profile";
 import { cn } from "@/lib/utils";
 
 import type { HeaderUser } from "./app-header";
 
 const ITEM = "min-h-11 cursor-pointer gap-3 rounded-lg px-3 [&_svg:not([class*='size-'])]:size-[18px] [&_svg]:text-muted-foreground";
+
+/** Whether to offer the admin pages. Only a convenience: the API checks the permission itself. */
+function useIsAdmin() {
+  const [isAdmin, setIsAdmin] = useState(false);
+  useEffect(() => {
+    let active = true;
+    getMe().then((me) => { if (active) setIsAdmin(me.is_admin); }, () => undefined);
+    return () => { active = false; };
+  }, []);
+  return isAdmin;
+}
 
 function getInitial(name: string) {
   const lastName = name.trim().split(/\s+/).pop() ?? "";
@@ -34,6 +48,7 @@ function Avatar({ initial, className }: { initial: string; className: string }) 
 export function AccountMenu({ user }: { user?: HeaderUser }) {
   const { email, hasName, displayName = "Tài khoản" } = getProfile(user);
   const initial = getInitial(displayName);
+  const isAdmin = useIsAdmin();
   // Without a real name the box says who is signed in with the email alone, so it appears once.
   const heading = hasName || !email ? displayName : email;
 
@@ -56,6 +71,12 @@ export function AccountMenu({ user }: { user?: HeaderUser }) {
           </div>
         </div>
         <DropdownMenuSeparator className="-mx-2 my-2" />
+        {isAdmin && (
+          <DropdownMenuItem className={ITEM} render={<Link href="/admin" />}>
+            <ShieldCheck aria-hidden />
+            Quản trị
+          </DropdownMenuItem>
+        )}
         <DropdownMenuItem className={ITEM}>
           <Settings aria-hidden />
           Cài đặt tài khoản

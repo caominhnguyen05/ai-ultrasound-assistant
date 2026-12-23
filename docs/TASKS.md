@@ -101,3 +101,10 @@ Status: `NOT STARTED` | `IN PROGRESS` | `BLOCKED` | `DONE`. Mark `DONE` only aft
 | S6-QA1 | QA | Playwright E2E (plan `docs/plans/S6-QA1-e2e.md`) | DONE 2026-12-22: 4 scenarios pass locally (happy path, extraction failure, conflict, stale version; blockers asserted in the last three). Not in CI |
 | S6-AI1 | AI | Full evaluation + model choice (D71) | DONE (2026-12-22): report `docs/eval/2026-12-22-s6.md` (precision 53/55, recall 53/56, `lvef` wrong on full-02 from a transcription error). D71 keeps `openai/gpt-5.4-mini`; the `lvef` error is an accepted limitation (D102) |
 | S6-INFRA1 | INFRA | Production release + docs + demo | IN PROGRESS: README, `.env.example` and agent notes updated (`s6-infra1-docs`). Demo rehearsed on production with recorded audio (2026-12-22, HANDOFF). Remaining: a check with a real microphone |
+
+## Admin dashboard (D108)
+| ID | Layer | Task | Status |
+|---|---|---|---|
+| ADMIN-BE | BE | Accounts table, account check on every request, Auth0 directory, admin API, import command (plan `docs/plans/ADMIN-dashboard.md` tasks 1–5) | DONE on `admin-dashboard` 2026-12-23: 489 backend tests passed after the fixes from an independent review, ruff clean, migration `0007_accounts` round-trips. Not deployed |
+| ADMIN-FE | UI | Accounts, overview and log pages in a sidebar, blocked page, admin entry in the account menu (tasks 6–8) | DONE on `admin-dashboard` 2026-12-23: 343 frontend tests passed, eslint, tsc and `next build` clean, 4 E2E scenarios passed, screens checked at 390, 1024 and 1440 px. Not deployed |
+| ADMIN-QA | QA | Auth0 and Render settings, import, production check (task 10) | TODO, with the user. The import must run before merging |

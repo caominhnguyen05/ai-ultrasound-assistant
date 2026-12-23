@@ -1,5 +1,6 @@
 import { afterEach, expect, it, vi } from "vitest";
 
+import { getMe } from "@/lib/api/admin";
 import { ApiError, createSession, runExtraction, uploadUtterance } from "@/lib/api/client";
 
 const BASE = ""; // same origin (D89)
@@ -140,5 +141,35 @@ it.each([403, 500])("a %i does not redirect to login", async (status) => {
   vi.stubGlobal("location", { pathname: "/sessions", assign });
   vi.stubGlobal("fetch", vi.fn().mockResolvedValue(json({ code: "x", message_vi: "y" }, status)));
   await expect(runExtraction("s1")).rejects.toMatchObject({ status });
+  expect(assign).not.toHaveBeenCalled();
+});
+
+function stubLocation() {
+  const assign = vi.fn();
+  vi.stubGlobal("location", { pathname: "/sessions", assign });
+  return assign;
+}
+
+it.each([
+  ["account_locked", "/account-blocked?reason=locked"],
+  ["account_not_registered", "/account-blocked?reason=unregistered"],
+])("%s leads to the blocked page", async (code, target) => {
+  const assign = stubLocation();
+  vi.stubGlobal("fetch", vi.fn().mockResolvedValue(json({ code, message_vi: "m" }, 403)));
+  await expect(runExtraction("s1")).rejects.toMatchObject({ code, status: 403 });
+  expect(assign).toHaveBeenCalledExactlyOnceWith(target);
+});
+
+it("another 403 stays on the page", async () => {
+  const assign = stubLocation();
+  vi.stubGlobal("fetch", vi.fn().mockResolvedValue(json({ code: "admin_required", message_vi: "m" }, 403)));
+  await expect(runExtraction("s1")).rejects.toMatchObject({ code: "admin_required" });
+  expect(assign).not.toHaveBeenCalled();
+});
+
+it("getMe never leaves the page: the blocked page's own header calls it", async () => {
+  const assign = stubLocation();
+  vi.stubGlobal("fetch", vi.fn().mockResolvedValue(json({ code: "account_locked", message_vi: "m" }, 403)));
+  await expect(getMe()).rejects.toMatchObject({ code: "account_locked" });
   expect(assign).not.toHaveBeenCalled();
 });
