@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
-import { beforeEach, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { AccountsTable } from "@/components/admin/accounts-table";
 import {
@@ -100,7 +100,8 @@ it.each([
   submit(await openCreate());
   expect(await screen.findByText(message)).toBeInTheDocument();
   expect(create).toHaveBeenCalledExactlyOnceWith({ name: "BS. Chi", email: "chi@x.test" });
-  await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+  // A notice is a dialog too, so the form is recognised by its field.
+  await waitFor(() => expect(screen.queryByLabelText("Họ và tên")).not.toBeInTheDocument());
   expect(list).toHaveBeenCalledTimes(2);
 });
 
@@ -197,4 +198,40 @@ it("renames an account", async () => {
   expect(await screen.findByText("Đã đổi tên thành BS. Ánh.")).toBeInTheDocument();
   expect(renameAccount).toHaveBeenCalledExactlyOnceWith("a1", "BS. Ánh");
   expect(list).toHaveBeenCalledTimes(2);
+});
+
+const toastOf = async (text: string) =>
+  (await screen.findByText(text, { selector: "[data-slot=toast] *" })).closest("[data-slot=toast]")!;
+
+describe("notices", () => {
+  afterEach(() => { vi.useRealTimers(); });
+
+  it("closes a success notice by itself after four seconds", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    await show();
+    await choose("BS. An", "Gửi lại email đặt mật khẩu");
+    const notice = await toastOf("Đã gửi email đặt mật khẩu cho an@x.test.");
+    expect(notice).toHaveAttribute("data-type", "success");
+    await act(() => vi.advanceTimersByTimeAsync(3000));
+    expect(notice).toBeInTheDocument();
+    await act(() => vi.advanceTimersByTimeAsync(2000));
+    await waitFor(() => expect(notice).not.toBeInTheDocument());
+  });
+
+  it.each([
+    ["warning", "Đã tạo tài khoản nhưng chưa gửi được email. Hãy chọn “Gửi lại email đặt mật khẩu”."],
+    ["error", "Không gửi được."],
+  ])("keeps a %s notice until it is closed", async (type, message) => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    create.mockResolvedValue({ account: AN, email_sent: false, already_in_auth0: false });
+    vi.mocked(resendPasswordEmail).mockRejectedValue(new ApiError("x", "Không gửi được.", 502));
+    if (type === "warning") submit(await openCreate());
+    else { await show(); await choose("BS. An", "Gửi lại email đặt mật khẩu"); }
+    const notice = await toastOf(message);
+    expect(notice).toHaveAttribute("data-type", type);
+    await act(() => vi.advanceTimersByTimeAsync(60_000));
+    expect(notice).toBeInTheDocument();
+    fireEvent.click(within(notice as HTMLElement).getByLabelText("Đóng"));
+    await waitFor(() => expect(notice).not.toBeInTheDocument());
+  });
 });
