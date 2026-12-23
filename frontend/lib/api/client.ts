@@ -27,7 +27,28 @@ export class ApiError extends Error {
 
 const REQUEST_TIMEOUT_MS = 60_000; // Render free tier can need up to a minute to wake up
 
-async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
+const BLOCKED_REASON: Record<string, string> = {
+  account_locked: "locked",
+  account_not_registered: "unregistered",
+};
+
+/** Leaves for the page that says why this account may not use the app. */
+export function goToBlockedPage(code: string) {
+  // A full navigation, so nothing of the page the doctor was on stays on screen.
+  // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+  window.location.assign(`/account-blocked?reason=${BLOCKED_REASON[code] ?? "locked"}`);
+}
+
+type RequestOptions = {
+  /** false: a locked account gets the error only. For calls made from the blocked page itself. */
+  redirectBlocked?: boolean;
+};
+
+export async function request<T>(
+  path: string,
+  init: RequestInit = {},
+  { redirectBlocked = true }: RequestOptions = {},
+): Promise<T> {
   const base = getApiBaseUrl();
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
@@ -60,6 +81,9 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   if (!response.ok) {
     const err = body as { code?: unknown; message_vi?: unknown } | undefined;
     if (typeof err?.code === "string" && typeof err?.message_vi === "string") {
+      if (redirectBlocked && response.status === 403 && err.code in BLOCKED_REASON && typeof window !== "undefined") {
+        goToBlockedPage(err.code);
+      }
       throw new ApiError(err.code, err.message_vi, response.status);
     }
     throw new ApiError("http_error", "Máy chủ trả về lỗi. Vui lòng thử lại.", response.status, false);
