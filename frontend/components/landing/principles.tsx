@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
 import { SampleLabel, Tag, UnitSample, VALUE, ValueSample } from "./principle-samples";
+import { Reveal } from "./reveal";
 import { EDGE, SECTION_TITLE } from "./styles";
 
 const BLANK = "border-b-2 border-dotted border-[#8fa3af]";
@@ -91,10 +92,12 @@ export function Principles() {
         </div>
       </div>
       <div className={cn("relative pt-24 pb-14", EDGE)}>
-        <h2 className={SECTION_TITLE}>Bác sĩ là người <br /><span className="whitespace-nowrap">quyết định</span> cuối cùng</h2>
+        <Reveal>
+          <h2 className={SECTION_TITLE}>Bác sĩ là người <br /><span className="whitespace-nowrap">quyết định</span> cuối cùng</h2>
+        </Reveal>
         <div className="mt-[42vw] space-y-4 text-landing-ink lg:mt-9 lg:w-[56vw] lg:max-w-[960px]">
-          {GROUPS.map(({ title, does, rows }) => (
-            <div key={title} className="overflow-hidden rounded-[4px] bg-white shadow-[0_24px_70px_rgb(0_0_0/.45)]">
+          {GROUPS.map(({ title, does, rows }, i) => (
+            <Reveal key={title} order={i + 1} className="overflow-hidden rounded-[4px] bg-white shadow-[0_24px_70px_rgb(0_0_0/.45)]">
               <h3 className={cn("flex items-center gap-2.5 px-5 py-2.5 text-xl/snug font-semibold sm:px-9",
                 does ? "bg-landing-accent text-white" : "bg-[#c9d4db]")}>
                 {does ? <Check aria-hidden className="size-6" strokeWidth={2.5} /> : <X aria-hidden className="size-6" strokeWidth={2.5} />}
@@ -111,7 +114,7 @@ export function Principles() {
                   </li>
                 ))}
               </ul>
-            </div>
+            </Reveal>
           ))}
         </div>
       </div>

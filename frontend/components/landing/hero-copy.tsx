@@ -1,6 +1,7 @@
 import { cn } from "@/lib/utils";
 
 import { LandingLink, LoginButton } from "./landing-button";
+import { Rise } from "./rise";
 import { DISPLAY } from "./styles";
 import type { Viewer } from "./viewer";
 
@@ -11,10 +12,10 @@ export function HeroCopy({ viewer }: { viewer: Viewer }) {
     return (
       <div className="min-w-0">
         <h1 className={cn(DISPLAY, "text-[clamp(46px,7.2vw,124px)] leading-[1.12] wrap-anywhere")}>
-          Xin chào{viewer.name && `, ${viewer.name}`}
+          <Rise as="span" className="inline-block">Xin chào{viewer.name && `, ${viewer.name}`}</Rise>
         </h1>
-        <p className={SUBTITLE}>Bắt đầu một phiên mới, hoặc mở lại phiếu bạn đang làm dở.</p>
-        <LandingLink href="/sessions/new">Tạo phiên mới</LandingLink>
+        <Rise as="p" order={1} className={SUBTITLE}>Bắt đầu một phiên mới, hoặc mở lại phiếu bạn đang làm dở.</Rise>
+        <Rise order={2}><LandingLink href="/sessions/new">Tạo phiên mới</LandingLink></Rise>
       </div>
     );
   }
@@ -22,13 +23,13 @@ export function HeroCopy({ viewer }: { viewer: Viewer }) {
     <div className="min-w-0">
       {/* Breaks between the clauses, never inside "siêu âm". */}
       <h1 className={cn(DISPLAY, "text-[clamp(38px,6.2vw,108px)] leading-[1.12]")}>
-        <span className="inline-block">Đọc kết quả <span className="whitespace-nowrap">siêu âm,</span></span>{" "}
-        <span className="inline-block">phiếu tự điền.</span>
+        <Rise as="span" className="inline-block">Đọc kết quả <span className="whitespace-nowrap">siêu âm,</span></Rise>{" "}
+        <Rise as="span" order={1} className="inline-block">phiếu tự điền.</Rise>
       </h1>
-      <p className={SUBTITLE}>
+      <Rise as="p" order={2} className={SUBTITLE}>
         Bạn đọc thành tiếng trong lúc siêu âm tim. Ứng dụng ghi lại từng số, điền vào phiếu và chờ bạn kiểm tra.
-      </p>
-      <LoginButton />
+      </Rise>
+      <Rise order={3}><LoginButton /></Rise>
     </div>
   );
 }

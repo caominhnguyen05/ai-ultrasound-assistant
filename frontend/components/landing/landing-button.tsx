@@ -3,7 +3,7 @@ import Link from "next/link";
 import { primaryButtonClass } from "@/components/common/primary-button";
 
 /** The app's primary button, white because it always sits on a photo here (D103). */
-const WHITE = primaryButtonClass("bg-white text-landing-ink hover:bg-action-soft focus-visible:ring-white/70");
+const WHITE = primaryButtonClass("bg-white text-landing-ink transition-[background-color,scale,translate] duration-200 hover:-translate-y-0.5 hover:bg-action-soft active:translate-y-0 active:scale-[.97] focus-visible:ring-white/70 motion-reduce:translate-none motion-reduce:scale-none");
 
 /** A plain anchor: /auth/login is served by the Auth0 SDK, not by a page. */
 export function LoginButton() {

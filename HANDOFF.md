@@ -1,6 +1,11 @@
 # Agent handoff
 
-## Admin account box in the sidebar (2026-12-23, branch `admin-sidebar-account`, not merged)
+## Landing page motion (2026-12-23, branch `landing-motion`, not merged)
+- D111, new dependency `motion` 15 (about 20 kB gzipped on `/`). Shared rhythm in `components/landing/motion.ts`; `rise.tsx` (hero lines), `reveal.tsx` (principles, gallery and closing section), `faq-item.tsx`, a spring in `case-walk.tsx`, photo drift in `hero-slideshow.tsx`.
+- The page's markup is always the finished state. Only the hero lines start hidden, and the `landing-rise` class shows them after 3 s if the scripts fail to load. With JavaScript turned off entirely, the header and hero text stay hidden: they wait for the session read (`ForViewer`), as before this change.
+- Verification: 368 frontend tests passed. eslint, tsc and `next build` clean. Local production build in Chrome at 1440 and 390 px: walk at 16.7 ms a frame (p95 17.1), no page errors, no horizontal scroll, reduced motion and blocked scripts checked. Not run: E2E and backend tests (landing page only). Not tried: a real phone, Safari, Firefox.
+
+## Admin account box in the sidebar (2026-12-23, branch `admin-sidebar-account`, merged in PR #64)
 - The end of the admin sidebar shows initial, name and email; pressing it opens a box above with the same lines and "Đăng xuất" (`components/admin/sidebar-account.tsx`). Avatar and name lines are shared with the header menu (`components/layout/account-identity.tsx`). No settings entry (user's choice).
 - Verification: frontend 358 passed, tsc, eslint (components) and `next build` clean. Seen with Playwright and a mocked API at 1100 and 390 px. E2E and backend tests not run (no doctor page flow or backend change).
 

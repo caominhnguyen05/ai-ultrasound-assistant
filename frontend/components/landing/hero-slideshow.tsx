@@ -1,10 +1,12 @@
 "use client";
 
+import { animate } from "motion/mini";
 import Image from "next/image";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import { cn } from "@/lib/utils";
 
+import { motionAllowed } from "./motion";
 import { EDGE } from "./styles";
 
 export const SLIDE_MS = 3000;
@@ -23,6 +25,7 @@ export function HeroSlideshow({ children }: { children: ReactNode }) {
   const [current, setCurrent] = useState(0);
   const [paused, setPaused] = useState(false);
   const loaded = useRef(new Set<number>());
+  const photos = useRef<(HTMLImageElement | null)[]>([]);
 
   useEffect(() => {
     if (paused || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -33,13 +36,24 @@ export function HeroSlideshow({ children }: { children: ReactNode }) {
     return () => clearInterval(timer);
   }, [current, paused]);
 
+  // The photo on screen drifts closer. It runs longer than its turn, so it still moves while fading out.
+  useEffect(() => {
+    const photo = photos.current[current];
+    if (!photo || !motionAllowed()) return;
+    const stillFading = photo.style.transform !== "" && Number(getComputedStyle(photo).opacity) > 0.05;
+    if (stillFading) return; // picked again before it was gone: starting over would make it jump
+    photo.style.transform = "scale(1)";
+    animate(photo, { transform: ["scale(1)", "scale(1.05)"] }, { duration: 7, ease: "linear" });
+  }, [current]);
+
   return (
     <section className="relative h-svh min-h-[640px] overflow-hidden bg-landing-ink text-white">
       {HERO_PHOTOS.map((src, i) => (
-        <Image key={src} data-slot="hero-photo" src={src} alt="" fill sizes="max(100vw, 150vh)" preload={i === 0}
+        <Image key={src} ref={(el) => { photos.current[i] = el; }} data-slot="hero-photo" src={src} alt="" fill sizes="max(100vw, 150vh)" preload={i === 0}
           loading={i === 0 ? undefined : "eager"} onLoad={() => loaded.current.add(i)}
-          className={cn("object-cover transition-opacity duration-700 motion-reduce:transition-none",
-            i === current ? "opacity-100" : "opacity-0")} />
+          // The old photo waits a little before it fades, so the dark background never shows through.
+          className={cn("object-cover transition-opacity duration-[1200ms] ease-in-out motion-reduce:transition-none",
+            i === current ? "opacity-100" : "opacity-0 delay-[400ms]")} />
       ))}
       {/* Keeps white text readable on every photo. */}
       <div aria-hidden className="absolute inset-0 bg-[linear-gradient(90deg,rgb(8_30_44/.62),rgb(8_30_44/0)_68%),linear-gradient(180deg,rgb(8_30_44/.78),rgb(8_30_44/.08)_26%,rgb(8_30_44/.12)_45%,rgb(8_30_44/.86))]" />
@@ -53,7 +67,7 @@ export function HeroSlideshow({ children }: { children: ReactNode }) {
             <button key={src} type="button" aria-label={`Ảnh ${i + 1}`} aria-pressed={i === current}
               onClick={() => setCurrent(i)}
               className={cn(
-                "relative h-20 w-[62px] overflow-hidden rounded-[10px] outline-none transition duration-300 focus-visible:ring-3 focus-visible:ring-action-soft motion-reduce:transition-none lg:h-[138px] lg:w-[104px]",
+                "relative h-20 w-[62px] overflow-hidden rounded-[10px] outline-none transition duration-500 ease-[cubic-bezier(.22,1,.36,1)] focus-visible:ring-3 focus-visible:ring-action-soft motion-reduce:transition-none lg:h-[138px] lg:w-[104px]",
                 i === current ? "-translate-y-3 ring-3 ring-white" : "opacity-70 hover:opacity-100",
               )}>
               <Image src={src} alt="" fill sizes="210px" className="object-cover" />
