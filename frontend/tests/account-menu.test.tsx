@@ -6,7 +6,7 @@ import { getMe } from "@/lib/api/admin";
 
 vi.mock("@/lib/api/admin", () => ({ getMe: vi.fn() }));
 const me = vi.mocked(getMe);
-beforeEach(() => { me.mockReset().mockResolvedValue({ name: null, email: null, is_admin: false }); });
+beforeEach(() => { me.mockReset().mockResolvedValue({ name: null, email: null, is_admin: false, can_use_sessions: true }); });
 
 afterEach(cleanup);
 
@@ -40,14 +40,14 @@ it("offers account settings and sign-out", () => {
 });
 
 it("leads an admin to the admin pages", async () => {
-  me.mockResolvedValue({ name: "A", email: "a@x.test", is_admin: true });
+  me.mockResolvedValue({ name: "A", email: "a@x.test", is_admin: true, can_use_sessions: true });
   render(<AccountMenu user={{ name: "Nguyen Cao Minh" }} />);
   open();
   expect(await screen.findByRole("menuitem", { name: "Quản trị" })).toHaveAttribute("href", "/admin");
 });
 
 it.each([
-  ["a doctor", () => me.mockResolvedValue({ name: "B", email: "b@x.test", is_admin: false })],
+  ["a doctor", () => me.mockResolvedValue({ name: "B", email: "b@x.test", is_admin: false, can_use_sessions: true })],
   ["a failed check", () => me.mockRejectedValue(new Error("offline"))],
 ])("shows no admin entry for %s", async (_label, answer) => {
   answer();

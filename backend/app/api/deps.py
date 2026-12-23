@@ -105,5 +105,21 @@ def require_admin(claims: Annotated[dict[str, Any], Depends(current_user)]) -> N
         raise AppError("admin_required", "Bạn không có quyền quản trị.", 403)
 
 
+def can_use_sessions(claims: dict[str, Any], verifier: TokenVerifier) -> bool:
+    """Admins manage accounts and do no exams (D109). Without login the one local user does both,
+    or development and the end-to-end tests could not reach the session pages."""
+    return not (verifier.requires_token and is_admin(claims))
+
+
+def require_doctor(
+    claims: Annotated[dict[str, Any], Depends(current_user)],
+    verifier: Annotated[TokenVerifier, Depends(get_verifier)],
+) -> None:
+    if not can_use_sessions(claims, verifier):
+        raise AppError(
+            "admin_no_sessions", "Tài khoản quản trị không dùng chức năng phiên khám.", 403
+        )
+
+
 def _unauthenticated() -> AppError:
     return AppError("unauthenticated", "Cần đăng nhập.", 401, {"WWW-Authenticate": "Bearer"})

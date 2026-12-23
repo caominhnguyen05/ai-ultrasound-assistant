@@ -1636,13 +1636,18 @@
           "is_admin": {
             "type": "boolean",
             "title": "Is Admin"
+          },
+          "can_use_sessions": {
+            "type": "boolean",
+            "title": "Can Use Sessions"
           }
         },
         "type": "object",
         "required": [
           "name",
           "email",
-          "is_admin"
+          "is_admin",
+          "can_use_sessions"
         ],
         "title": "MeOut"
       },
