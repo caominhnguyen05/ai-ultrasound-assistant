@@ -79,6 +79,8 @@ The report is overwritten in place with a version counter (D49). History needed 
 | `exports` | id, session_id, version, snapshot (jsonb, full state), file_key (S3 key `sessions/{sid}/exports/{eid}.docx`, ids only), created_at |
 | `extraction_runs` | one row per LLM call (D69): id, session_id, basis (uuid[], the one utterance sent), base_version, result_version (null unless applied), outcome (`applied`/`discarded_stale`/`failed_provider`/`failed_schema`), raw_output (jsonb), rejected (jsonb), model, prompt_version, latency_ms, created_at |
 | `usage_counters` | day (date, Vietnam), utterance_count (daily cap, D18, D86) |
+| `accounts` | id, auth0_sub (unique), email (unique, lower case), name, search_key, status (`active`/`locked`), created_at, last_login_at (issue time of the newest access token) (D108) |
+| `admin_actions` | id, created_at, actor_sub, account_id, action (`create`/`rename`/`resend_email`/`lock`/`unlock`); append-only, no old or new values (D108) |
 
 - Session status is derived from `reports.version` and `exported_version` (SPEC §4).
 - `sessions.patient_*` copies are updated together with Section I edits in the same transaction.
@@ -88,6 +90,8 @@ The report is overwritten in place with a version counter (D49). History needed 
 Errors use `{code, message_vi}` with proper HTTP status. Writes that change the report carry `expected_version` and return 409 when stale.
 
 Ownership (D90): every `/api/sessions/{id}/...` route loads the session through `get_session_row(..., owner_sub=...)`, which answers 404 `session_not_found` for another doctor's session, a session without an owner, or a missing one; the list and search return only the caller's sessions. The owner is the token's `sub` (`current_owner` in `app/api/deps.py`).
+
+Accounts (D108): `current_user` also asks `AccountGate` whether the token's `sub` has an active row in `accounts`; if not, every route except `/api/health` answers 403 `account_locked` or `account_not_registered`. The gate uses its own short database session, so routes can still open their transaction. `/api/admin/*` also needs `manage:accounts` in the token's `permissions` (403 `admin_required`).
 
 | Method & path | Purpose |
 |---|---|
@@ -103,6 +107,10 @@ Ownership (D90): every `/api/sessions/{id}/...` route loads the session through 
 | `PATCH /api/sessions/{id}/report` | `{expected_version, changes[]}`: manual edits (incl. Section I) and conflict resolution |
 | `POST /api/sessions/{id}/finalize` | `{expected_version, blank_fields_acknowledged}`; checks SPEC §6, creates export, returns download URL |
 | `GET /api/sessions/{id}/exports/{eid}` | 307 to a presigned S3 URL (300 s, attachment filename, D83) for any export of the session; local storage streams the file |
+| `GET /api/me` | Name, email and `is_admin` of the caller |
+| `GET, POST /api/admin/accounts` | Paged list with search; create (Auth0 user, app account, password email). `email_sent` and `already_in_auth0` tell what happened |
+| `PATCH /api/admin/accounts/{id}`, `POST .../lock`, `/unlock`, `/resend-email` | Rename (Auth0 first), lock and unlock (app only), send the password email again |
+| `GET /api/admin/overview`, `GET /api/admin/actions` | Usage numbers of the last 30 Vietnam days; paged action log |
 
 ## 5. AI components and concurrency
 **ASR (Groq).** `POST /openai/v1/audio/transcriptions`, model `GROQ_ASR_MODEL` (default `whisper-large-v3`), `language=vi`, `response_format=verbose_json`, `temperature=0`, `prompt` = abbreviation glossary (≤ 224 tokens). Request/response only. Upload webm directly (no ffmpeg). Store segments and `no_speech_prob` for F06.
@@ -119,12 +127,13 @@ Ownership (D90): every `/api/sessions/{id}/...` route loads the session through 
 | Part | Where | Notes |
 |---|---|---|
 | Frontend | Vercel project (root `frontend/`) | Auth0 session cookie; a same-origin proxy `/api/*` adds the access token and forwards to `BACKEND_API_URL` (D88, D89) |
+| Accounts | Auth0 (sign-in, passwords, password email) | Management API through a machine-to-machine application, called by `app/auth/directory.py`; without its settings the app runs but cannot change accounts (D108) |
 | Backend | Render web service, Docker (`backend/Dockerfile`), Singapore region, defined in `render.yaml`; health check `/api/health` | Long-running uvicorn process; normal DB connection pool. Free tier sleeps when idle (first request can take up to about a minute); paid always-on instance for demos (D13). The same image runs anywhere Docker runs. |
 | Database | Neon PostgreSQL (Singapore) | Alembic migrations run explicitly (not on container start); local dev uses local PostgreSQL |
 | Audio/exports | AWS S3 bucket, private, SSE enabled | IAM user limited to the bucket; short-lived presigned GET URLs |
 
 ## 7. Configuration (`.env.example`, names only)
-`DATABASE_URL`, `ASR_PROVIDER` (`groq`/`mock`), `GROQ_API_KEY`, `GROQ_ASR_MODEL`, `LLM_PROVIDER` (`openrouter`/`mock`), `OPENROUTER_API_KEY`, `OPENROUTER_MODEL`, `AWS_REGION`, `AWS_S3_BUCKET`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AUDIO_STORE` (`s3`/`local`), `MAX_UTTERANCE_SECONDS` (60), `DAILY_UTTERANCE_CAP`, `CORS_ORIGINS`, `AUTH_PROVIDER` (`auth0`/`disabled`, default `auth0`), `AUTH0_DOMAIN`, `AUTH0_AUDIENCE`; frontend: `AUTH0_CLIENT_ID`, `AUTH0_CLIENT_SECRET`, `AUTH0_SECRET`, `APP_BASE_URL`, `BACKEND_API_URL` (replaces `NEXT_PUBLIC_API_BASE_URL`). Where each value goes in production: `docs/AUTH0_SETUP.md`.
+`DATABASE_URL`, `ASR_PROVIDER` (`groq`/`mock`), `GROQ_API_KEY`, `GROQ_ASR_MODEL`, `LLM_PROVIDER` (`openrouter`/`mock`), `OPENROUTER_API_KEY`, `OPENROUTER_MODEL`, `AWS_REGION`, `AWS_S3_BUCKET`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AUDIO_STORE` (`s3`/`local`), `MAX_UTTERANCE_SECONDS` (60), `DAILY_UTTERANCE_CAP`, `AUTH0_MGMT_CLIENT_ID`, `AUTH0_MGMT_CLIENT_SECRET`, `CORS_ORIGINS`, `AUTH_PROVIDER` (`auth0`/`disabled`, default `auth0`), `AUTH0_DOMAIN`, `AUTH0_AUDIENCE`; frontend: `AUTH0_CLIENT_ID`, `AUTH0_CLIENT_SECRET`, `AUTH0_SECRET`, `APP_BASE_URL`, `BACKEND_API_URL` (replaces `NEXT_PUBLIC_API_BASE_URL`). Where each value goes in production: `docs/AUTH0_SETUP.md`.
 
 ## 8. Key technical risks
 | Risk | Mitigation |
