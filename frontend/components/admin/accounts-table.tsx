@@ -12,13 +12,13 @@ import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
-import { Skeleton } from "@/components/ui/skeleton";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { TableCell } from "@/components/ui/table";
 import { listAccounts, resendPasswordEmail, unlockAccount } from "@/lib/api/admin";
 import { ApiError } from "@/lib/api/client";
 import type { Account, AccountCreated, AccountPage } from "@/lib/api/types";
 import { formatExportTime } from "@/lib/session/finalize";
 
+import { ADMIN_PAGE_SIZE, AdminTable, AdminTableRow, AdminTableSkeleton } from "./admin-table";
 import { CreateAccountDialog } from "./create-account-dialog";
 import { LockAccountDialog } from "./lock-account-dialog";
 import { RenameAccountDialog } from "./rename-account-dialog";
@@ -50,40 +50,9 @@ function AccountStatus({ status }: { status: Account["status"] }) {
   );
 }
 
-function AccountsTableHead() {
-  return (
-    <TableHeader>
-      <TableRow className="hover:bg-transparent">
-        {["Bác sĩ", "Email", "Trạng thái", "Đăng nhập cuối", "Số phiên"].map((label) => (
-          <TableHead key={label} className="h-9 text-[13px] text-panel-muted">{label}</TableHead>
-        ))}
-        <TableHead><span className="sr-only">Thao tác</span></TableHead>
-      </TableRow>
-    </TableHeader>
-  );
-}
-
-function AccountsSkeleton() {
-  return (
-    <div role="status" aria-label="Đang tải danh sách tài khoản">
-      <Table className="min-w-max">
-        <AccountsTableHead />
-        <TableBody>
-          {[0, 1, 2, 3].map((row) => (
-            <TableRow key={row} className="h-10 hover:bg-transparent">
-              <TableCell><Skeleton className="h-5 w-40" /></TableCell>
-              <TableCell><Skeleton className="h-4 w-48" /></TableCell>
-              <TableCell><Skeleton className="h-6 w-20 rounded-full" /></TableCell>
-              <TableCell><Skeleton className="h-4 w-32" /></TableCell>
-              <TableCell><Skeleton className="h-4 w-6" /></TableCell>
-              <TableCell />
-            </TableRow>
-          ))}
-        </TableBody>
-      </Table>
-    </div>
-  );
-}
+const COLUMNS = ["Bác sĩ", "Email", "Trạng thái", "Đăng nhập cuối", "Số phiên"];
+// The column of the row menus: its heading is for screen readers only.
+const MENU_COLUMN = "Thao tác";
 
 export function AccountsTable() {
   const [input, setInput] = useState("");
@@ -104,7 +73,7 @@ export function AccountsTable() {
 
   useEffect(() => {
     const controller = new AbortController();
-    listAccounts(query, controller.signal).then((data) => {
+    listAccounts({ ...query, limit: ADMIN_PAGE_SIZE }, controller.signal).then((data) => {
       if (!controller.signal.aborted) setResult({ query, data });
     }).catch((error: unknown) => {
       if (controller.signal.aborted) return;
@@ -160,55 +129,52 @@ export function AccountsTable() {
             <Button variant="outline" size="sm" onClick={reload}>Thử lại</Button>
           </div>
         ) : !data ? (
-          <AccountsSkeleton />
+          <AdminTableSkeleton label="Đang tải danh sách tài khoản" columns={COLUMNS} menuColumn={MENU_COLUMN} />
         ) : data.items.length === 0 ? (
           <p role="status" className="py-4 text-sm text-muted-foreground">
             {query.q ? "Không tìm thấy tài khoản phù hợp." : "Chưa có tài khoản nào."}
           </p>
         ) : (
-          <Table aria-label="Tài khoản" className="min-w-max">
-            <AccountsTableHead />
-            <TableBody>
-              {data.items.map((account) => (
-                <TableRow key={account.id} className="h-10 tabular-nums *:py-1">
-                  <TableCell className="max-w-80 truncate font-semibold" title={account.name}>{account.name}</TableCell>
-                  <TableCell className="max-w-80 truncate" title={account.email}>{account.email}</TableCell>
-                  <TableCell><AccountStatus status={account.status} /></TableCell>
-                  <TableCell>{account.last_login_at ? formatExportTime(account.last_login_at) : "Chưa đăng nhập"}</TableCell>
-                  <TableCell>{account.session_count}</TableCell>
-                  <TableCell className="text-right">
-                    <DropdownMenu>
-                      <DropdownMenuTrigger disabled={action.busy}
-                        render={<Button variant="ghost" size="icon-sm" className="text-panel-muted" aria-label={`Thao tác với ${account.name}`} />}>
-                        <Ellipsis aria-hidden />
-                      </DropdownMenuTrigger>
-                      <DropdownMenuContent align="end" className="w-64 rounded-xl p-2 shadow-lg">
-                        <DropdownMenuItem className={MENU_ITEM} onClick={() => setOpen({ kind: "rename", account })}>
-                          Sửa tên
-                        </DropdownMenuItem>
+          <AdminTable label="Tài khoản" columns={COLUMNS} menuColumn={MENU_COLUMN}>
+            {data.items.map((account) => (
+              <AdminTableRow key={account.id}>
+                <TableCell className="max-w-80 truncate font-semibold" title={account.name}>{account.name}</TableCell>
+                <TableCell className="max-w-80 truncate" title={account.email}>{account.email}</TableCell>
+                <TableCell><AccountStatus status={account.status} /></TableCell>
+                <TableCell>{account.last_login_at ? formatExportTime(account.last_login_at) : "Chưa đăng nhập"}</TableCell>
+                <TableCell>{account.session_count}</TableCell>
+                <TableCell className="text-right">
+                  <DropdownMenu>
+                    <DropdownMenuTrigger disabled={action.busy}
+                      render={<Button variant="ghost" size="icon-sm" className="text-panel-muted" aria-label={`Thao tác với ${account.name}`} />}>
+                      <Ellipsis aria-hidden />
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end" className="w-64 rounded-xl p-2 shadow-lg">
+                      <DropdownMenuItem className={MENU_ITEM} onClick={() => setOpen({ kind: "rename", account })}>
+                        Sửa tên
+                      </DropdownMenuItem>
+                      <DropdownMenuItem className={MENU_ITEM}
+                        onClick={() => runRowAction(() => resendPasswordEmail(account.id),
+                          `Đã gửi email đặt mật khẩu cho ${account.email}.`)}>
+                        Gửi lại email đặt mật khẩu
+                      </DropdownMenuItem>
+                      {account.status === "locked" ? (
                         <DropdownMenuItem className={MENU_ITEM}
-                          onClick={() => runRowAction(() => resendPasswordEmail(account.id),
-                            `Đã gửi email đặt mật khẩu cho ${account.email}.`)}>
-                          Gửi lại email đặt mật khẩu
+                          onClick={() => runRowAction(() => unlockAccount(account.id), `Đã mở khóa tài khoản ${account.name}.`)}>
+                          Mở khóa
                         </DropdownMenuItem>
-                        {account.status === "locked" ? (
-                          <DropdownMenuItem className={MENU_ITEM}
-                            onClick={() => runRowAction(() => unlockAccount(account.id), `Đã mở khóa tài khoản ${account.name}.`)}>
-                            Mở khóa
-                          </DropdownMenuItem>
-                        ) : (
-                          <DropdownMenuItem className={MENU_ITEM} variant="destructive" disabled={account.is_self}
-                            onClick={() => setOpen({ kind: "lock", account })}>
-                            Khóa
-                          </DropdownMenuItem>
-                        )}
-                      </DropdownMenuContent>
-                    </DropdownMenu>
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
+                      ) : (
+                        <DropdownMenuItem className={MENU_ITEM} variant="destructive" disabled={account.is_self}
+                          onClick={() => setOpen({ kind: "lock", account })}>
+                          Khóa
+                        </DropdownMenuItem>
+                      )}
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                </TableCell>
+              </AdminTableRow>
+            ))}
+          </AdminTable>
         )}
         {data && !error && (
           <HistoryPagination page={query.page} pages={Math.max(1, Math.ceil(data.total / data.limit))}

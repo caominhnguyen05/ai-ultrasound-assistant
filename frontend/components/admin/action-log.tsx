@@ -5,12 +5,13 @@ import { useEffect, useState } from "react";
 import { HistoryPagination } from "@/components/history/history-pagination";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { TableCell } from "@/components/ui/table";
 import { listActions } from "@/lib/api/admin";
 import { ApiError } from "@/lib/api/client";
 import type { AdminAction, AdminActionPage } from "@/lib/api/types";
 import { formatExportTime } from "@/lib/session/finalize";
+
+import { ADMIN_PAGE_SIZE, AdminTable, AdminTableRow, AdminTableSkeleton } from "./admin-table";
 
 const ACTION_LABEL: Record<AdminAction["action"], string> = {
   create: "Tạo tài khoản",
@@ -20,40 +21,7 @@ const ACTION_LABEL: Record<AdminAction["action"], string> = {
   unlock: "Mở khóa",
 };
 
-function ActionLogHead() {
-  return (
-    <TableHeader>
-      <TableRow className="hover:bg-transparent">
-        {["Thời gian", "Quản trị viên", "Thao tác", "Tài khoản"].map((label) => (
-          <TableHead key={label} className="h-9 text-[13px] text-panel-muted">{label}</TableHead>
-        ))}
-      </TableRow>
-    </TableHeader>
-  );
-}
-
-function ActionLogSkeleton() {
-  return (
-    <div role="status" aria-label="Đang tải nhật ký">
-      <Table className="min-w-max">
-        <ActionLogHead />
-        <TableBody>
-          {[0, 1, 2, 3].map((row) => (
-            <TableRow key={row} className="h-11 hover:bg-transparent *:py-1">
-              <TableCell><Skeleton className="h-4 w-32" /></TableCell>
-              <TableCell><Skeleton className="h-4 w-32" /></TableCell>
-              <TableCell><Skeleton className="h-4 w-24" /></TableCell>
-              <TableCell>
-                <Skeleton className="h-5 w-40" />
-                <Skeleton className="mt-1.5 h-3.5 w-48" />
-              </TableCell>
-            </TableRow>
-          ))}
-        </TableBody>
-      </Table>
-    </div>
-  );
-}
+const COLUMNS = ["Thời gian", "Quản trị viên", "Thao tác", "Tài khoản", "Email"];
 
 export function ActionLog() {
   // A new object each time, so "Thử lại" loads the same page again.
@@ -63,7 +31,7 @@ export function ActionLog() {
 
   useEffect(() => {
     const controller = new AbortController();
-    listActions(query, controller.signal).then((page) => {
+    listActions({ ...query, limit: ADMIN_PAGE_SIZE }, controller.signal).then((page) => {
       if (!controller.signal.aborted) setData(page);
     }).catch((error: unknown) => {
       if (controller.signal.aborted) return;
@@ -83,28 +51,23 @@ export function ActionLog() {
       </div>
     );
   }
-  if (!data) return <ActionLogSkeleton />;
+  if (!data) return <AdminTableSkeleton label="Đang tải nhật ký" columns={COLUMNS} />;
   if (data.items.length === 0) {
     return <p role="status" className="py-4 text-sm text-muted-foreground">Chưa có thao tác nào.</p>;
   }
   return (
     <div className="grid min-w-0 gap-3">
-      <Table aria-label="Nhật ký quản trị" className="min-w-max">
-        <ActionLogHead />
-        <TableBody>
-          {data.items.map((item) => (
-            <TableRow key={item.id} className="h-11 tabular-nums *:py-1">
-              <TableCell>{formatExportTime(item.created_at)}</TableCell>
-              <TableCell className="max-w-64 truncate">{item.actor_name ?? "Quản trị viên cục bộ"}</TableCell>
-              <TableCell>{ACTION_LABEL[item.action]}</TableCell>
-              <TableCell className="max-w-80">
-                <span className="block truncate leading-5 font-semibold">{item.account_name}</span>
-                <span className="block truncate text-xs text-panel-muted">{item.account_email}</span>
-              </TableCell>
-            </TableRow>
-          ))}
-        </TableBody>
-      </Table>
+      <AdminTable label="Nhật ký quản trị" columns={COLUMNS}>
+        {data.items.map((item) => (
+          <AdminTableRow key={item.id}>
+            <TableCell>{formatExportTime(item.created_at)}</TableCell>
+            <TableCell className="max-w-64 truncate" title={item.actor_name ?? undefined}>{item.actor_name ?? "Quản trị viên cục bộ"}</TableCell>
+            <TableCell>{ACTION_LABEL[item.action]}</TableCell>
+            <TableCell className="max-w-80 truncate font-semibold" title={item.account_name}>{item.account_name}</TableCell>
+            <TableCell className="max-w-80 truncate" title={item.account_email}>{item.account_email}</TableCell>
+          </AdminTableRow>
+        ))}
+      </AdminTable>
       <HistoryPagination page={query.page} pages={Math.max(1, Math.ceil(data.total / data.limit))}
         total={data.total} limit={data.limit} noun="thao tác" label="Phân trang nhật ký"
         onPage={(page) => setQuery({ page })} />

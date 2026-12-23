@@ -22,7 +22,7 @@ const AN: Account = {
 const BINH: Account = { ...AN, id: "b1", name: "BS. Bình", email: "binh@x.test", status: "locked", last_login_at: null, session_count: 8 };
 const ME: Account = { ...AN, id: "m1", name: "Quản Trị", email: "me@x.test", is_self: true };
 const page = (items: Account[] = [AN, BINH, ME], total = items.length, number = 1): AccountPage =>
-  ({ items, total, page: number, limit: 20 });
+  ({ items, total, page: number, limit: 15 });
 
 beforeEach(() => {
   vi.resetAllMocks();
@@ -67,9 +67,9 @@ it("pages through 21 accounts", async () => {
   list.mockResolvedValue(page([AN], 21));
   await show();
   expect(screen.getByRole("navigation", { name: "Phân trang tài khoản" })).toBeInTheDocument();
-  expect(screen.getByText("Hiển thị 1–20 trên 21 tài khoản")).toBeInTheDocument();
+  expect(screen.getByText("Hiển thị 1–15 trên 21 tài khoản")).toBeInTheDocument();
   fireEvent.click(screen.getByRole("button", { name: "Trang 2" }));
-  await waitFor(() => expect(list).toHaveBeenLastCalledWith({ q: "", page: 2 }, expect.any(AbortSignal)));
+  await waitFor(() => expect(list).toHaveBeenLastCalledWith({ q: "", page: 2, limit: 15 }, expect.any(AbortSignal)));
 });
 
 it("searches after a pause and says when nothing matches", async () => {
@@ -78,7 +78,7 @@ it("searches after a pause and says when nothing matches", async () => {
   fireEvent.change(screen.getByRole("textbox", { name: "Tìm tài khoản" }), { target: { value: " zz " } });
   expect(list).toHaveBeenCalledTimes(1);
   expect(await screen.findByText("Không tìm thấy tài khoản phù hợp.")).toBeInTheDocument();
-  expect(list).toHaveBeenLastCalledWith({ q: "zz", page: 1 }, expect.any(AbortSignal));
+  expect(list).toHaveBeenLastCalledWith({ q: "zz", page: 1, limit: 15 }, expect.any(AbortSignal));
 });
 
 it("offers a retry when the list fails", async () => {
