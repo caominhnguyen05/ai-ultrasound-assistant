@@ -1,6 +1,10 @@
 # Agent handoff
 
-## Landing page motion (2026-12-23, branch `landing-motion`, not merged)
+## Admin list without the signed-in admin (2026-12-23, branch `admin-hide-self`, not merged)
+- D112: `list_accounts` and `overview` in `app/storage/admin_queries.py` leave out the caller's own account. The row must stay in `accounts`; deleting it locks the admin out. No migration, no frontend change.
+- Verification: backend 494 passed, ruff clean; the 34 frontend admin tests passed. Not tried on production.
+
+## Landing page motion (2026-12-23, branch `landing-motion`, merged in PR #65)
 - D111, new dependency `motion` 15 (about 20 kB gzipped on `/`). Shared rhythm in `components/landing/motion.ts`; `rise.tsx` (hero lines), `reveal.tsx` (principles, gallery and closing section), `faq-item.tsx`, a spring in `case-walk.tsx`, photo drift in `hero-slideshow.tsx`.
 - The page's markup is always the finished state. Only the hero lines start hidden, and the `landing-rise` class shows them after 3 s if the scripts fail to load. With JavaScript turned off entirely, the header and hero text stay hidden: they wait for the session read (`ForViewer`), as before this change.
 - Verification: 368 frontend tests passed. eslint, tsc and `next build` clean. Local production build in Chrome at 1440 and 390 px: walk at 16.7 ms a frame (p95 17.1), no page errors, no horizontal scroll, reduced motion and blocked scripts checked. Not run: E2E and backend tests (landing page only). Not tried: a real phone, Safari, Firefox.

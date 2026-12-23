@@ -164,7 +164,7 @@ def test_blocked_auth0_user_is_refused(client, admin, directory):
         "code": "auth0_user_blocked",
         "message_vi": "Email này đang bị chặn trên Auth0. Hãy bỏ chặn trên Auth0 trước.",
     }
-    assert accounts(client, admin)["total"] == 1
+    assert accounts(client, admin)["total"] == 0
 
 
 def test_failed_email_is_reported(client, admin, directory):
@@ -184,7 +184,7 @@ def test_auth0_failure_changes_nothing(client, admin, directory, doctor_id):
         client.post(f"{ACCOUNTS}/{doctor_id}/resend-email", headers=admin),
     ]
     assert [(r.status_code, r.json()) for r in responses] == [(502, FAILED)] * 3
-    assert names(accounts(client, admin)) == ["BS. Đỗ Bình", "Quản Trị"]
+    assert names(accounts(client, admin)) == ["BS. Đỗ Bình"]
     assert actions(client, admin)["total"] == 0
 
 
@@ -227,16 +227,32 @@ def test_lock_and_unlock(client, admin, doctor, doctor_id, directory):
     assert directory.calls == []
 
 
-def test_cannot_lock_self(client, admin):
-    (me,) = accounts(client, admin)["items"]
-    assert me["is_self"] is True
-    response = client.post(f"{ACCOUNTS}/{me['id']}/lock", headers=admin)
+def test_the_list_leaves_out_the_admin_who_reads_it(client, db_app, key, admin, doctor_id):
+    """Only from the list: the row stays, because it is what lets the admin in."""
+    page = accounts(client, admin)
+    assert (names(page), page["total"]) == (["BS. Đỗ Bình"], 1)
+    assert accounts(client, admin, q="Quản Trị")["total"] == 0
+    assert client.get("/api/me", headers=admin).status_code == 200
+    overview = client.get("/api/admin/overview", headers=admin).json()
+    assert (overview["active_accounts"], overview["locked_accounts"]) == (1, 0)
+
+    add_account(db_app, "auth0|admin2", name="Quản Trị Hai")
+    other = bearer(token(key, sub="auth0|admin2", permissions=["manage:accounts"]))
+    assert "Quản Trị" in names(accounts(client, other))
+
+
+def test_cannot_lock_self(client, admin, db_app):
+    with db_app.state.engine.connect() as conn:
+        own_id = conn.execute(
+            text("SELECT id FROM accounts WHERE auth0_sub = :sub"), {"sub": ADMIN}
+        ).scalar_one()
+    response = client.post(f"{ACCOUNTS}/{own_id}/lock", headers=admin)
     assert response.status_code == 409
     assert response.json() == {
         "code": "cannot_lock_self",
         "message_vi": "Bạn không thể tự khóa tài khoản của mình.",
     }
-    assert accounts(client, admin)["items"][0]["status"] == "active"
+    assert client.get("/api/me", headers=admin).status_code == 200
 
 
 def test_repeated_lock_logs_once(client, admin, doctor_id):
@@ -264,13 +280,14 @@ def test_unknown_account_is_404(client, admin):
     assert [(r.status_code, r.json()) for r in responses] == [(404, body)] * 4
 
 
-def test_accounts_are_searched_and_paged(client, admin, doctor_id):
-    assert names(accounts(client, admin)) == ["BS. Đỗ Bình", "Quản Trị"]
+def test_accounts_are_searched_and_paged(client, db_app, admin, doctor_id):
+    add_account(db_app, "auth0|phuc", name="BS. Phúc")
+    assert names(accounts(client, admin)) == ["BS. Đỗ Bình", "BS. Phúc"]
     assert names(accounts(client, admin, q="ĐỖ")) == ["BS. Đỗ Bình"]
     assert names(accounts(client, admin, q="BINH@")) == ["BS. Đỗ Bình"]
     assert accounts(client, admin, q="%")["total"] == 0
     page = accounts(client, admin, page=2, limit=1)
-    assert (names(page), page["total"]) == (["Quản Trị"], 2)
+    assert (names(page), page["total"]) == (["BS. Phúc"], 2)
     beyond = accounts(client, admin, page=9)
     assert (beyond["items"], beyond["total"]) == ([], 2)
 
@@ -293,7 +310,7 @@ def test_session_count_is_per_doctor(client, admin, doctor, doctor_id):
     new_session(client, doctor)
     new_session(client, doctor)
     counts = {a["name"]: a["session_count"] for a in accounts(client, admin)["items"]}
-    assert counts == {"BS. Đỗ Bình": 2, "Quản Trị": 0}
+    assert counts == {"BS. Đỗ Bình": 2}
 
 
 def test_an_admin_cannot_open_a_doctors_session(client, admin, doctor, doctor_id):
@@ -337,7 +354,7 @@ def test_an_email_auth0_refuses_is_explained(client, admin, directory, monkeypat
         "code": "email_refused",
         "message_vi": "Auth0 không chấp nhận email này. Vui lòng kiểm tra lại.",
     }
-    assert accounts(client, admin)["total"] == 1
+    assert accounts(client, admin)["total"] == 0
 
 
 def test_a_failed_statement_does_not_print_its_values(client, db_app):
@@ -366,6 +383,5 @@ def test_accounts_are_listed_by_latest_sign_in(client, db_app, admin):
         "BS. Bình",
         "BS. An",
         "BS. Dũng",
-        "Quản Trị",
     ]
     assert names(accounts(client, admin, page=2, limit=2)) == ["BS. An", "BS. Dũng"]

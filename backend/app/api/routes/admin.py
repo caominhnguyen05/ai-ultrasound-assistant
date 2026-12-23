@@ -77,5 +77,5 @@ def list_actions(db: Db, page: Page = 1, limit: Limit = 20) -> ActionPage:
 
 
 @router.get("/overview", response_model=OverviewOut)
-def overview(db: Db, settings: SettingsDep) -> OverviewOut:
-    return queries.overview(db, settings.daily_utterance_cap)
+def overview(db: Db, settings: SettingsDep, caller: Owner) -> OverviewOut:
+    return queries.overview(db, settings.daily_utterance_cap, caller)

@@ -3,7 +3,7 @@
 import uuid
 from datetime import datetime, time, timedelta
 
-from sqlalchemy import ColumnElement, Select, func, select
+from sqlalchemy import ColumnElement, Select, and_, func, select
 from sqlalchemy.orm import Session, aliased
 
 from app.api.admin_schemas import AccountOut, AccountPage, ActionOut, ActionPage, OverviewOut, Share
@@ -19,6 +19,11 @@ from app.storage.models import (
     UtteranceRow,
 )
 from app.storage.repositories import VN_TZ, escape_like, today_vn
+
+
+def _others(caller_sub: str) -> ColumnElement[bool]:
+    """Every account but the caller's own, which is on the table only so that they may come in."""
+    return AccountRow.auth0_sub != caller_sub
 
 
 def _accounts() -> Select:
@@ -57,7 +62,7 @@ def list_accounts(
 ) -> AccountPage:
     term = search_term(q or "")
     pattern = f"%{escape_like(term)}%"
-    matches = AccountRow.search_key.like(pattern, escape="\\")
+    matches = and_(AccountRow.search_key.like(pattern, escape="\\"), _others(caller_sub))
     rows = db.execute(
         _accounts()
         .where(matches)
@@ -98,7 +103,7 @@ def list_actions(db: Session, page: int, limit: int) -> ActionPage:
     return ActionPage(items=items, total=total, page=page, limit=limit)
 
 
-def overview(db: Session, daily_cap: int) -> OverviewOut:
+def overview(db: Session, daily_cap: int, caller_sub: str) -> OverviewOut:
     today = today_vn()
     start = datetime.combine(today - timedelta(days=29), time.min, VN_TZ)
 
@@ -109,8 +114,8 @@ def overview(db: Session, daily_cap: int) -> OverviewOut:
         return count(model, model.created_at >= start, *where)
 
     return OverviewOut(
-        active_accounts=count(AccountRow, AccountRow.status == "active"),
-        locked_accounts=count(AccountRow, AccountRow.status == "locked"),
+        active_accounts=count(AccountRow, AccountRow.status == "active", _others(caller_sub)),
+        locked_accounts=count(AccountRow, AccountRow.status == "locked", _others(caller_sub)),
         utterances_today=db.scalar(
             select(UsageCounterRow.utterance_count).where(UsageCounterRow.day == today)
         )
