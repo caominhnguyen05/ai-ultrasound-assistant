@@ -25,7 +25,7 @@ function ActionLogHead() {
     <TableHeader>
       <TableRow className="hover:bg-transparent">
         {["Thời gian", "Quản trị viên", "Thao tác", "Tài khoản"].map((label) => (
-          <TableHead key={label} className="h-11 text-[13.5px] text-panel-muted">{label}</TableHead>
+          <TableHead key={label} className="h-9 text-[13px] text-panel-muted">{label}</TableHead>
         ))}
       </TableRow>
     </TableHeader>
@@ -39,7 +39,7 @@ function ActionLogSkeleton() {
         <ActionLogHead />
         <TableBody>
           {[0, 1, 2, 3].map((row) => (
-            <TableRow key={row} className="h-[66px] hover:bg-transparent">
+            <TableRow key={row} className="h-11 hover:bg-transparent *:py-1">
               <TableCell><Skeleton className="h-4 w-32" /></TableCell>
               <TableCell><Skeleton className="h-4 w-32" /></TableCell>
               <TableCell><Skeleton className="h-4 w-24" /></TableCell>
@@ -93,13 +93,13 @@ export function ActionLog() {
         <ActionLogHead />
         <TableBody>
           {data.items.map((item) => (
-            <TableRow key={item.id} className="h-[66px] tabular-nums">
+            <TableRow key={item.id} className="h-11 tabular-nums *:py-1">
               <TableCell>{formatExportTime(item.created_at)}</TableCell>
               <TableCell className="max-w-64 truncate">{item.actor_name ?? "Quản trị viên cục bộ"}</TableCell>
               <TableCell>{ACTION_LABEL[item.action]}</TableCell>
               <TableCell className="max-w-80">
-                <span className="block truncate text-base font-semibold">{item.account_name}</span>
-                <span className="block truncate text-[13px] text-panel-muted">{item.account_email}</span>
+                <span className="block truncate leading-5 font-semibold">{item.account_name}</span>
+                <span className="block truncate text-xs text-panel-muted">{item.account_email}</span>
               </TableCell>
             </TableRow>
           ))}

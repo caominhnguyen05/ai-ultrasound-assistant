@@ -3,7 +3,7 @@
 ## Admin dashboard (2026-12-23, branch `admin-dashboard`, not merged)
 - `/admin` manages doctor accounts, shows usage numbers and an action log (D108). Backend: `app/auth/gate.py` (who may come in), `app/auth/directory.py` (Auth0), `app/services/accounts.py`, `app/api/routes/admin.py`. Frontend: `components/admin/`.
 - **Do not merge before the import.** The app now refuses every Auth0 user who is not in `accounts`. Follow `docs/AUTH0_SETUP.md` section 8: Auth0 settings, Render values, migration `0007_accounts`, `python -m scripts.import_auth0_users`, then merge.
-- Verification: backend 489 passed (after the fixes from an independent review of the branch), ruff clean; frontend 341 passed, eslint and tsc clean, `next build` succeeded; the 4 existing E2E scenarios passed. Admin pages checked in Chrome with login disabled at 390, 1024 and 1440 px: no horizontal page scroll, focus visible.
+- Verification: backend 489 passed (after the fixes from an independent review of the branch), ruff clean; frontend 343 passed, eslint and tsc clean, `next build` succeeded; the 4 existing E2E scenarios passed. Admin pages checked in Chrome with login disabled at 390, 1024 and 1440 px: no horizontal page scroll, focus visible. The three pages are entries of a shadcn/ui sidebar with sign-out at its end; table rows are 40–44 px high.
 - Not checked: anything against the real Auth0 (creating a user, the password email, the `permissions` claim), the "Quản trị" menu entry with a real login, production.
 - With login disabled there is no account menu; open `/admin` by its address.
 - Next: ADMIN-QA with the user (plan task 10).

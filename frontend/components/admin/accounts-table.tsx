@@ -43,7 +43,7 @@ function AccountStatus({ status }: { status: Account["status"] }) {
   const locked = status === "locked";
   return (
     <Badge variant={locked ? "outline" : "secondary"} data-status={status}
-      className={`h-auto rounded-[14px] px-3 py-1 text-[13.5px] ${
+      className={`h-auto rounded-[14px] px-2.5 py-0.5 text-[12.5px] ${
         locked ? "border-transparent bg-[#ffe9bf] text-[#5b3c00]" : "bg-[#e9eefc] text-foreground"}`}>
       {locked ? "Đã khóa" : "Hoạt động"}
     </Badge>
@@ -55,7 +55,7 @@ function AccountsTableHead() {
     <TableHeader>
       <TableRow className="hover:bg-transparent">
         {["Bác sĩ", "Email", "Trạng thái", "Đăng nhập cuối", "Số phiên"].map((label) => (
-          <TableHead key={label} className="h-11 text-[13.5px] text-panel-muted">{label}</TableHead>
+          <TableHead key={label} className="h-9 text-[13px] text-panel-muted">{label}</TableHead>
         ))}
         <TableHead><span className="sr-only">Thao tác</span></TableHead>
       </TableRow>
@@ -70,7 +70,7 @@ function AccountsSkeleton() {
         <AccountsTableHead />
         <TableBody>
           {[0, 1, 2, 3].map((row) => (
-            <TableRow key={row} className="h-[66px] hover:bg-transparent">
+            <TableRow key={row} className="h-10 hover:bg-transparent">
               <TableCell><Skeleton className="h-5 w-40" /></TableCell>
               <TableCell><Skeleton className="h-4 w-48" /></TableCell>
               <TableCell><Skeleton className="h-6 w-20 rounded-full" /></TableCell>
@@ -170,8 +170,8 @@ export function AccountsTable() {
             <AccountsTableHead />
             <TableBody>
               {data.items.map((account) => (
-                <TableRow key={account.id} className="h-[66px] tabular-nums">
-                  <TableCell className="max-w-80 truncate text-base font-semibold" title={account.name}>{account.name}</TableCell>
+                <TableRow key={account.id} className="h-10 tabular-nums *:py-1">
+                  <TableCell className="max-w-80 truncate font-semibold" title={account.name}>{account.name}</TableCell>
                   <TableCell className="max-w-80 truncate" title={account.email}>{account.email}</TableCell>
                   <TableCell><AccountStatus status={account.status} /></TableCell>
                   <TableCell>{account.last_login_at ? formatExportTime(account.last_login_at) : "Chưa đăng nhập"}</TableCell>

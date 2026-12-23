@@ -1,16 +1,17 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 
 import NotFound from "@/app/not-found";
 import { PageContainer } from "@/components/layout/page-container";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getMe } from "@/lib/api/admin";
 import { ApiError, goToBlockedPage } from "@/lib/api/client";
 
-import { AdminTabs } from "./admin-tabs";
+import { AdminHeading, AdminSidebar } from "./admin-sidebar";
 
 type State = "checking" | "admin" | "refused" | { error: string };
 
@@ -39,6 +40,22 @@ export function AdminGate({ children }: { children: ReactNode }) {
   }, [attempt]);
 
   if (state === "refused") return <NotFound />;
+  if (state === "admin") {
+    return (
+      <SidebarProvider className="min-h-0 flex-1" style={{ "--sidebar-width": "14rem" } as CSSProperties}>
+        <AdminSidebar />
+        <SidebarInset className="min-w-0">
+          <PageContainer className="grid gap-4 py-5">
+            <div className="flex items-center gap-2">
+              <SidebarTrigger className="-ml-1.5 text-panel-muted" />
+              <AdminHeading />
+            </div>
+            {children}
+          </PageContainer>
+        </SidebarInset>
+      </SidebarProvider>
+    );
+  }
   return (
     <main className="flex-1">
       <PageContainer className="grid gap-4 py-6">
@@ -47,12 +64,6 @@ export function AdminGate({ children }: { children: ReactNode }) {
             <Skeleton className="h-8 w-40" />
             <Skeleton className="h-10 w-72" />
           </div>
-        ) : state === "admin" ? (
-          <>
-            <h1 className="text-2xl font-bold">Quản trị</h1>
-            <AdminTabs />
-            {children}
-          </>
         ) : (
           <div className="grid justify-items-start gap-2">
             <Alert variant="destructive">{state.error}</Alert>
