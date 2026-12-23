@@ -1,5 +1,9 @@
 # Agent handoff
 
+## ADMIN-QA closed and task statuses updated (2026-12-23, branch `docs-task-status`)
+- ADMIN-QA is DONE: the user reports checking it on production and receiving the Auth0 password email. The steps of plan task 10 were not reported one by one (lock and unlock of a signed-in doctor, Render logs).
+- `docs/TASKS.md` now shows the landing page and admin work as merged. Open: the S6-INFRA1 real-microphone check.
+
 ## Empty session history (2026-12-23, branch `history-empty-table`, not merged)
 - With nothing to list, `/sessions` keeps the table headings and says so in one row inside the table, both for no sessions and for a search with no match (`components/history/session-history.tsx`).
 - Verification: frontend 370 passed, eslint and tsc clean, 4 E2E scenarios passed; seen at 1280 and 390 px with a mocked API. Backend tests not run (no backend change).
