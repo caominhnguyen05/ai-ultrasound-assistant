@@ -1,14 +1,24 @@
 """Read-only queries for the admin pages. They count sessions but never read what is in them."""
 
 import uuid
+from datetime import datetime, time, timedelta
 
-from sqlalchemy import Select, func, select
+from sqlalchemy import ColumnElement, Select, func, select
 from sqlalchemy.orm import Session, aliased
 
-from app.api.admin_schemas import AccountOut, AccountPage, ActionOut, ActionPage
+from app.api.admin_schemas import AccountOut, AccountPage, ActionOut, ActionPage, OverviewOut, Share
 from app.domain.search import search_term
-from app.storage.models import AccountRow, AdminActionRow, SessionRow
-from app.storage.repositories import escape_like
+from app.storage.db import Base
+from app.storage.models import (
+    AccountRow,
+    AdminActionRow,
+    ExportRow,
+    ExtractionRunRow,
+    SessionRow,
+    UsageCounterRow,
+    UtteranceRow,
+)
+from app.storage.repositories import VN_TZ, escape_like, today_vn
 
 
 def _accounts() -> Select:
@@ -83,3 +93,37 @@ def list_actions(db: Session, page: int, limit: int) -> ActionPage:
         for action, account, actor_name in rows
     ]
     return ActionPage(items=items, total=total, page=page, limit=limit)
+
+
+def overview(db: Session, daily_cap: int) -> OverviewOut:
+    today = today_vn()
+    start = datetime.combine(today - timedelta(days=29), time.min, VN_TZ)
+
+    def count(model: type[Base], *where: ColumnElement[bool]) -> int:
+        return db.scalar(select(func.count()).select_from(model).where(*where)) or 0
+
+    def recent(model: type[Base], *where: ColumnElement[bool]) -> int:
+        return count(model, model.created_at >= start, *where)
+
+    return OverviewOut(
+        active_accounts=count(AccountRow, AccountRow.status == "active"),
+        locked_accounts=count(AccountRow, AccountRow.status == "locked"),
+        utterances_today=db.scalar(
+            select(UsageCounterRow.utterance_count).where(UsageCounterRow.day == today)
+        )
+        or 0,
+        daily_cap=daily_cap,
+        sessions_30d=recent(SessionRow, SessionRow.deleted_at.is_(None)),
+        exports_30d=recent(ExportRow),
+        asr=Share(
+            failed=recent(UtteranceRow, UtteranceRow.asr_status == "failed"),
+            total=recent(UtteranceRow, UtteranceRow.asr_status.in_(["done", "failed"])),
+        ),
+        extraction=Share(
+            failed=recent(
+                ExtractionRunRow,
+                ExtractionRunRow.outcome.in_(["failed_provider", "failed_schema"]),
+            ),
+            total=recent(ExtractionRunRow),
+        ),
+    )

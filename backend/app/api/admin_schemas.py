@@ -69,3 +69,21 @@ class ActionPage(BaseModel):
     total: int
     page: int
     limit: int
+
+
+class Share(BaseModel):
+    failed: int
+    total: int
+
+
+class OverviewOut(BaseModel):
+    """The `_30d` numbers and both shares cover the last 30 Vietnam days of existing sessions."""
+
+    active_accounts: int
+    locked_accounts: int
+    utterances_today: int
+    daily_cap: int
+    sessions_30d: int
+    exports_30d: int
+    asr: Share
+    extraction: Share

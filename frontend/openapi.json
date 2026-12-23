@@ -343,6 +343,24 @@
         }
       }
     },
+    "/api/admin/overview": {
+      "get": {
+        "summary": "Overview",
+        "operationId": "overview_api_admin_overview_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OverviewOut"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/me": {
       "get": {
         "summary": "Me",
@@ -1723,6 +1741,53 @@
         ],
         "title": "NewSessionRequest"
       },
+      "OverviewOut": {
+        "properties": {
+          "active_accounts": {
+            "type": "integer",
+            "title": "Active Accounts"
+          },
+          "locked_accounts": {
+            "type": "integer",
+            "title": "Locked Accounts"
+          },
+          "utterances_today": {
+            "type": "integer",
+            "title": "Utterances Today"
+          },
+          "daily_cap": {
+            "type": "integer",
+            "title": "Daily Cap"
+          },
+          "sessions_30d": {
+            "type": "integer",
+            "title": "Sessions 30D"
+          },
+          "exports_30d": {
+            "type": "integer",
+            "title": "Exports 30D"
+          },
+          "asr": {
+            "$ref": "#/components/schemas/Share"
+          },
+          "extraction": {
+            "$ref": "#/components/schemas/Share"
+          }
+        },
+        "type": "object",
+        "required": [
+          "active_accounts",
+          "locked_accounts",
+          "utterances_today",
+          "daily_cap",
+          "sessions_30d",
+          "exports_30d",
+          "asr",
+          "extraction"
+        ],
+        "title": "OverviewOut",
+        "description": "The `_30d` numbers and both shares cover the last 30 Vietnam days of existing sessions."
+      },
       "RejectReason": {
         "type": "string",
         "enum": [
@@ -2207,6 +2272,24 @@
           "value"
         ],
         "title": "SetChange"
+      },
+      "Share": {
+        "properties": {
+          "failed": {
+            "type": "integer",
+            "title": "Failed"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          }
+        },
+        "type": "object",
+        "required": [
+          "failed",
+          "total"
+        ],
+        "title": "Share"
       },
       "TextChange": {
         "properties": {

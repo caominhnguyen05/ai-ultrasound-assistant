@@ -10,8 +10,9 @@ from app.api.admin_schemas import (
     AccountPage,
     AccountRename,
     ActionPage,
+    OverviewOut,
 )
-from app.api.deps import Db, DirectoryDep, Owner, require_admin
+from app.api.deps import Db, DirectoryDep, Owner, SettingsDep, require_admin
 from app.services import accounts as service
 from app.storage import admin_queries as queries
 
@@ -73,3 +74,8 @@ def resend_email(account_id: uuid.UUID, db: Db, directory: DirectoryDep, caller:
 @router.get("/actions", response_model=ActionPage)
 def list_actions(db: Db, page: Page = 1, limit: Limit = 20) -> ActionPage:
     return queries.list_actions(db, page, limit)
+
+
+@router.get("/overview", response_model=OverviewOut)
+def overview(db: Db, settings: SettingsDep) -> OverviewOut:
+    return queries.overview(db, settings.daily_utterance_cap)

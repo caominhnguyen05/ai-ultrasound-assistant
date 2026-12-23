@@ -124,6 +124,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Overview */
+        get: operations["overview_api_admin_overview_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/me": {
         parameters: {
             query?: never;
@@ -573,6 +590,26 @@ export interface components {
             synthetic_confirmed: boolean;
         };
         /**
+         * OverviewOut
+         * @description The `_30d` numbers and both shares cover the last 30 Vietnam days of existing sessions.
+         */
+        OverviewOut: {
+            /** Active Accounts */
+            active_accounts: number;
+            /** Locked Accounts */
+            locked_accounts: number;
+            /** Utterances Today */
+            utterances_today: number;
+            /** Daily Cap */
+            daily_cap: number;
+            /** Sessions 30D */
+            sessions_30d: number;
+            /** Exports 30D */
+            exports_30d: number;
+            asr: components["schemas"]["Share"];
+            extraction: components["schemas"]["Share"];
+        };
+        /**
          * RejectReason
          * @enum {string}
          */
@@ -737,6 +774,13 @@ export interface components {
             unit?: string | null;
             /** Detail */
             detail?: string | null;
+        };
+        /** Share */
+        Share: {
+            /** Failed */
+            failed: number;
+            /** Total */
+            total: number;
         };
         /** TextChange */
         TextChange: {
@@ -1042,6 +1086,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    overview_api_admin_overview_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OverviewOut"];
                 };
             };
         };
