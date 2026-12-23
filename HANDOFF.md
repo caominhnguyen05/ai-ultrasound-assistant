@@ -1,6 +1,11 @@
 # Agent handoff
 
-## Landing page for admins (2026-12-23, branch `admin-landing-copy`, not merged)
+## Empty session history (2026-12-23, branch `history-empty-table`, not merged)
+- With nothing to list, `/sessions` keeps the table headings and says so in one row inside the table, both for no sessions and for a search with no match (`components/history/session-history.tsx`).
+- Verification: frontend 370 passed, eslint and tsc clean, 4 E2E scenarios passed; seen at 1280 and 390 px with a mocked API. Backend tests not run (no backend change).
+- Open: "Cài đặt tài khoản" in the doctor's account menu does nothing.
+
+## Landing page for admins (2026-12-23, branch `admin-landing-copy`, merged in PR #67; checked on production as admin and as doctor)
 - D113: `getViewer` marks an admin (`isAdminSession`), and the hero, closing section and header lead to `/admin` (`StartLink` in `components/landing/landing-button.tsx`). The sidebar's account box is smaller (264 px wide, `components/admin/sidebar-account.tsx`).
 - Verification: frontend 369 passed, eslint, tsc and `next build` clean; the box measured in Chrome at 1100 and 390 px. The admin landing texts are covered by tests only, not seen with a real login.
 

@@ -177,3 +177,16 @@ it("the delete dialog's close button closes it without deleting, and is disabled
   fireEvent.click(dialog.getByRole("button", { name: "Xoá phiên" }));
   expect(dialog.getByRole("button", { name: "Đóng" })).toBeDisabled();
 });
+
+it("keeps the table and says inside it that there is nothing to list", async () => {
+  list.mockResolvedValue(page([]));
+  render(<SessionHistory />);
+  const message = await screen.findByText("Chưa có phiên nào. Bấm “Phiên mới” để bắt đầu.");
+  const table = screen.getByRole("table", { name: "Lịch sử phiên" });
+  expect(within(table).getAllByRole("columnheader")).toHaveLength(6);
+  expect(message.closest("td")).toHaveAttribute("colspan", "6");
+  expect(within(table).getByRole("status")).toBe(message);
+  fireEvent.change(search(), { target: { value: "xyz" } });
+  const noMatch = await screen.findByText("Không tìm thấy phiên phù hợp.");
+  expect(noMatch.closest("table")).toBe(screen.getByRole("table", { name: "Lịch sử phiên" }));
+});

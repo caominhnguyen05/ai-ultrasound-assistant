@@ -126,14 +126,20 @@ export function SessionHistory({ heading }: { heading?: ReactNode }) {
           </div>
         ) : !data ? (
           <HistorySkeleton />
-        ) : data.items.length === 0 ? (
-          <p role="status" className="py-4 text-sm text-muted-foreground">
-            {query.q ? "Không tìm thấy phiên phù hợp." : "Chưa có phiên nào. Bấm “Phiên mới” để bắt đầu."}
-          </p>
         ) : (
           <Table aria-label="Lịch sử phiên" className="min-w-max">
             <HistoryTableHead />
             <TableBody>
+              {data.items.length === 0 && (
+                <TableRow className="h-[132px] hover:bg-transparent">
+                  {/* Left on phones, where the table is wider than the screen. */}
+                  <TableCell colSpan={6} className="text-sm text-muted-foreground sm:text-center">
+                    <span role="status">
+                      {query.q ? "Không tìm thấy phiên phù hợp." : "Chưa có phiên nào. Bấm “Phiên mới” để bắt đầu."}
+                    </span>
+                  </TableCell>
+                </TableRow>
+              )}
               {data.items.map((session) => (
                 <TableRow key={session.id} className="h-[66px] tabular-nums">
                   <TableCell>
