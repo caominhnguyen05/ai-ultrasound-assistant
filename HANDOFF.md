@@ -1,7 +1,8 @@
 # Agent handoff
 
 ## Fewer requests on page load (2026-12-24, branch `perf-list-page-requests`, not merged)
-- The `/sessions/{id}?_rsc=` requests on the history page were Next.js link prefetches, not API calls (checked in Chrome on production). `prefetch={false}` is now set on the history rows, both "Phiên mới" links, "Lịch sử phiên" and the header brand link. Trade-off: the target page is fetched on click.
+- The `/sessions/{id}?_rsc=` requests on the history page are Next.js link prefetches, not API calls, and stay on purpose: about 1.4 kB per row plus one shared 9.5 kB shell, served by Vercel without the backend. Measured on production on a slow network, two runs each: a click changes the screen in 28 and 57 ms with prefetch, 3.8 and 5.9 s without.
+- Only the header brand link has `prefetch={false}` (about 21 kB for the landing page).
 - The account menu takes `admin` from the server session, so normal pages no longer call `GET /api/me`. The admin gate still does.
 - `/sessions` still calls `GET /api/health` (the connection status badge), left as is.
 - Verification: 371 frontend tests passed, eslint and `next build` clean. Not checked in a browser: needs the deployed site.

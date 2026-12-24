@@ -11,7 +11,7 @@ import { buttonVariants } from "@/components/ui/button";
 export function HistoryNavLink() {
   if (usePathname() === "/sessions") return null;
   return (
-    <Link href="/sessions" prefetch={false} aria-label="Lịch sử phiên"
+    <Link href="/sessions" aria-label="Lịch sử phiên"
       className={buttonVariants({
         variant: "ghost",
         className: "h-10 gap-2 rounded-[6px] px-3 font-semibold hover:border-transparent hover:bg-muted hover:text-foreground [&_svg:not([class*='size-'])]:size-[18px]",
