@@ -3,6 +3,7 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import Image from "next/image";
 import { useRef, type KeyboardEvent, type PointerEvent } from "react";
+import { PHOTOS } from "./photos";
 
 import { cn } from "@/lib/utils";
 
@@ -11,13 +12,13 @@ import { DISPLAY, EDGE } from "./styles";
 
 /** `screen`: a capture of the app with synthetic data. The others are photos. */
 const ITEMS = [
-  { src: "/landing/console.jpg", alt: "Bác sĩ thao tác trên máy siêu âm", caption: "Đo trên máy như thường lệ" },
-  { src: "/landing/recording.webp", alt: "Màn hình đang ghi âm", caption: "Ghi âm từng câu ngắn", screen: true },
-  { src: "/landing/doctor.jpg", alt: "Bác sĩ ngồi trước máy siêu âm", caption: "Mắt không rời màn hình siêu âm" },
-  { src: "/landing/values.webp", alt: "Bảng thông số trong ứng dụng", caption: "Thông số được điền theo lời đọc", screen: true },
-  { src: "/landing/assess.webp", alt: "Phần đánh giá cấu trúc và chức năng tim", caption: "Đánh giá van và buồng tim", screen: true },
-  { src: "/landing/chambers.jpg", alt: "Mô hình cắt ngang các buồng tim", caption: "Đủ các mục của phiếu siêu âm tim" },
-  { src: "/landing/history.webp", alt: "Lịch sử phiên", caption: "Mở lại phiên cũ bất cứ lúc nào", screen: true },
+  { src: PHOTOS.console, alt: "Bác sĩ thao tác trên máy siêu âm", caption: "Đo trên máy như thường lệ" },
+  { src: PHOTOS.recording, alt: "Màn hình đang ghi âm", caption: "Ghi âm từng câu ngắn", screen: true },
+  { src: PHOTOS.doctor, alt: "Bác sĩ ngồi trước máy siêu âm", caption: "Mắt không rời màn hình siêu âm" },
+  { src: PHOTOS.values, alt: "Bảng thông số trong ứng dụng", caption: "Thông số được điền theo lời đọc", screen: true },
+  { src: PHOTOS.assess, alt: "Phần đánh giá cấu trúc và chức năng tim", caption: "Đánh giá van và buồng tim", screen: true },
+  { src: PHOTOS.chambers, alt: "Mô hình cắt ngang các buồng tim", caption: "Đủ các mục của phiếu siêu âm tim" },
+  { src: PHOTOS.history, alt: "Lịch sử phiên", caption: "Mở lại phiên cũ bất cứ lúc nào", screen: true },
 ];
 
 const ARROW = "grid size-[52px] place-items-center rounded-full border-[1.5px] border-[#c5d0e4] bg-white text-landing-ink outline-none transition-[background-color,border-color,color,scale] duration-200 active:scale-95 hover:border-action hover:bg-action hover:text-white focus-visible:ring-3 focus-visible:ring-action/40";
@@ -86,11 +87,11 @@ export function Gallery() {
             "relative flex cursor-grab snap-x snap-mandatory scroll-px-[clamp(20px,4.5vw,72px)] gap-5 overflow-x-auto outline-none select-none [scrollbar-width:none]",
             "focus-visible:ring-3 focus-visible:ring-action/40 data-dragging:cursor-grabbing data-dragging:snap-none", EDGE)}>
           {ITEMS.map(({ src, alt, caption, screen }) => (
-            <figure key={src} className="shrink-0 snap-start">
+            <figure key={src.src} className="shrink-0 snap-start">
               {/* Both kinds share one height, so the strip has a level top and bottom edge. */}
               <div className={cn("relative h-[min(60vh,560px)] overflow-hidden rounded-[10px] bg-landing-mist",
                 screen ? "aspect-[1.6] max-w-[86vw] border border-[#d6dfef]" : "w-[min(80vw,440px)]")}>
-                <Image src={src} alt={alt} fill draggable={false} sizes={screen ? "896px" : "440px"}
+                <Image src={src} placeholder="blur" alt={alt} fill draggable={false} sizes={screen ? "896px" : "440px"}
                   className={cn("object-cover", screen && "object-top")} />
               </div>
               <figcaption className="mt-3.5 text-landing-muted">{caption}</figcaption>

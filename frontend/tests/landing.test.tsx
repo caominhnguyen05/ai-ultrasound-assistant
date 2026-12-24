@@ -129,7 +129,9 @@ async function renderSlideshow({ loaded = true } = {}) {
   vi.useFakeTimers();
   const { container } = render(<HeroSlideshow><p>copy</p></HeroSlideshow>);
   if (loaded) {
-    await act(async () => container.querySelectorAll("[data-slot=hero-photo]").forEach((img) => fireEvent.load(img)));
+    const load = () => act(async () => container.querySelectorAll("[data-slot=hero-photo]").forEach((img) => fireEvent.load(img)));
+    await load(); // the first photo
+    await load(); // the others, asked for after it
   }
 }
 
