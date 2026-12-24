@@ -5,7 +5,12 @@
 - Only the header brand link has `prefetch={false}` (about 21 kB for the landing page).
 - The account menu takes `admin` from the server session, so normal pages no longer call `GET /api/me`. The admin gate still does.
 - `/sessions` still calls `GET /api/health` (the connection status badge), left as is.
-- Verification: 371 frontend tests passed, eslint and `next build` clean. Not checked in a browser: needs the deployed site.
+- Verification (merged with `main`): 375 frontend tests passed, `next build` succeeded; eslint and tsc clean before the merge. Not checked in a browser: needs the deployed site.
+
+## Landing image loading (2026-12-24, branch `landing-image-loading`, not pushed)
+- Landing pictures are static imports (`components/landing/photos.ts`) with `placeholder="blur"`; the hero asks for the other full-screen photos only after the first has loaded or failed. `vitest.config.mts` gives picture imports the shape Next gives them.
+- Why: production answered optimised images with `max-age=0, must-revalidate`, so every visit asked again. A local build of this branch sends `immutable`; **check the header on the Vercel deploy**.
+- Verification: frontend 374 passed, eslint and tsc clean, `next build` succeeded; seen in Chrome at 1536 and 390 px. Local throttled Chrome (100 ms, 1.6 Mbps): first hero photo 3.6 s before, 3.4 s after (3 runs each); at 10 Mbps no clear difference. E2E and backend tests not run (landing page only).
 
 ## Admin part in the user guide (2026-12-23, branch `docs-admin-guide`)
 - `docs/huong-dan/` guide: new "Phần 3. Dành cho quản trị viên" (3.1 to 3.3, figures 22 and 23 with made-up data), plus the subtitle, table of contents, 2.1, 2.2 and 2.15. "Người quản lý ứng dụng" is now "quản trị viên", as in the app.

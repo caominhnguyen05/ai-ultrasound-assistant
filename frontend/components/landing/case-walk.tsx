@@ -1,17 +1,18 @@
 "use client";
 
 import { useSpring } from "motion/react";
-import Image from "next/image";
+import Image, { type StaticImageData } from "next/image";
 import { useEffect, useRef } from "react";
 
 import { cn } from "@/lib/utils";
 
 import { motionAllowed } from "./motion";
+import { PHOTOS } from "./photos";
 import { DISPLAY, EDGE } from "./styles";
 
 type Item =
   | { step: string; name: string; text: string }
-  | { src: string; alt: string; frame: keyof typeof FRAMES };
+  | { src: StaticImageData; alt: string; frame: keyof typeof FRAMES };
 
 /** Below 821 px every frame is sized for swiping; above, by its place in the pinned strip. */
 const FRAMES = {
@@ -32,17 +33,17 @@ const FRAMES = {
 
 const ITEMS: Item[] = [
   { step: "Bước 1", name: "Tạo phiên", text: "Nhập tên và mã người bệnh giả lập. Mỗi ca siêu âm là một phiên riêng." },
-  { src: "/landing/gel.jpg", alt: "Chuẩn bị đầu dò với gel siêu âm", frame: "photo" },
-  { src: "/landing/history.webp", alt: "Lịch sử phiên trong ứng dụng", frame: "screen" },
+  { src: PHOTOS.gel, alt: "Chuẩn bị đầu dò với gel siêu âm", frame: "photo" },
+  { src: PHOTOS.history, alt: "Lịch sử phiên trong ứng dụng", frame: "screen" },
   { step: "Bước 2", name: "Nhấn Space và đọc", text: "“LVIDd 52 mm, LVIDs 38 mm, EF 52%.” Đọc xong nhấn Space lần nữa để dừng." },
-  { src: "/landing/keys.jpg", alt: "Tay bác sĩ trên bàn điều khiển máy siêu âm", frame: "photo" },
-  { src: "/landing/recording.webp", alt: "Màn hình đang ghi âm", frame: "screen" },
+  { src: PHOTOS.keys, alt: "Tay bác sĩ trên bàn điều khiển máy siêu âm", frame: "photo" },
+  { src: PHOTOS.recording, alt: "Màn hình đang ghi âm", frame: "screen" },
   { step: "Bước 3", name: "Kiểm tra từng số", text: "Bấm “Nghe lượt #2” để nghe lại đúng câu đã đọc. Ô chưa chắc có nhãn “Cần xác nhận”." },
-  { src: "/landing/values.webp", alt: "Bảng thông số đã điền", frame: "screen" },
-  { src: "/landing/chambers.jpg", alt: "Mô hình cắt ngang các buồng tim", frame: "lowPhoto" },
-  { src: "/landing/assess.webp", alt: "Phần đánh giá cấu trúc và chức năng tim", frame: "screen" },
+  { src: PHOTOS.values, alt: "Bảng thông số đã điền", frame: "screen" },
+  { src: PHOTOS.chambers, alt: "Mô hình cắt ngang các buồng tim", frame: "lowPhoto" },
+  { src: PHOTOS.assess, alt: "Phần đánh giá cấu trúc và chức năng tim", frame: "screen" },
   { step: "Bước 4", name: "Hoàn tất và tải DOCX", text: "Bạn xem lại cảnh báo và các mục để trống, rồi xác nhận. Phiếu sẵn sàng để in và ký." },
-  { src: "/landing/docx.webp", alt: "Phiếu kết quả siêu âm tim dạng DOCX", frame: "document" },
+  { src: PHOTOS.docx, alt: "Phiếu kết quả siêu âm tim dạng DOCX", frame: "document" },
 ];
 
 /** How the strip follows the scroll: about a third of a second behind, without swinging past. */
@@ -111,9 +112,9 @@ export function CaseWalk() {
           className={cn("flex snap-x snap-mandatory items-center gap-[clamp(28px,4vw,72px)] overflow-x-auto",
             "min-[821px]:w-max min-[821px]:snap-none min-[821px]:overflow-visible min-[821px]:will-change-transform", EDGE)}>
           {ITEMS.map((item) => "src" in item ? (
-            <div key={item.src} className={cn("relative shrink-0 snap-center", FRAMES[item.frame].box)}>
+            <div key={item.src.src} className={cn("relative shrink-0 snap-center", FRAMES[item.frame].box)}>
               {/* Eager: pictures outside the pinned frame would otherwise appear blank as they slide in. */}
-              <Image src={item.src} alt={item.alt} fill loading="eager" fetchPriority="low"
+              <Image src={item.src} placeholder="blur" alt={item.alt} fill loading="eager" fetchPriority="low"
                 sizes={FRAMES[item.frame].sizes} className={cn("object-cover", FRAMES[item.frame].img)} />
             </div>
           ) : (

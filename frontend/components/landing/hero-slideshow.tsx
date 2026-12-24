@@ -7,15 +7,16 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
 import { motionAllowed } from "./motion";
+import { PHOTOS } from "./photos";
 import { EDGE } from "./styles";
 
 export const SLIDE_MS = 3000;
 
 export const HERO_PHOTOS = [
-  "/landing/console.jpg",
-  "/landing/doctor.jpg",
-  "/landing/probe.jpg",
-  "/landing/room.jpg",
+  PHOTOS.console,
+  PHOTOS.doctor,
+  PHOTOS.probe,
+  PHOTOS.room,
 ];
 
 /** Full-screen photos behind `children`. The photo changes every 3 seconds and its thumbnail is
@@ -24,6 +25,8 @@ export const HERO_PHOTOS = [
 export function HeroSlideshow({ children }: { children: ReactNode }) {
   const [current, setCurrent] = useState(0);
   const [paused, setPaused] = useState(false);
+  // The other full-screen photos wait for the first one, so they do not slow it down.
+  const [firstSettled, setFirstSettled] = useState(false);
   const loaded = useRef(new Set<number>());
   const photos = useRef<(HTMLImageElement | null)[]>([]);
 
@@ -48,9 +51,10 @@ export function HeroSlideshow({ children }: { children: ReactNode }) {
 
   return (
     <section className="relative h-svh min-h-[640px] overflow-hidden bg-landing-ink text-white">
-      {HERO_PHOTOS.map((src, i) => (
-        <Image key={src} ref={(el) => { photos.current[i] = el; }} data-slot="hero-photo" src={src} alt="" fill sizes="max(100vw, 150vh)" preload={i === 0}
-          loading={i === 0 ? undefined : "eager"} onLoad={() => loaded.current.add(i)}
+      {HERO_PHOTOS.map((photo, i) => (firstSettled || i === 0 || i === current) && (
+        <Image key={photo.src} ref={(el) => { photos.current[i] = el; }} data-slot="hero-photo" src={photo} placeholder="blur" alt="" fill sizes="max(100vw, 150vh)" preload={i === 0}
+          loading={i === 0 ? undefined : "eager"} onLoad={() => { loaded.current.add(i); if (i === 0) setFirstSettled(true); }}
+          onError={i === 0 ? () => setFirstSettled(true) : undefined}
           // The old photo waits a little before it fades, so the dark background never shows through.
           className={cn("object-cover transition-opacity duration-[1200ms] ease-in-out motion-reduce:transition-none",
             i === current ? "opacity-100" : "opacity-0 delay-[400ms]")} />
@@ -63,14 +67,14 @@ export function HeroSlideshow({ children }: { children: ReactNode }) {
           onPointerEnter={() => setPaused(true)} onPointerLeave={() => setPaused(false)}
           onFocus={(e) => { if (e.target.matches(":focus-visible")) setPaused(true); }}
           onBlur={() => setPaused(false)}>
-          {HERO_PHOTOS.map((src, i) => (
-            <button key={src} type="button" aria-label={`Ảnh ${i + 1}`} aria-pressed={i === current}
+          {HERO_PHOTOS.map((photo, i) => (
+            <button key={photo.src} type="button" aria-label={`Ảnh ${i + 1}`} aria-pressed={i === current}
               onClick={() => setCurrent(i)}
               className={cn(
                 "relative h-20 w-[62px] overflow-hidden rounded-[10px] outline-none transition duration-500 ease-[cubic-bezier(.22,1,.36,1)] focus-visible:ring-3 focus-visible:ring-action-soft motion-reduce:transition-none lg:h-[138px] lg:w-[104px]",
                 i === current ? "-translate-y-3 ring-3 ring-white" : "opacity-70 hover:opacity-100",
               )}>
-              <Image src={src} alt="" fill sizes="210px" className="object-cover" />
+              <Image src={photo} placeholder="blur" alt="" fill sizes="210px" className="object-cover" />
             </button>
           ))}
         </div>
