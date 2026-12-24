@@ -3,6 +3,7 @@ import Image from "next/image";
 import type { ReactNode } from "react";
 
 import { cn } from "@/lib/utils";
+import { PHOTOS } from "./photos";
 
 import { SampleLabel, Tag, UnitSample, VALUE, ValueSample } from "./principle-samples";
 import { Reveal } from "./reveal";
@@ -87,7 +88,7 @@ export function Principles() {
       <div className="absolute inset-0">
         <div className="relative top-40 h-[58vw] overflow-hidden mask-[linear-gradient(transparent,#000_22%)] lg:sticky lg:top-0 lg:aspect-[2.65] lg:h-auto lg:mask-[linear-gradient(#000_72%,transparent)]">
           {/* Moved right on wide screens, so the sheet covers the empty dark side and not the doctor. */}
-          <Image src="/landing/coat.jpg" alt="Bác sĩ mặc áo blouse trắng, tay cầm ống nghe" fill sizes="(min-width: 1024px) 100vw, 154vw"
+          <Image src={PHOTOS.coat} placeholder="blur" alt="Bác sĩ mặc áo blouse trắng, tay cầm ống nghe" fill sizes="(min-width: 1024px) 100vw, 154vw"
             className="object-cover object-[79%_50%] lg:translate-x-[10%]" />
         </div>
       </div>
