@@ -2,7 +2,6 @@
 
 import { LogOut, Settings, ShieldCheck } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -12,27 +11,15 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { getMe } from "@/lib/api/admin";
 import { getProfile } from "@/lib/auth/profile";
 
 import { ACCOUNT_ITEM, AccountLines, Avatar, getInitial } from "./account-identity";
 import type { HeaderUser } from "./app-header";
 
-/** Whether to offer the admin pages. Only a convenience: the API checks the permission itself. */
-function useIsAdmin() {
-  const [isAdmin, setIsAdmin] = useState(false);
-  useEffect(() => {
-    let active = true;
-    getMe().then((me) => { if (active) setIsAdmin(me.is_admin); }, () => undefined);
-    return () => { active = false; };
-  }, []);
-  return isAdmin;
-}
-
-export function AccountMenu({ user }: { user?: HeaderUser }) {
+/** `admin` only offers the link to the admin pages: the API checks the permission itself. */
+export function AccountMenu({ user, admin = false }: { user?: HeaderUser; admin?: boolean }) {
   const { email, hasName, displayName = "Tài khoản" } = getProfile(user);
   const initial = getInitial(displayName);
-  const isAdmin = useIsAdmin();
 
   return (
     <DropdownMenu>
@@ -48,7 +35,7 @@ export function AccountMenu({ user }: { user?: HeaderUser }) {
           <AccountLines displayName={displayName} email={email} hasName={hasName} />
         </div>
         <DropdownMenuSeparator className="-mx-2 my-2" />
-        {isAdmin && (
+        {admin && (
           <DropdownMenuItem className={ACCOUNT_ITEM} render={<Link href="/admin" />}>
             <ShieldCheck aria-hidden />
             Quản trị

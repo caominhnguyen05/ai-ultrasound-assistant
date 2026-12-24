@@ -11,7 +11,7 @@ export function NewSessionLink() {
   const pathname = usePathname();
   if (pathname === "/sessions/new" || pathname === "/sessions") return null;
   return (
-    <Link href="/sessions/new" aria-label="Phiên mới" className={primaryButtonClass()}>
+    <Link href="/sessions/new" prefetch={false} aria-label="Phiên mới" className={primaryButtonClass()}>
       <Plus aria-hidden /> <span className="hidden min-[420px]:inline">Phiên mới</span>
     </Link>
   );

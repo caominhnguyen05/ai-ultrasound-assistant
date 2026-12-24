@@ -1,5 +1,11 @@
 # Agent handoff
 
+## Fewer requests on page load (2026-12-24, branch `perf-list-page-requests`, not merged)
+- The `/sessions/{id}?_rsc=` requests on the history page were Next.js link prefetches, not API calls (checked in Chrome on production). `prefetch={false}` is now set on the history rows, both "Phiên mới" links, "Lịch sử phiên" and the header brand link. Trade-off: the target page is fetched on click.
+- The account menu takes `admin` from the server session, so normal pages no longer call `GET /api/me`. The admin gate still does.
+- `/sessions` still calls `GET /api/health` (the connection status badge), left as is.
+- Verification: 371 frontend tests passed, eslint and `next build` clean. Not checked in a browser: needs the deployed site.
+
 ## Admin part in the user guide (2026-12-23, branch `docs-admin-guide`)
 - `docs/huong-dan/` guide: new "Phần 3. Dành cho quản trị viên" (3.1 to 3.3, figures 22 and 23 with made-up data), plus the subtitle, table of contents, 2.1, 2.2 and 2.15. "Người quản lý ứng dụng" is now "quản trị viên", as in the app.
 - Verification: schema validation passed; rendered with Word (22 pages), changed pages looked at, table of contents page numbers match. No code change, so no tests run.

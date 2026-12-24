@@ -29,7 +29,7 @@ export function AppHeader({ auth = "off", user, admin = false }: { auth?: Header
   const header = (
     <header className="sticky top-0 z-30 h-14 border-b bg-background">
       <PageContainer className="flex h-full items-center justify-between gap-4">
-        <Link href="/" aria-label={TITLE}
+        <Link href="/" prefetch={false} aria-label={TITLE}
           className="flex min-w-0 items-center gap-2.5 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring/50">
           <BrandLogo className="shrink-0 text-action" />
           <span className="truncate font-semibold tracking-tight">{TITLE}</span>
@@ -46,7 +46,7 @@ export function AppHeader({ auth = "off", user, admin = false }: { auth?: Header
           {auth === "out" && (
             <a href="/auth/login?returnTo=/sessions" className={primaryButtonClass()}>Đăng nhập</a>
           )}
-          {auth === "in" && <AccountMenu user={user} />}
+          {auth === "in" && <AccountMenu user={user} admin={admin} />}
         </div>
       </PageContainer>
     </header>

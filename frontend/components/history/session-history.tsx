@@ -113,7 +113,7 @@ export function SessionHistory({ heading }: { heading?: ReactNode }) {
               value={input} onChange={(event) => setInput(event.target.value)}
               className="h-10 rounded-[6px] border-[#cfd8dd] bg-white pl-9" />
           </div>
-          <Link href="/sessions/new" className={primaryButtonClass()}>
+          <Link href="/sessions/new" prefetch={false} className={primaryButtonClass()}>
             <Plus aria-hidden /> Phiên mới
           </Link>
         </div>
@@ -143,7 +143,7 @@ export function SessionHistory({ heading }: { heading?: ReactNode }) {
               {data.items.map((session) => (
                 <TableRow key={session.id} className="h-[66px] tabular-nums">
                   <TableCell>
-                    <Link href={`/sessions/${encodeURIComponent(session.id)}`}
+                    <Link href={`/sessions/${encodeURIComponent(session.id)}`} prefetch={false}
                       className="text-base font-semibold hover:underline">{session.patient_name}</Link>
                     <span className="block text-[13px] text-panel-muted">{session.patient_code}</span>
                   </TableCell>

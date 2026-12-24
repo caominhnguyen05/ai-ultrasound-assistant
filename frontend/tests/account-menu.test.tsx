@@ -1,12 +1,7 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { afterEach, expect, it } from "vitest";
 
 import { AccountMenu } from "@/components/layout/account-menu";
-import { getMe } from "@/lib/api/admin";
-
-vi.mock("@/lib/api/admin", () => ({ getMe: vi.fn() }));
-const me = vi.mocked(getMe);
-beforeEach(() => { me.mockReset().mockResolvedValue({ name: null, email: null, is_admin: false, can_use_sessions: true }); });
 
 afterEach(cleanup);
 
@@ -39,21 +34,14 @@ it("offers account settings and sign-out", () => {
   expect(screen.getByRole("menuitem", { name: "Đăng xuất" })).toHaveAttribute("href", "/auth/logout");
 });
 
-it("leads an admin to the admin pages", async () => {
-  me.mockResolvedValue({ name: "A", email: "a@x.test", is_admin: true, can_use_sessions: true });
-  render(<AccountMenu user={{ name: "Nguyen Cao Minh" }} />);
+it("leads an admin to the admin pages", () => {
+  render(<AccountMenu user={{ name: "Nguyen Cao Minh" }} admin />);
   open();
-  expect(await screen.findByRole("menuitem", { name: "Quản trị" })).toHaveAttribute("href", "/admin");
+  expect(screen.getByRole("menuitem", { name: "Quản trị" })).toHaveAttribute("href", "/admin");
 });
 
-it.each([
-  ["a doctor", () => me.mockResolvedValue({ name: "B", email: "b@x.test", is_admin: false, can_use_sessions: true })],
-  ["a failed check", () => me.mockRejectedValue(new Error("offline"))],
-])("shows no admin entry for %s", async (_label, answer) => {
-  answer();
+it("shows no admin entry for a doctor", () => {
   render(<AccountMenu user={{ name: "Nguyen Cao Minh" }} />);
   open();
-  await vi.waitFor(() => expect(me).toHaveBeenCalled());
-  await Promise.resolve();
   expect(screen.queryByRole("menuitem", { name: "Quản trị" })).not.toBeInTheDocument();
 });
